@@ -30,6 +30,11 @@
     "parent": "Components"
   },
   {
+    "slug": "slots",
+    "name": "Component Slots",
+    "parent": "Components"
+  },
+  {
     "slug": "testing",
     "name": "Component Testing",
     "parent": "Components"
