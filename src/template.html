@@ -11,14 +11,12 @@
 <meta property="og:description" content="A practical reference for building, running and scaling design systems. Searchable, cross-linked, with a graph of how it all connects.">
 <meta property="og:url" content="https://designsystembible.com/">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1A1917" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F5F3EE">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="text/markdown" href="/design-system-bible.md" title="The Design System Bible as Markdown">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@500..700&family=Instrument+Sans:ital,wght@0,400..600;1,400..500&family=DM+Mono:wght@400;500&display=swap">
-<script>try { const t = localStorage.getItem('dsb.theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
 /* Soft black and white: warm grays, light rules, small radii. */
 :root {
@@ -40,10 +38,6 @@
   --measure: 700px;
   --head: 56px;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --paper: #1A1917; --paper-2: #23221F; --ink: #E2DFD8; --ink-2: #B8B5AE; --ink-3: #8F8C85; --rule: #2F2D2A; --accent: #8F8C85; --hit: #3A3833; --hit-ink: #E2DFD8; color-scheme: dark; }
-}
-:root[data-theme="dark"] { --paper: #1A1917; --paper-2: #23221F; --ink: #E2DFD8; --ink-2: #B8B5AE; --ink-3: #8F8C85; --rule: #2F2D2A; --accent: #8F8C85; --hit: #3A3833; --hit-ink: #E2DFD8; color-scheme: dark; }
 
 * { box-sizing: border-box; }
 html { color-scheme: light; }
@@ -259,9 +253,6 @@ figure.diagram span { color: var(--ink-2); }
 .cmdk-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 0; font: 500 17px/1.2 var(--sans); color: var(--ink); }
 .cmdk-search input::placeholder { color: var(--ink-3); }
 .cmdk-search input::-webkit-search-cancel-button { display: none; }
-.cmdk-back { padding: 2px 6px; color: var(--ink-3); }
-.cmdk-back:hover { color: var(--ink); }
-.cmdk-crumb { flex: none; padding: 3px 8px; font-size: 11px; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-sm); }
 .cmdk-body { flex: 1; min-height: 0; display: flex; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
 .cmdk-list { flex: 1; min-width: 0; overflow-y: auto; padding: 6px; scroll-padding: 6px; }
 .cmdk-empty { margin: 0; padding: 56px 16px; text-align: center; color: var(--ink-3); }
@@ -592,8 +583,6 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
   <div class="cmdk" role="dialog" aria-modal="true" aria-label="Search the bible">
     <div class="cmdk-search">
       <span class="ico" id="cmdk-ico" aria-hidden="true">⌕</span>
-      <button class="cmdk-back mono" id="cmdk-back" aria-label="Back" hidden>‹</button>
-      <span class="cmdk-crumb mono" id="cmdk-crumb" hidden></span>
       <input id="q" type="search" placeholder="Search sections, parts and commands…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="results" aria-autocomplete="list" aria-label="Search the bible">
     </div>
     <div class="cmdk-body">
@@ -638,7 +627,6 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
       <tbody>
         <tr><td><kbd class="key">y</kbd></td><td>Copy a link to the section you're reading</td></tr>
         <tr><td><kbd class="key">m</kbd></td><td>Copy that section as Markdown, with its source link</td></tr>
-        <tr><td><kbd class="key">t</kbd></td><td>Switch theme: system, light, dark</td></tr>
         <tr><td><kbd class="key">?</kbd></td><td>This sheet</td></tr>
         <tr><td><kbd class="key">esc</kbd></td><td>Close whatever is open</td></tr>
       </tbody>
@@ -1032,16 +1020,6 @@ document.addEventListener('click', e => {
   else copy(b.parentNode.querySelector('code').textContent, 'Copied code');
 }, true);
 
-const THEMES = ['system', 'light', 'dark'];
-function setTheme(t) {
-  if (t === 'system') delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = t;
-  try { t === 'system' ? localStorage.removeItem('dsb.theme') : localStorage.setItem('dsb.theme', t); } catch (e) {}
-  if (G) { readColors(); draw(); }
-  toast(`Theme: ${t}`);
-}
-const cycleTheme = () => setTheme(THEMES[(THEMES.indexOf(document.documentElement.dataset.theme || 'system') + 1) % 3]);
-
 function stepSection(d) {
   if (!current || current.slug === 'start') return;
   const nav = current.nav, line = $('#head').getBoundingClientRect().bottom + 48;
@@ -1057,7 +1035,7 @@ function stepPart(d) {
 const keysSheet = $('#keys-sheet');
 function openKeys() { openSheet(keysSheet); $('[data-close]', keysSheet).focus(); }
 
-const KEYS = { j: () => stepSection(1), k: () => stepSection(-1), ']': () => stepPart(1), '[': () => stepPart(-1), s: () => { if (!here.hidden) toc.hidden ? openToc() : closeToc(); }, y: () => copyLink(), m: () => copySection(), t: cycleTheme, c: () => openContents(), g: () => openGraph(), '?': openKeys };
+const KEYS = { j: () => stepSection(1), k: () => stepSection(-1), ']': () => stepPart(1), '[': () => stepPart(-1), s: () => { if (!here.hidden) toc.hidden ? openToc() : closeToc(); }, y: () => copyLink(), m: () => copySection(), c: () => openContents(), g: () => openGraph(), '?': openKeys };
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   const sheetOpen = [...document.querySelectorAll('.sheet')].some(x => !x.hidden);
@@ -1300,23 +1278,9 @@ function syncUrl(raw) {
 
 /* Command menu: one dialog to search sections, jump to parts and run commands. */
 const previewEl = $('#cmdk-preview'), emptyEl = $('#cmdk-empty'), countEl = $('#cmdk-count');
-let rows = [], page = null, fromKeys = false;
-
-const SUBS = {
-  theme: {
-    label: 'Theme',
-    placeholder: 'Pick a theme…',
-    items: () => THEMES.map(t => ({
-      label: t[0].toUpperCase() + t.slice(1),
-      glyph: { system: '◐', light: '○', dark: '●' }[t],
-      context: (document.documentElement.dataset.theme || 'system') === t ? 'Current' : '',
-      run: () => setTheme(t),
-    })),
-  },
-};
+let rows = [], fromKeys = false;
 
 const ACTIONS = () => [
-  { label: 'Change theme', glyph: '◐', keywords: 'dark light mode appearance', sub: 'theme', about: 'Light, dark, or whatever your system is set to. Press T anywhere to cycle through them.' },
   { label: 'Copy link to this section', glyph: '#', hint: 'y', keywords: 'url share permalink', about: 'A link straight to the section you are reading, so it opens in the same place for whoever you send it to.', run: () => copyLink() },
   { label: 'Copy this section as Markdown', glyph: 'MD', hint: 'm', keywords: 'source llm paste', about: 'The section’s source Markdown with a link back to it, ready for a doc, an issue or an LLM prompt.', run: () => copySection() },
   { label: 'Contents', glyph: '≡', hint: 'c', keywords: 'toc parts index', about: 'Every part in order, with what each one covers.', run: () => openContents() },
@@ -1360,10 +1324,6 @@ function sectionRow(s, re, query) {
 function buildGroups() {
   const raw = q.value.trim();
   syncUrl(raw);
-  if (page) {
-    const terms = words(raw);
-    return [{ label: SUBS[page].label, rows: SUBS[page].items().filter(r => matches(r, terms)) }];
-  }
   const commandsOnly = raw.startsWith('>');
   const { text, part } = parseQuery(commandsOnly ? raw.slice(1) : raw);
   only = part;
@@ -1410,8 +1370,7 @@ function rowHtml(r, i) {
   return `<li role="presentation"><a href="${r.href || '#'}" role="option" id="opt-${i}" data-i="${i}">` +
     `<span class="g mono" aria-hidden="true">${esc(r.glyph || '')}</span><span class="l">${r.html || esc(r.label)}</span>` +
     (r.context ? `<span class="c mono">${esc(r.context)}</span>` : '') +
-    (r.hint ? `<kbd class="key" aria-hidden="true">${esc(r.hint)}</kbd>` : '') +
-    (r.sub ? '<span class="c mono" aria-hidden="true">›</span>' : '') + '</a></li>';
+    (r.hint ? `<kbd class="key" aria-hidden="true">${esc(r.hint)}</kbd>` : '') + '</a></li>';
 }
 
 function refresh() {
@@ -1424,11 +1383,7 @@ function refresh() {
   emptyEl.hidden = rows.length > 0;
   emptyEl.textContent = raw.startsWith('>') ? 'No command matches.' : `Nothing matches “${raw}”. Try fewer or broader words.`;
   countEl.textContent = raw ? `${rows.length} ${rows.length === 1 ? 'result' : 'results'}` : '';
-  $('#cmdk-ico').hidden = !!page;
-  $('#cmdk-back').hidden = $('#cmdk-crumb').hidden = !page;
-  if (page) $('#cmdk-crumb').textContent = SUBS[page].label;
-  q.placeholder = page ? SUBS[page].placeholder : 'Search sections, parts and commands…';
-  $('#hint-esc').textContent = page || raw ? 'Back' : 'Close';
+  $('#hint-esc').textContent = raw ? 'Back' : 'Close';
   fromKeys = true;
   highlight(0);
 }
@@ -1442,19 +1397,16 @@ function highlight(i) {
   q.setAttribute('aria-activedescendant', a.id);
   const r = rows[sel];
   previewEl.innerHTML = r.preview ? r.preview() : r.about ? `<p class="pv-title">${esc(r.label)}</p><p class="pv-text">${esc(r.about)}</p>` : '';
-  $('#hint-enter').textContent = r.sub ? 'Open' : r.href ? 'Go' : 'Run';
+  $('#hint-enter').textContent = r.href ? 'Go' : 'Run';
   $('#hint-tab').style.visibility = r.ch && !only ? '' : 'hidden';
 }
 
 function runRow(r) {
   if (!r) return;
-  if (r.sub) { page = r.sub; q.value = ''; refresh(); q.focus(); return; }
   if (r.keep) { r.run(); q.focus(); return; }
   closeSheets(false);
   r.run();
 }
-
-function back() { page = null; q.value = ''; refresh(); q.focus(); }
 
 /* Recent searches live only in this browser. */
 const RECENT_KEY = 'dsb.recent';
@@ -1507,7 +1459,6 @@ function openSearch(prefill) {
   q.focus(); q.select();
 }
 $('#open-search').addEventListener('click', () => openSearch());
-$('#cmdk-back').addEventListener('click', back);
 searchSheet.addEventListener('pointerdown', e => { if (!e.target.closest('.cmdk')) closeSheets(); });
 q.addEventListener('input', refresh);
 results.addEventListener('mousemove', e => {
@@ -1537,10 +1488,9 @@ q.addEventListener('keydown', e => {
     refresh();
   } else if (e.key === 'Escape') {
     e.preventDefault(); e.stopPropagation();
-    if (page) back();
-    else if (q.value) { q.value = ''; refresh(); }
+    if (q.value) { q.value = ''; refresh(); }
     else closeSheets();
-  } else if (e.key === 'Backspace' && !q.value && page) { e.preventDefault(); back(); }
+  }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
@@ -2037,8 +1987,6 @@ function initGraph() {
   graphNote.textContent = coarse.matches
     ? 'Tap a dot to preview it, tap again to read. Pinch to zoom.'
     : 'Click a dot to preview it, click again to read. Scroll to zoom, drag to move.';
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); draw(); });
-  new MutationObserver(() => { readColors(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }
 
 function placeGraph(host) {
