@@ -186,6 +186,8 @@ pre:hover .copy-code, .copy-code:focus-visible { opacity: 1; }
 article h2.letter { font-weight: 600; font-size: 56px; letter-spacing: 0; margin: 96px 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
 article h2.letter + h3 { margin-top: 20px; }
 article p, article ul, article ol { margin: 0 0 18px; }
+.comp-fig { margin: 0 0 14px; width: min(320px, 100%); }
+.comp-art { aspect-ratio: 236 / 182; }
 article ul, article ol { padding-left: 1.25em; }
 article li { margin: 0 0 7px; padding-left: 0.2em; }
 article ul > li::marker { content: "■  "; font-size: 0.6em; color: var(--ink-3); }
@@ -752,6 +754,26 @@ function build() {
   CHAPTERS.forEach(mapMarkdown);
   CHAPTERS.forEach(addHeadingTools);
   for (const ch of CHAPTERS) ch.nav = ch.heads.filter(h => h.level === 2 ? h.text.length > 1 : h.level === 3 && ch.slug === 'component-a-z');
+  addComponentFigures(bySlug['component-a-z']);
+}
+
+// Each component gets its figure under its heading. The drawing is added when it scrolls into view, so it animates then.
+function addComponentFigures(ch) {
+  if (!ch || !window.FIGURES) return;
+  const seen = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    seen.unobserve(e.target);
+    e.target.firstElementChild.innerHTML = FIGURES.get('component', e.target.dataset.name);
+  }), { threshold: 0.35 });
+  for (const h of ch.heads) {
+    if (h.level !== 3 || !FIGURES.get('component', h.text)) continue;
+    const fig = document.createElement('figure');
+    fig.className = 'comp-fig';
+    fig.dataset.name = h.text;
+    fig.innerHTML = '<div class="comp-art"></div>';
+    h.el.after(fig);
+    seen.observe(fig);
+  }
 }
 
 // Pairs each rendered h2-h4 with its source line, so any section can be copied back out as Markdown.
@@ -1428,7 +1450,7 @@ function markHits(id, re) {
   while (el && !isHead(el)) { blocks.push(el); el = el.nextElementSibling; }
   const marks = [];
   for (const b of blocks) {
-    const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('.num, .hx, pre') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('.num, .hx, pre, svg') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     for (const node of nodes) {
