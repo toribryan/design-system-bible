@@ -319,9 +319,149 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
   .ask kbd { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .linenav i, .linenav span { transition: none; } .flash { animation: none; } .ask::after { animation: none; } }
+
+/* Constellation preloader, adapted from Dot's (bydot.co/component/constellation-preloader). */
+.preloader { position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: var(--paper); color: var(--ink); user-select: none; -webkit-user-select: none; }
+.preloader svg { position: absolute; left: 50%; top: 50%; width: min(220px, 50vmin); aspect-ratio: 1; transform: translate(-50%, -50%); overflow: visible; }
+.preloader circle { fill: currentColor; }
+.preloader line, .preloader .ripple { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.preloader line { stroke-opacity: 0.8; stroke-dasharray: 1 2; }
 </style>
 </head>
 <body>
+<script>
+// One dot bursts into a ring, a thread weaves a star, spokes reach out and the figure turns one
+// step, then it folds back into one dot that opens up to reveal the page. Once per session.
+(() => {
+  const KEY = 'dsb.preloaded';
+  try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch (e) {}
+
+  const N = 12, R = 96, DOT = 4.4, STEP = 1.2, EXIT = 0.9;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bezier = (x1, y1, x2, y2) => (t) => {
+    const at = (a, b, s) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
+    let lo = 0, hi = 1, s = t;
+    for (let i = 0; i < 24; i++) { s = (lo + hi) / 2; if (at(x1, x2, s) < t) lo = s; else hi = s; }
+    return at(y1, y2, s);
+  };
+  const OUT = bezier(0.22, 1, 0.36, 1), IN_OUT = bezier(0.76, 0, 0.24, 1), EASE_OUT = bezier(0, 0, 0.58, 1), linear = (t) => t;
+  const polar = (i) => { const a = ((-90 + (360 / N) * i) * Math.PI) / 180; return [Math.cos(a) * R, Math.sin(a) * R]; };
+
+  // The star visits every dot: step by a skip that shares no factor with N
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  let skip = Math.floor(N / 2) - 1;
+  while (skip > 2 && gcd(N, skip) !== 1) skip--;
+  const order = Array.from({ length: N }, (_, k) => (k * skip) % N);
+  const thread = 0.9 + STEP * 0.3;
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const make = (tag, attrs, parent) => { const el = document.createElementNS(ns, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); parent.append(el); return el; };
+  const root = document.createElement('div');
+  root.className = 'preloader';
+  root.setAttribute('role', 'status');
+  root.setAttribute('aria-label', 'Loading');
+  const svg = make('svg', { viewBox: '-120 -120 240 240', 'aria-hidden': 'true' }, root);
+  const ripple = still ? null : make('circle', { class: 'ripple', r: DOT, opacity: 0 }, svg);
+  const turn = make('g', {}, svg);
+  const spokes = Array.from({ length: N }, (_, i) => { const [x, y] = polar(i); return make('line', { x2: x, y2: y, pathLength: 1, 'stroke-dashoffset': 1, opacity: 0 }, turn); });
+  const chords = order.map(() => make('line', { x1: 0, y1: 0, x2: 0, y2: 0, pathLength: 1, 'stroke-dashoffset': 1, opacity: 0 }, turn));
+  const centre = make('circle', { r: 0 }, turn);
+  const dots = Array.from({ length: N }, () => make('circle', { cx: 0, cy: 0, r: 0 }, turn));
+  document.body.append(root);
+
+  const html = document.documentElement, overflow = html.style.overflow;
+  html.style.overflow = 'hidden';
+
+  // A small tween engine: one per element and property, a new one takes over from the current value.
+  const values = new Map();
+  let tweens = [], frame = 0;
+  const get = (el, p) => values.get(el)?.[p] ?? (el !== root && el.hasAttribute(p) ? +el.getAttribute(p) : p === 'opacity' ? 1 : 0);
+  const set = (el, p, v) => {
+    (values.get(el) ?? values.set(el, {}).get(el))[p] = v;
+    if (p === 'draw') el.setAttribute('stroke-dashoffset', 1 - v);
+    else if (p === 'rotate') el.setAttribute('transform', `rotate(${v})`);
+    else if (p === 'hole') root.style.maskImage = root.style.webkitMaskImage = `radial-gradient(circle at 50% 50%, transparent ${v}%, #000 ${v ? v + 0.4 : 0}%)`;
+    else if (el === root) el.style[p] = v;
+    else el.setAttribute(p, v);
+  };
+  const tick = (now) => {
+    tweens = tweens.filter((t) => {
+      if (now < t.start) return true;
+      t.from ??= get(t.el, t.p);
+      const k = Math.min(1, (now - t.start) / t.dur);
+      set(t.el, t.p, t.from + (t.to - t.from) * t.ease(k));
+      return k < 1;
+    });
+    frame = tweens.length ? requestAnimationFrame(tick) : 0;
+  };
+  const tween = (el, props, { duration = 0.3, ease = IN_OUT, delay = 0 } = {}) => {
+    if (still) { duration = 0.3; ease = IN_OUT; delay = 0; }
+    const start = performance.now() + delay * 1000;
+    for (const p in props) {
+      tweens = tweens.filter((t) => t.el !== el || t.p !== p);
+      tweens.push({ el, p, to: props[p], start, dur: duration * 1000, ease });
+    }
+    frame ||= requestAnimationFrame(tick);
+  };
+
+  const move = (i, phase) => (phase === 1 ? { duration: 0.85, ease: OUT, delay: i * 0.025 } : { duration: 0.55, ease: IN_OUT });
+  const placeDots = (phase, onRing) => {
+    dots.forEach((d, i) => { const [x, y] = onRing ? polar(i) : [0, 0]; tween(d, { cx: x, cy: y, r: phase === 5 ? 0 : onRing ? DOT : DOT * 1.3 }, move(i, phase)); });
+    order.forEach((a, k) => {
+      const b = order[(k + 1) % N], [x1, y1] = onRing ? polar(a) : [0, 0], [x2, y2] = onRing ? polar(b) : [0, 0];
+      tween(chords[k], { x1, y1, x2, y2 }, move(a, phase));
+    });
+  };
+
+  const phases = [
+    [STEP * 650, () => {
+      tween(centre, { r: DOT * 1.3 }, { duration: 0.45, ease: OUT });
+      if (ripple) { set(ripple, 'opacity', 0.6); tween(ripple, { r: 40, opacity: 0 }, { duration: Math.max(0.6, STEP * 0.65), ease: EASE_OUT, delay: 0.15 }); }
+    }],
+    [STEP * 1000, () => {
+      tween(centre, { r: DOT }, { duration: 0.45, ease: OUT });
+      placeDots(1, true);
+    }],
+    [STEP * 1000 + 400, () => chords.forEach((c, k) => {
+      tween(c, { draw: 1 }, { duration: thread / N + 0.12, ease: linear, delay: (k * thread) / N });
+      tween(c, { opacity: 1 }, { duration: 0.05, delay: (k * thread) / N });
+    })],
+    [STEP * 1000, () => {
+      spokes.forEach((s, i) => {
+        tween(s, { draw: 1 }, { duration: 0.5, ease: OUT, delay: i * 0.02 });
+        tween(s, { opacity: 1 }, { duration: 0.15, delay: i * 0.02 });
+      });
+      if (!still) tween(turn, { rotate: 360 / N }, { duration: 0.9, ease: IN_OUT, delay: 0.35 });
+    }],
+    [650, () => {
+      for (const l of [...spokes, ...chords]) tween(l, { draw: 0, opacity: 0 }, { duration: 0.3 });
+      tween(centre, { r: DOT * 1.3 }, { duration: 0.45, ease: OUT });
+      placeDots(4, false);
+    }],
+    [EXIT * 1000 + 80, () => {
+      root.style.pointerEvents = 'none';
+      tween(centre, { r: 0 }, { duration: 0.45, ease: OUT });
+      placeDots(5, false);
+      if (still) tween(root, { opacity: 0 }, { duration: EXIT, ease: IN_OUT });
+      else tween(root, { hole: 100 }, { duration: EXIT, ease: bezier(0.7, 0, 0.2, 1) });
+    }],
+  ];
+
+  let phase = 0;
+  const next = () => {
+    if (phase === phases.length) {
+      cancelAnimationFrame(frame);
+      root.remove();
+      html.style.overflow = overflow;
+      return;
+    }
+    const [ms, run] = phases[phase++];
+    run();
+    setTimeout(next, ms);
+  };
+  next();
+})();
+</script>
 
 <header class="head" id="head">
   <a class="title" href="#start" aria-label="The Design System Bible, title page"><svg class="mark" data-mark="clean" data-cell="2" aria-hidden="true"></svg><span>The Design System Bible</span></a>
