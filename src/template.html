@@ -118,19 +118,47 @@ main { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: m
 .opener .reviewed { margin: 0; color: var(--ink-3); }
 .opener .mark { color: var(--ink-3); margin-top: 32px; }
 
-/* Title page */
-.titlepage { padding: 72px 0 72px; }
-.titlepage .hero { display: flex; align-items: flex-end; gap: 20px; }
-.titlepage .hero .mark { color: var(--ink); }
-.titlepage .eyebrow { color: var(--ink-3); margin-top: 40px; }
-.titlepage h1 { font-family: var(--display); font-weight: 600; font-size: clamp(48px, 10vw, 104px); line-height: 0.94; letter-spacing: -0.04em; margin: 14px 0 24px; text-wrap: balance; }
-.titlepage .by { margin: 0 0 56px; color: var(--ink-2); }
-.epigraph { max-width: 32em; margin: 0 0 56px; padding-left: 20px; border-left: 2px solid var(--accent); }
-.epigraph blockquote { margin: 0; font-style: italic; font-size: 18px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
-.epigraph figcaption { margin-top: 12px; color: var(--ink-3); }
-.epigraph cite { font-style: normal; }
-.titlepage .intro { max-width: 36em; margin: 0 0 48px; }
-.titlepage .intro p { margin: 0 0 14px; }
+/* Home: the graph is the landing page */
+body.home main { padding: 0; }
+body.home #open-graph { display: none; }
+.home-view { position: fixed; inset: calc(var(--head) + env(safe-area-inset-top, 0px)) 0 0 0; }
+.home-view .graph-wrap { position: absolute; inset: 0; }
+.home-view::after { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; width: 520px; background: linear-gradient(to right, var(--paper) 62%, transparent); pointer-events: none; }
+.home-intro, .home-paths { position: absolute; z-index: 2; left: max(32px, env(safe-area-inset-left, 0px)); width: min(360px, calc(100% - 64px)); }
+.home-intro { top: 40px; }
+.home-intro h1 { font-family: var(--display); font-weight: 600; font-size: 44px; line-height: 0.95; letter-spacing: -0.035em; margin: 0 0 14px; text-wrap: balance; }
+.home-intro .lede { margin: 0 0 24px; font-size: 16px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.home-intro .ask { font-size: 15px; padding: 12px 14px; }
+.home-intro .ask::after { height: 16px; }
+.home-paths { bottom: 32px; }
+.home-paths h2 { margin: 0 0 8px; font-size: 13px; font-weight: 400; color: var(--ink-3); }
+.home-paths ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.home-paths li { border-bottom: 1px solid var(--rule); }
+.home-paths li button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; padding: 9px 0; font-size: 15px; text-align: left; color: var(--ink-2); transition: color 0.15s ease-out; }
+.home-paths li button::after { content: "Show →"; font-family: var(--mono); font-size: 12px; color: var(--ink-3); opacity: 0; transition: opacity 0.15s ease-out; }
+.home-paths li button[aria-pressed="true"] { color: var(--ink); }
+.home-paths li button[aria-pressed="true"]::after { content: "Read →"; opacity: 1; color: var(--ink); }
+.home-paths li button:focus-visible::after { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .home-paths li button:hover { color: var(--ink); } .home-paths li button:hover::after { opacity: 1; } }
+.home-ways { display: flex; gap: 24px; margin: 14px 0 0; font-size: 13px; }
+.home-ways a, .home-ways button { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+.home-view .graph-note { left: auto; right: max(24px, env(safe-area-inset-right, 0px)); top: 20px; bottom: auto; max-width: 22em; text-align: right; }
+@media (max-height: 760px) and (min-width: 900px) { .home-intro .tries { display: none; } .home-intro h1 { font-size: 36px; } .home-intro { top: 28px; } .home-paths { bottom: 20px; } }
+@media (max-width: 899px) {
+  .home-view::after { width: auto; right: 0; bottom: auto; height: 300px; background: linear-gradient(to bottom, var(--paper) 70%, transparent); }
+  .home-intro { top: 20px; left: max(16px, env(safe-area-inset-left, 0px)); width: calc(100% - 32px); }
+  .home-intro h1 { font-size: 32px; margin-bottom: 8px; }
+  .home-intro .lede { font-size: 15px; margin-bottom: 14px; }
+  .home-intro .tries { display: none; }
+  .home-paths { left: 0; right: 0; width: auto; bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+  .home-paths h2, .home-ways { display: none; }
+  .home-paths ul { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px; border: 0; scrollbar-width: none; }
+  .home-paths li { flex: none; border: 0; }
+  .home-paths li button { padding: 7px 12px; font-size: 14px; border: 1px solid var(--rule); border-radius: var(--r-md); background: var(--paper); white-space: nowrap; }
+  .home-paths li button::after { content: none; }
+  .home-paths li button[aria-pressed="true"] { border-color: var(--ink); }
+  .home-view .graph-note { top: auto; left: max(16px, env(safe-area-inset-left, 0px)); right: auto; bottom: calc(108px + env(safe-area-inset-bottom, 0px)); text-align: left; }
+}
 .ask { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 18px; border: 1px solid var(--rule); border-radius: var(--r-md); background: var(--paper-2); text-align: left; font-family: var(--mono); font-size: 17px; color: var(--ink-3); }
 .ask::before { content: ">"; color: var(--ink); }
 .ask::after { content: ""; width: 9px; height: 18px; background: var(--ink-3); margin-left: -6px; animation: blink 1.1s steps(1) infinite; }
@@ -140,9 +168,6 @@ main { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: m
 .tries { margin: 14px 0 0; font-family: var(--mono); font-size: 13px; color: var(--ink-3); line-height: 2; }
 .tries button { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
 .tries button:hover { color: var(--ink); text-decoration-color: var(--accent); }
-.ways { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 56px 0 0; padding-top: 20px; border-top: 1px solid var(--rule); }
-.ways a, .ways button { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
-.ways a:hover, .ways button:hover { text-decoration-thickness: 2px; }
 .extras { margin-top: 24px; }
 
 /* Body text */
@@ -281,8 +306,63 @@ mark.hit { background: var(--hit); color: var(--hit-ink); box-shadow: 0 0 0 2px 
 #graph { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 #graph.over { cursor: pointer; }
 .graph-note { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); max-width: 26em; margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-3); pointer-events: none; }
-.graph-key { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; color: var(--ink-2); pointer-events: none; }
-.graph-key i { display: inline-block; margin-right: 6px; vertical-align: middle; background: var(--ink); }
+.graph-note { transition: opacity 0.3s ease-out; }
+.graph-note.done { opacity: 0; }
+#graph:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+.graph-tools { position: absolute; z-index: 2; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 12px; }
+.graph-key { display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--ink-2); }
+.graph-key span, .graph-key button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 8px; border-radius: var(--r-sm); transition: color 0.15s ease-out, background-color 0.15s ease-out; }
+.graph-key button[aria-pressed="false"] { color: var(--ink-3); text-decoration: line-through; }
+.graph-key button[aria-pressed="false"] i { opacity: 0.25; }
+.graph-key i { display: inline-block; border-radius: 50%; background: var(--ink); }
+.graph-key .k-part { width: 10px; height: 10px; }
+.graph-key .k-section { width: 6px; height: 6px; opacity: 0.7; }
+.graph-key .k-component { width: 5px; height: 5px; background: var(--ink-3); }
+.graph-zoom { display: flex; border: 1px solid var(--rule); border-radius: var(--r-md); background: var(--paper); overflow: hidden; }
+.graph-zoom button { min-width: 32px; height: 32px; padding: 0 8px; font-size: 13px; color: var(--ink-2); transition: color 0.15s ease-out, background-color 0.15s ease-out; }
+.graph-zoom button + button { border-left: 1px solid var(--rule); }
+.graph-zoom button:active, .np-read:active { transform: translateY(1px); }
+@media (hover: hover) and (pointer: fine) { .graph-key button:hover, .graph-zoom button:hover { color: var(--ink); background: var(--paper-2); } }
+.iso { display: block; width: 100%; height: auto; overflow: visible; }
+.iso .face { fill: var(--paper); stroke: var(--ink-3); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.iso .face.top { fill: var(--paper-2); }
+.iso .face.live { stroke: var(--ink); }
+.iso .face.ghost { stroke-dasharray: 3 3; }
+.iso .detail, .iso .dashed { fill: none; stroke: var(--ink-3); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.iso .dashed { stroke-dasharray: 3 3; }
+.iso .stroke-live { fill: none; stroke: var(--ink); stroke-width: 1.3; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.iso .wide { stroke-width: 2.5; }
+.iso .fill-live { fill: var(--ink); }
+.iso .skel { fill: var(--rule); }
+.iso .tx { fill: var(--ink-2); font-family: var(--mono); }
+.iso .tx.live { fill: var(--ink); }
+.iso .tx.on-live { fill: var(--paper); }
+.node-pop { position: absolute; z-index: 4; top: 0; left: 0; width: 224px; padding: 8px 12px 12px; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-md); box-shadow: 0 16px 40px -24px rgb(0 0 0 / 0.35); pointer-events: none; animation: pop-in 0.12s ease-out; }
+@keyframes pop-in { from { opacity: 0; } }
+.node-pop .iso { margin: 0 0 6px; }
+.node-pop p { margin: 0; }
+.node-pop .mono { font-size: 11px; color: var(--ink-3); }
+.node-pop .pop-title { margin-top: 2px; font-family: var(--display); font-weight: 600; font-size: 15px; line-height: 1.2; letter-spacing: -0.01em; }
+.np-fig { margin: 6px 0 2px; }
+.np-fig .iso { max-width: 260px; }
+.node-panel { position: absolute; z-index: 3; top: 16px; right: max(16px, env(safe-area-inset-right, 0px)); width: 340px; max-height: calc(100% - 88px); overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 20px; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-md); box-shadow: 0 16px 40px -24px rgb(0 0 0 / 0.35); }
+.node-panel.in { animation: np-in 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes np-in { from { opacity: 0; transform: translateX(8px); } }
+.np-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.np-head p { margin: 0; font-size: 12px; color: var(--ink-3); }
+.np-close { flex: none; padding: 6px 0 6px 8px; font-size: 12px; color: var(--ink-3); }
+.np-title { font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.1; letter-spacing: -0.02em; margin: 8px 0 10px; text-wrap: balance; }
+.np-text { margin: 0 0 16px; font-size: 15px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.np-read { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; font-size: 13px; color: var(--paper); background: var(--ink); border-radius: var(--r-md); text-decoration: none; }
+.np-read kbd { font: inherit; font-size: 11px; opacity: 0.6; }
+.np-sub { margin: 22px 0 6px; font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.np-links { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.np-links li { border-bottom: 1px solid var(--rule); }
+.np-links button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; padding: 8px 0; font-size: 14px; text-align: left; color: var(--ink-2); transition: color 0.15s ease-out; }
+.np-links small { flex: none; font-size: 11px; color: var(--ink-3); }
+.np-links button:focus-visible { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .np-close:hover, .np-links button:hover { color: var(--ink); } }
+@media (prefers-reduced-motion: reduce) { .node-panel.in, .node-pop { animation: none; } .graph-note { transition: none; } }
 
 /* Keyboard layer */
 kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: var(--r-sm); font-family: var(--mono); font-size: 12px; line-height: 1.5; text-align: center; color: var(--ink); background: var(--paper); }
@@ -300,7 +380,10 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
 
 @media (max-width: 600px) {
   .graph-note { right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(48px + env(safe-area-inset-bottom, 0px)); font-size: 13px; }
-  .graph-key { left: max(16px, env(safe-area-inset-left, 0px)); right: auto; }
+  .graph-zoom { display: none; }
+  .node-panel { top: auto; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: 55%; }
+  .node-panel.in { animation-name: np-up; }
+  @keyframes np-up { from { opacity: 0; transform: translateY(12px); } }
   body { font-size: 17px; }
   .head { gap: 16px; }
   .head kbd { display: none; }
@@ -308,7 +391,6 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
   .here { max-width: none; }
   .toc ol { columns: 1; }
   .opener { padding: 40px 0 40px; }
-  .titlepage { padding: 40px 0 48px; }
   article h2 { font-size: 27px; margin-top: 64px; }
   article h3 { font-size: 20px; }
   .contents > li, .contents > li.sub { grid-template-columns: 40px minmax(0, 1fr); }
@@ -464,7 +546,7 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
 </script>
 
 <header class="head" id="head">
-  <a class="title" href="#start" aria-label="The Design System Bible, title page"><svg class="mark" data-mark="clean" data-cell="2" aria-hidden="true"></svg><span>The Design System Bible</span></a>
+  <a class="title" href="#start" aria-label="The Design System Bible, home"><svg class="mark" data-mark="clean" data-cell="2" aria-hidden="true"></svg><span>The Design System Bible</span></a>
   <button class="here mono" id="here" aria-expanded="false" aria-controls="toc" aria-label="Sections in this part" hidden><span id="here-part"></span><span id="here-sec"></span></button>
   <span class="grow"></span>
   <button id="open-contents" class="mono" aria-haspopup="dialog">Contents</button>
@@ -484,9 +566,15 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
 <div class="sheet graph-sheet" id="graph-sheet" tabindex="-1" role="dialog" aria-modal="true" aria-label="Graph" hidden>
   <div class="sheet-head"><span class="mono">The Design System Bible · Graph</span><button class="mono" data-close>Close</button></div>
   <div class="graph-wrap" id="graph-wrap">
-    <canvas id="graph" role="img" aria-label="A map of how the parts, sections and components of the bible link to each other. Use Contents for a list version."></canvas>
-    <p class="graph-note">Every dot is a part, a section or a component, and every line is a cross-reference or a mention. Hover to trace connections, drag to rearrange, scroll or pinch to zoom, click to open.</p>
-    <ul class="graph-key" aria-hidden="true"><li class="mono"><i style="width:10px;height:10px;border-radius:50%"></i>Part</li><li class="mono"><i style="width:6px;height:6px;opacity:.7;border-radius:50%"></i>Section</li><li class="mono"><i style="width:4px;height:4px;background:var(--ink-3);border-radius:50%"></i>Component</li></ul>
+    <canvas id="graph" tabindex="0" role="application" aria-roledescription="graph" aria-label="Map of how the parts, sections and components of the bible link to each other. Arrow keys move between connected topics, Enter reads the selected one, Escape clears it. Contents has the same topics as a list."></canvas>
+    <p class="graph-note" id="graph-note" aria-hidden="true"></p>
+    <div class="graph-tools">
+      <div class="graph-key mono" role="group" aria-label="Show in graph"><span><i class="k-part"></i>Parts</span><button data-kind="section" aria-pressed="true"><i class="k-section"></i>Sections</button><button data-kind="component" aria-pressed="true"><i class="k-component"></i>Components</button></div>
+      <div class="graph-zoom mono" role="group" aria-label="Zoom"><button id="zoom-out" aria-label="Zoom out">&minus;</button><button id="zoom-fit" aria-label="Fit the whole graph">Fit</button><button id="zoom-in" aria-label="Zoom in">+</button></div>
+    </div>
+    <aside class="node-panel" id="node-panel" aria-label="Preview" hidden></aside>
+    <div class="node-pop" id="node-pop" aria-hidden="true" hidden></div>
+    <p class="sr-only" id="graph-live" aria-live="polite"></p>
   </div>
 </div>
 
@@ -552,12 +640,21 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="/figures.js"></script>
 <script>
 const SOURCE = /*__DATA__*/;
 
 const CHAPTERS = /*__CHAPTERS__*/;
 const BARE_LINKABLE = new Set(['New in 2026', 'Worked Example', 'Component A–Z', 'Component Composition', 'Design to Code', 'System Architectures', 'Decision Frameworks', 'Workflows and Playbooks', 'Strategy and Leadership', 'Agentic Design Systems']);
-const TRIES = ['token tiers', 'breaking change', 'combobox props', 'right-to-left', 'who decides', 'chart colors', 'first 90 days'];
+const TRIES = ['token tiers', 'breaking change', 'combobox props', 'who decides'];
+const PATHS = [
+  ['I\'m new to design systems', 'foundations'],
+  ['I design or build components', 'components'],
+  ['I run a system across teams', 'governance'],
+  ['I just inherited a system', 'playbooks.10'],
+  ['I\'m bringing in AI agents', 'agentic'],
+  ['I want what changed this year', 'new-in-2026'],
+];
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -577,7 +674,6 @@ function drawMark(svg) {
 const markSvg = (kind, cell, cls = '') => `<svg class="mark ${cls}" data-mark="${kind}" data-cell="${cell}" aria-hidden="true"></svg>`;
 const bySlug = {}, byName = {}, ids = new Set();
 const SECTIONS = [];
-let byline = '';
 
 marked.use({ gfm: true, renderer: { html: html => esc(html) } });
 
@@ -632,7 +728,7 @@ function build() {
 
   const start = bySlug.start.el;
   const by = [...start.querySelectorAll('p')].find(p => p.textContent.includes('@Tori Bryan'));
-  if (by) { byline = by.textContent.replace('@', ''); by.remove(); }
+  if (by) by.remove();
 
   for (const t of start.querySelectorAll('table')) {
     const head = t.querySelector('th') && t.querySelector('th').textContent.trim();
@@ -769,7 +865,9 @@ function indexSections() {
 /* Pages */
 let current = null;
 function mount(ch) {
+  if (current && current.slug === 'start' && G) homeView = view;
   current = ch;
+  document.body.classList.toggle('home', ch.slug === 'start');
   curHead = undefined;
   closeToc();
   here.hidden = ch.slug === 'start';
@@ -777,7 +875,7 @@ function mount(ch) {
   $('#here-part').textContent = `${pad(ch.index)} ${ch.name}`;
   const page = $('#page');
   page.innerHTML = '';
-  if (ch.slug === 'start') page.appendChild(titlePage());
+  if (ch.slug === 'start') { const home = homePage(); page.appendChild(home); showHomeGraph(home); }
   else {
     const op = document.createElement('header');
     op.className = 'opener';
@@ -802,35 +900,30 @@ function mount(ch) {
   document.title = ch.slug === 'start' ? 'The Design System Bible' : `${ch.name} · The Design System Bible`;
 }
 
-function titlePage() {
-  const tp = document.createElement('header');
-  tp.className = 'titlepage';
-  tp.innerHTML = `<div class="hero">${markSvg('corrupted', 10)}</div>
-    <div class="eyebrow mono">A reference for building, running and scaling design systems</div>
-    <h1>The Design System Bible</h1>
-    <p class="by">${esc(byline)}</p>
-    <figure class="epigraph">
-      <blockquote>Each pattern describes a problem which occurs over and over again in our environment, and then describes the core of the solution to that problem, in such a way that you can use this solution a million times over, without ever doing it the same way twice.</blockquote>
-      <figcaption><span class="mono">Christopher Alexander</span>, <cite>A Pattern Language</cite>, 1977</figcaption>
-    </figure>
-    <div class="intro">
-      <p>A design system is the shared set of colors, type, components and rules that keeps a product looking and working the same everywhere, along with the people and habits that keep it that way.</p>
-      <p>This book explains how to build one, run one and grow one, from the basics up to working across many teams and with AI. You don't have to read it in order. Ask a question, or open the contents and pick what you need.</p>
+function homePage() {
+  const home = document.createElement('div');
+  home.className = 'home-view';
+  home.innerHTML = `<div class="home-intro">
+      <h1>The Design System Bible</h1>
+      <p class="lede">How to build, run and grow a design system. Each dot is a topic, and each line links two that reference each other.</p>
+      <button class="ask" data-open>What do you want to know?<kbd>Press /</kbd></button>
+      <p class="tries">Try ${TRIES.map(t => `<button data-try="${esc(t)}">${esc(t)}</button>`).join(' / ')}</p>
     </div>
-    <button class="ask" data-open>What do you want to know?<kbd>Press /</kbd></button>
-    <p class="tries">Try ${TRIES.map(t => `<button data-try="${esc(t)}">${esc(t)}</button>`).join(' / ')}</p>
-    <nav class="ways mono" aria-label="Ways in">
-      <button data-contents>Contents</button>
-      <button data-graph>Graph</button>
-      <a href="#foundations">New here? Start with Foundations</a>
-      <a href="#new-in-2026">What changed in 2026</a>
-    </nav>`;
-  tp.querySelectorAll('[data-mark]').forEach(drawMark);
-  tp.querySelector('[data-open]').addEventListener('click', () => openSearch());
-  tp.querySelector('[data-contents]').addEventListener('click', () => openContents());
-  tp.querySelector('[data-graph]').addEventListener('click', () => openGraph());
-  tp.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click', () => openSearch(b.dataset.try)));
-  return tp;
+    <section class="home-paths" aria-labelledby="paths-title">
+      <h2 class="mono" id="paths-title">Where to start</h2>
+      <ul>${PATHS.map(([who, id]) => `<li><button data-path="${id}" aria-pressed="false">${esc(who)}</button></li>`).join('')}</ul>
+      <p class="home-ways mono"><button data-contents>Contents</button><a href="#worked-example">Worked example</a></p>
+    </section>`;
+  home.querySelector('[data-open]').addEventListener('click', () => openSearch());
+  home.querySelector('[data-contents]').addEventListener('click', () => openContents());
+  home.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click', () => openSearch(b.dataset.try)));
+  home.querySelectorAll('[data-path]').forEach(b => b.addEventListener('click', () => {
+    const n = G && G.byId[b.dataset.path];
+    if (!n) return;
+    if (selected === n) openNode(n);
+    else select(n);
+  }));
+  return home;
 }
 
 function go(token, flash, back) {
@@ -1440,24 +1533,34 @@ q.addEventListener('keydown', e => {
   } else if (e.key === 'Backspace' && !q.value && page) { e.preventDefault(); back(); }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (!toc.hidden) closeToc(true); else closeSheets(); return; }
+  if (e.key === 'Escape') {
+    const sheetOpen = [...document.querySelectorAll('.sheet')].some(x => !x.hidden);
+    if (!toc.hidden) closeToc(true);
+    else if (!sheetOpen && selected && document.body.classList.contains('home')) select(null);
+    else closeSheets();
+    return;
+  }
   const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
   if ((e.key === '/' && !e.shiftKey && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); openSearch(); }
 });
 
 /* Graph */
-const canvas = $('#graph'), ctx = canvas.getContext('2d'), graphWrap = $('#graph-wrap');
-let G = null, sim = null, zoom = null, view = d3.zoomIdentity, hover = null, colors = {}, W = 0, H = 0;
+const canvas = $('#graph'), ctx = canvas.getContext('2d'), graphWrap = $('#graph-wrap'), panel = $('#node-panel'), graphLive = $('#graph-live'), graphNote = $('#graph-note');
+let G = null, sim = null, zoom = null, view = d3.zoomIdentity, hover = null, selected = null, homeView = null, colors = {}, W = 0, H = 0;
+const hiddenKinds = new Set();
+const KIND = { part: 'Part', section: 'Section', component: 'Component' };
+const onHome = () => document.body.classList.contains('home');
+const wide = () => W >= 900;
 
 function buildGraph() {
   const nodes = [], links = [], byId = {}, seen = new Set(), headNode = {};
-  const add = (id, label, kind, ch) => { byId[id] = { id, label, kind, ch, deg: 0 }; nodes.push(byId[id]); };
+  const add = (id, label, kind, ch, head) => { byId[id] = { id, label, full: label, kind, ch, head, deg: 0, h: 0, g: 0 }; nodes.push(byId[id]); };
   const link = (a, b, kind) => {
     if (!byId[a] || !byId[b] || a === b) return;
     const key = a < b ? a + '|' + b : b + '|' + a;
     if (seen.has(key)) return;
     seen.add(key);
-    links.push({ source: a, target: b, kind });
+    links.push({ source: a, target: b, kind, h: 0 });
     byId[a].deg++; byId[b].deg++;
   };
   const az = bySlug['component-a-z'];
@@ -1468,10 +1571,10 @@ function buildGraph() {
       if (!ch.el.contains(h.el)) continue;
       if (h.level === 2) {
         if (h.text.length === 1) h2 = ch.slug;
-        else { add(h.id, h.text.replace(/^\d+\.\s*/, ''), 'section', ch); link(ch.slug, h.id, 'tree'); h2 = h.id; }
+        else { add(h.id, h.text.replace(/^\d+\.\s*/, ''), 'section', ch, h); link(ch.slug, h.id, 'tree'); h2 = h.id; }
         headNode[h.id] = h2;
       } else if (ch === az && h.level === 3) {
-        add(h.id, h.text, 'component', ch); link(ch.slug, h.id, 'tree'); headNode[h.id] = h.id;
+        add(h.id, h.text, 'component', ch, h); link(ch.slug, h.id, 'tree'); headNode[h.id] = h.id;
       } else headNode[h.id] = h2;
     }
   }
@@ -1502,14 +1605,20 @@ function buildGraph() {
     if (n.label.length > 34) n.label = n.label.slice(0, 32).trim() + '…';
   }
   const adj = new Map(nodes.map(n => [n.id, new Set([n.id])]));
-  links.forEach(l => { adj.get(l.source).add(l.target); adj.get(l.target).add(l.source); });
-  return { nodes, links, adj, byId };
+  const via = new Map(nodes.map(n => [n.id, new Map()]));
+  links.forEach(l => {
+    adj.get(l.source).add(l.target); adj.get(l.target).add(l.source);
+    via.get(l.source).set(l.target, l.kind); via.get(l.target).set(l.source, l.kind);
+  });
+  return { nodes, links, adj, via, byId };
 }
 
 function readColors() {
   const cs = getComputedStyle(document.documentElement);
   for (const k of ['paper', 'ink', 'ink-2', 'ink-3', 'rule', 'accent']) colors[k] = cs.getPropertyValue('--' + k).trim();
 }
+
+const graphShown = () => graphWrap.isConnected && graphWrap.getClientRects().length > 0;
 
 function sizeCanvas() {
   const dpr = devicePixelRatio || 1;
@@ -1519,39 +1628,53 @@ function sizeCanvas() {
 }
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let dim = 0, dragging = false, leaveTimer = 0, raf = 0, last = 0;
+const coarse = matchMedia('(pointer: coarse)');
+let dim = 0, iso = 0, dragging = false, leaveTimer = 0, raf = 0, last = 0;
+
+const shown = n => !hiddenKinds.has(n.kind);
 
 function nodeAt(x, y) {
-  if (!sim) return null;
+  if (!G) return null;
   const [wx, wy] = view.invert([x, y]);
-  if (hover && Math.hypot(hover.x - wx, hover.y - wy) <= hover.r + 12 / view.k) return hover;
-  const n = sim.find(wx, wy, 24 / view.k);
-  return n && Math.hypot(n.x - wx, n.y - wy) <= Math.max(n.r + 4 / view.k, 10 / view.k) ? n : null;
+  let best = null, bd = Infinity;
+  for (const n of G.nodes) {
+    if (!shown(n) || (selected && !G.adj.get(selected.id).has(n.id))) continue;
+    const d = Math.hypot(n.x - wx, n.y - wy);
+    const reach = Math.max(n.r + 4 / view.k, 12 / view.k) + (n === hover ? 8 / view.k : 0);
+    if (d <= reach && d < bd) { bd = d; best = n; }
+  }
+  return best;
 }
 
 function setHover(n, now) {
   clearTimeout(leaveTimer);
   if (n === hover) return;
-  if (!n && !now) { leaveTimer = setTimeout(() => { hover = null; kick(); }, 120); return; }
+  if (!n && !now) { leaveTimer = setTimeout(() => { hover = null; wantPop(null); kick(); }, 120); return; }
   hover = n;
+  wantPop(n);
   kick();
 }
 
 // Eases every highlight value toward its target. Rising values settle in about 150ms, falling ones in about 250ms.
+// A selection isolates its node: everything it does not connect to fades out, and hovering no longer moves the focus.
 function step(dt) {
+  const focus = selected || hover;
   const ease = (v, to) => v + (to - v) * (1 - Math.exp(-dt / (to > v ? 50 : 80)));
-  const near = hover ? G.adj.get(hover.id) : null;
+  const near = focus ? G.adj.get(focus.id) : null;
   let moving = false;
   const move = (o, key, to) => {
     const v = ease(o[key] || 0, to);
     o[key] = Math.abs(to - v) < 0.002 ? to : v;
     if (o[key] !== to) moving = true;
   };
-  const d = ease(dim, hover ? 1 : 0);
-  dim = Math.abs((hover ? 1 : 0) - d) < 0.002 ? (hover ? 1 : 0) : d;
-  if (dim !== (hover ? 1 : 0)) moving = true;
-  for (const n of G.nodes) { move(n, 'h', near && near.has(n.id) ? 1 : 0); move(n, 'g', n === hover ? 1 : 0); }
-  for (const l of G.links) move(l, 'h', hover && (l.source === hover || l.target === hover) ? 1 : 0);
+  const to = focus ? 1 : 0, d = ease(dim, to);
+  dim = Math.abs(to - d) < 0.002 ? to : d;
+  if (dim !== to) moving = true;
+  const io = selected ? 1 : 0, i = ease(iso, io);
+  iso = Math.abs(io - i) < 0.002 ? io : i;
+  if (iso !== io) moving = true;
+  for (const n of G.nodes) { move(n, 'h', near && near.has(n.id) ? 1 : 0); move(n, 'g', n === hover || n === selected ? 1 : 0); }
+  for (const l of G.links) move(l, 'h', focus && (l.source === focus || l.target === focus) ? 1 : 0);
   return moving;
 }
 
@@ -1569,7 +1692,7 @@ function frame(t) {
 }
 
 function draw() {
-  if (!G || graphSheet.hidden) return;
+  if (!G || !graphShown()) return;
   const dpr = devicePixelRatio || 1, k = view.k, still = reduceMotion.matches;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.globalAlpha = 1;
@@ -1580,16 +1703,17 @@ function draw() {
 
   ctx.lineWidth = 1 / k;
   ctx.strokeStyle = colors.rule;
-  ctx.globalAlpha = 1 - 0.6 * dim;
+  ctx.globalAlpha = (1 - 0.6 * dim) * (1 - iso);
   ctx.beginPath();
   const lit = [];
   for (const l of G.links) {
+    if (!shown(l.source) || !shown(l.target)) continue;
     if (l.h > 0) { lit.push(l); continue; }
     ctx.moveTo(l.source.x, l.source.y); ctx.lineTo(l.target.x, l.target.y);
   }
   ctx.stroke();
   for (const l of lit) {
-    ctx.globalAlpha = (1 - 0.6 * dim) * (1 - l.h);
+    ctx.globalAlpha = (1 - 0.6 * dim) * (1 - l.h) * (1 - iso);
     ctx.strokeStyle = colors.rule;
     ctx.lineWidth = 1 / k;
     ctx.beginPath(); ctx.moveTo(l.source.x, l.source.y); ctx.lineTo(l.target.x, l.target.y); ctx.stroke();
@@ -1599,29 +1723,221 @@ function draw() {
     ctx.stroke();
   }
 
+  const grown = n => n.r * (1 + (still ? 0 : 0.25 * n.g));
   for (const n of G.nodes) {
+    if (!shown(n)) continue;
     const rest = n.kind === 'part' ? 1 : n.kind === 'section' ? 0.7 : 0.8;
-    ctx.globalAlpha = rest * (1 - dim) + dim * (0.15 + 0.85 * n.h);
+    const faint = 0.15 * (1 - iso);
+    ctx.globalAlpha = rest * (1 - dim) + dim * (faint + (1 - faint) * n.h);
+    if (ctx.globalAlpha < 0.01) continue;
     ctx.fillStyle = n.kind === 'component' ? colors['ink-3'] : colors.ink;
-    const r = n.r * (1 + (still ? 0 : 0.25 * n.g));
-    ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(n.x, n.y, grown(n), 0, Math.PI * 2); ctx.fill();
+  }
+  if (selected && shown(selected)) {
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = colors.ink;
+    ctx.lineWidth = 1.5 / k;
+    ctx.beginPath(); ctx.arc(selected.x, selected.y, grown(selected) + 4 / k, 0, Math.PI * 2); ctx.stroke();
   }
 
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  const scale = Math.min(Math.max(k, 0.85), 1.5) / k;
+  const scale = Math.min(Math.max(k, 0.85), 1.5) / k, pad = 3 * scale;
+  const cands = [];
   for (const n of G.nodes) {
+    if (!shown(n)) continue;
     const part = n.kind === 'part';
     const rest = part ? 1 : Math.min(1, Math.max(0, (k - (n.kind === 'section' ? 0.9 : 1.4)) / 0.4));
-    const a = rest * (1 - dim) + dim * Math.max(n.h, part ? 0.15 : 0);
+    const a = rest * (1 - dim) + dim * Math.max(n.h, part ? 0.15 * (1 - iso) : 0);
     if (a < 0.03) continue;
-    ctx.globalAlpha = a;
-    ctx.font = `${part || n.g > 0.5 ? 600 : 400} ${(part ? 13 : 11.5) * scale}px ${part ? 'Syne' : '"Instrument Sans"'}, Arial, sans-serif`;
-    ctx.fillStyle = part || n.g > 0.5 ? colors.ink : colors['ink-2'];
-    const rise = still ? 0 : (1 - a) * 3 * scale;
-    ctx.fillText(n.label, n.x, n.y + n.r * (1 + (still ? 0 : 0.25 * n.g)) + 4 * scale + rise);
+    const rank = n === selected ? 0 : n === hover ? 1 : dim > 0.5 && n.h > 0.5 ? 2 : part ? 3 : n.kind === 'section' ? 4 : 5;
+    cands.push({ n, a, rank });
   }
+  cands.sort((p, q) => p.rank - q.rank || q.n.deg - p.n.deg);
+  const placed = [];
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  for (const { n, a } of cands) {
+    const part = n.kind === 'part', bold = part || n.g > 0.5, size = (part ? 13 : 11.5) * scale;
+    ctx.font = `${bold ? 600 : 400} ${size}px ${part ? 'Syne' : '"Instrument Sans"'}, Arial, sans-serif`;
+    const w = ctx.measureText(n.label).width, h = size * 1.2, r = grown(n) + (n === selected ? 4 / k : 0), gap = 4 * scale;
+    const x = n.x, y = n.y + r + gap + (still ? 0 : (1 - a) * 3 * scale), box = [x - w / 2, y, x + w / 2, y + h];
+    if (placed.some(o => box[0] < o[2] + pad && box[2] + pad > o[0] && box[1] < o[3] + pad && box[3] + pad > o[1])) continue;
+    placed.push(box);
+    ctx.globalAlpha = a;
+    ctx.fillStyle = bold ? colors.ink : colors['ink-2'];
+    ctx.fillText(n.label, x, y);
+  }
+  placePop();
   ctx.globalAlpha = 1;
+}
+
+// The part of the canvas not covered by the home intro or the preview panel.
+function safeRect() {
+  const r = { x0: 24, y0: 24, x1: W - 24, y1: H - 64 };
+  if (onHome()) {
+    if (wide()) r.x0 = 440;
+    else { const intro = $('.home-intro'); if (intro) r.y0 = intro.offsetTop + intro.offsetHeight + 16; }
+  }
+  if (!panel.hidden) {
+    if (W > 600) r.x1 = W - panel.offsetWidth - 40;
+    else r.y1 = H - panel.offsetHeight - 16;
+  }
+  if (r.x1 - r.x0 < 160) { r.x0 = 24; r.x1 = W - 24; }
+  if (r.y1 - r.y0 < 120) { r.y0 = 24; r.y1 = H - 24; }
+  return r;
+}
+
+function inView(n, m = 0) {
+  const r = safeRect(), [x, y] = view.apply([n.x, n.y]);
+  return x >= r.x0 + m && x <= r.x1 - m && y >= r.y0 + m && y <= r.y1 - m;
+}
+
+function panTo(n) {
+  const r = safeRect();
+  moveView(d3.zoomIdentity.translate((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2).scale(view.k).translate(-n.x, -n.y), 450);
+}
+
+function moveView(t, ms) {
+  const sel = d3.select(canvas);
+  if (reduceMotion.matches || !ms) sel.interrupt().call(zoom.transform, t);
+  else sel.transition().duration(ms).ease(d3.easeCubicOut).call(zoom.transform, t);
+}
+
+function fitView(ms = 0) {
+  const r = safeRect(), vis = G.nodes.filter(shown);
+  const xs = vis.map(n => n.x), ys = vis.map(n => n.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const k = Math.min((r.x1 - r.x0) / (x1 - x0 + 80), (r.y1 - r.y0) / (y1 - y0 + 80), 1.2);
+  moveView(d3.zoomIdentity.translate((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2), ms);
+}
+
+function zoomBy(f) {
+  const sel = d3.select(canvas);
+  if (reduceMotion.matches) sel.call(zoom.scaleBy, f);
+  else sel.transition().duration(250).ease(d3.easeCubicOut).call(zoom.scaleBy, f);
+}
+
+const pop = $('#node-pop');
+let popNode = null, popTimer = 0, popLeft = 0;
+const figureFor = n => (window.FIGURES ? FIGURES.get(n.kind, n.full, n.ch.slug) : '');
+
+function showPop(n) {
+  popNode = n;
+  pop.innerHTML = `${figureFor(n)}<p class="mono">${esc(kindLine(n))}</p><p class="pop-title">${esc(n.full)}</p>`;
+  pop.hidden = false;
+  placePop();
+}
+
+function hidePop() {
+  clearTimeout(popTimer);
+  if (popNode) popLeft = performance.now();
+  popNode = null;
+  pop.hidden = true;
+}
+
+// Popovers open after 250ms, or at once while moving between nodes, and only inside an isolated selection.
+function wantPop(n) {
+  clearTimeout(popTimer);
+  if (!n || !selected || n === selected || coarse.matches) { hidePop(); return; }
+  if (n === popNode) return;
+  if (popNode || performance.now() - popLeft < 300) showPop(n);
+  else popTimer = setTimeout(() => showPop(n), 250);
+}
+
+function placePop() {
+  if (!popNode) return;
+  const [x, y] = view.apply([popNode.x, popNode.y]), r = popNode.r * view.k + 14, w = pop.offsetWidth, h = pop.offsetHeight;
+  const edge = panel.hidden || W <= 600 ? W - 12 : W - panel.offsetWidth - 28;
+  const left = x + r + w <= edge ? x + r : x - r - w;
+  const top = Math.min(Math.max(y - h / 2, 12), H - h - 12);
+  pop.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+}
+
+function excerpt(n) {
+  let el = n.head ? n.head.el.nextElementSibling : null, text = '';
+  if (!n.head) text = n.ch.what || '';
+  while (!text && el && !/^H[1-3]$/.test(el.tagName)) {
+    if (el.tagName === 'P') text = el.textContent.trim();
+    el = el.nextElementSibling;
+  }
+  if (!text && !n.head) { const p = n.ch.el.querySelector('p'); text = p ? p.textContent.trim() : ''; }
+  return text.length > 220 ? text.slice(0, 220).replace(/\s+\S*$/, '') + '…' : text;
+}
+
+function kindLine(n) {
+  if (n.kind === 'part') return `Part ${pad(n.ch.index)}${n.ch.parent ? ' · ' + n.ch.parent : ''}`;
+  return `${KIND[n.kind]} · ${n.ch.name}`;
+}
+
+const ORDER = { tree: 0, ref: 1, mention: 2 };
+function renderPanel(n) {
+  const via = G.via.get(n.id);
+  const near = [...via.keys()].map(id => G.byId[id]).filter(shown)
+    .sort((a, b) => ORDER[via.get(a.id)] - ORDER[via.get(b.id)] || (a.kind === 'part' ? -1 : 0) - (b.kind === 'part' ? -1 : 0) || b.deg - a.deg);
+  const text = excerpt(n);
+  panel.innerHTML = `<div class="np-head"><p class="mono">${esc(kindLine(n))}</p><button class="np-close mono" data-np-close aria-label="Close preview">Close</button></div>
+    <div class="np-fig">${figureFor(n)}</div>
+    <h2 class="np-title">${esc(n.full)}</h2>
+    ${text ? `<p class="np-text">${esc(text)}</p>` : ''}
+    <a class="np-read mono" href="#${n.id}">Read${coarse.matches ? '' : '<kbd>Enter</kbd>'}</a>
+    ${near.length ? `<h3 class="np-sub mono">Connected to ${near.length}</h3>
+    <ul class="np-links">${near.map(m => `<li><button data-node="${esc(m.id)}"><span>${esc(m.full)}</span><small class="mono">${KIND[m.kind]}</small></button></li>`).join('')}</ul>` : ''}`;
+  panel.scrollTop = 0;
+}
+
+function showPanel(on) {
+  if (on && panel.hidden) {
+    panel.hidden = false;
+    panel.classList.remove('in');
+    void panel.offsetWidth;
+    panel.classList.add('in');
+  } else if (!on) {
+    panel.hidden = true;
+    panel.classList.remove('in');
+  }
+}
+
+function syncPaths() {
+  document.querySelectorAll('[data-path]').forEach(b => b.setAttribute('aria-pressed', String(!!selected && b.dataset.path === selected.id)));
+}
+
+function select(n) {
+  if (n && !shown(n)) { hiddenKinds.delete(n.kind); syncKinds(); }
+  selected = n || null;
+  syncPaths();
+  hidePop();
+  if (!n) { showPanel(false); graphLive.textContent = ''; kick(); return; }
+  renderPanel(n);
+  showPanel(true);
+  graphNote.classList.add('done');
+  try { localStorage.setItem('dsb.graphHint', '1'); } catch (e) {}
+  const count = G.via.get(n.id).size;
+  graphLive.textContent = `${n.full}, ${KIND[n.kind].toLowerCase()}, ${count} connection${count === 1 ? '' : 's'}. Press Enter to read.`;
+  if (!inView(n, 120)) panTo(n);
+  kick();
+}
+
+function stepFrom(dx, dy) {
+  if (!selected) { select(G.byId.foundations || G.nodes[0]); return; }
+  const [sx, sy] = view.apply([selected.x, selected.y]);
+  const pick = pool => {
+    let best = null, bs = Infinity;
+    for (const n of pool) {
+      if (n === selected || !shown(n)) continue;
+      const [x, y] = view.apply([n.x, n.y]), vx = x - sx, vy = y - sy, d = Math.hypot(vx, vy);
+      if (!d) continue;
+      const cos = (vx * dx + vy * dy) / d;
+      if (cos < 0.35) continue;
+      const s = d * (1 + 2 * (1 - cos));
+      if (s < bs) { bs = s; best = n; }
+    }
+    return best;
+  };
+  const next = pick([...G.adj.get(selected.id)].map(id => G.byId[id])) || pick(G.nodes);
+  if (next) select(next);
+}
+
+function syncKinds() {
+  document.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', String(!hiddenKinds.has(b.dataset.kind))));
 }
 
 function initGraph() {
@@ -1646,7 +1962,6 @@ function initGraph() {
       if (!e.active) sim.alphaTarget(0.2).restart();
       dragging = true;
       e.subject.moved = false;
-      e.subject.wasLit = hover === e.subject.node;
       e.subject.node.fx = e.subject.node.x; e.subject.node.fy = e.subject.node.y;
     })
     .on('drag', e => {
@@ -1660,9 +1975,8 @@ function initGraph() {
       const s = e.subject;
       s.node.fx = s.node.fy = null;
       if (s.moved) return;
-      const touch = e.sourceEvent && e.sourceEvent.type.startsWith('touch');
-      if (touch && !s.wasLit) setHover(s.node, true);
-      else openNode(s.node);
+      if (selected === s.node) openNode(s.node);
+      else select(s.node);
     }));
   zoom = d3.zoom().scaleExtent([0.15, 5]).on('zoom', e => { view = e.transform; if (!raf) draw(); });
   sel.call(zoom).on('dblclick.zoom', null);
@@ -1672,44 +1986,87 @@ function initGraph() {
     canvas.classList.toggle('over', !!n);
     setHover(n);
   }).on('mouseleave', () => { if (!dragging) setHover(null); })
-    .on('click', e => { if (!nodeAt(e.offsetX, e.offsetY)) setHover(null, true); });
+    .on('click', e => { if (!nodeAt(e.offsetX, e.offsetY)) { setHover(null, true); select(null); } });
+
+  canvas.addEventListener('keydown', e => {
+    const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (dir) { e.preventDefault(); e.stopPropagation(); stepFrom(...dir); }
+    else if (e.key === 'Enter' && selected) { e.preventDefault(); openNode(selected); }
+    else if (e.key === 'Escape' && selected && onHome()) { e.stopPropagation(); select(null); }
+    else if (e.key === '+' || e.key === '=') { e.stopPropagation(); zoomBy(1.4); }
+    else if (e.key === '-') { e.stopPropagation(); zoomBy(1 / 1.4); }
+    else if (e.key === '0') { e.stopPropagation(); fitView(450); }
+  });
+  canvas.addEventListener('focus', () => { if (!selected && canvas.matches(':focus-visible')) graphLive.textContent = 'Press an arrow key to start at Foundations.'; });
+
+  panel.addEventListener('click', e => {
+    if (e.target.closest('[data-np-close]')) { select(null); canvas.focus({ preventScroll: true }); return; }
+    const b = e.target.closest('[data-node]');
+    if (b) { setHover(null, true); select(G.byId[b.dataset.node]); return; }
+    const read = e.target.closest('.np-read');
+    if (read && selected && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); openNode(selected); }
+  });
+  panel.addEventListener('mouseover', e => { const b = e.target.closest('[data-node]'); if (b) setHover(G.byId[b.dataset.node], true); });
+  panel.addEventListener('mouseleave', () => setHover(null));
+  panel.addEventListener('keydown', e => { if (e.key === 'Escape' && onHome()) { e.stopPropagation(); select(null); canvas.focus({ preventScroll: true }); } });
+
+  document.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.kind;
+    hiddenKinds.has(k) ? hiddenKinds.delete(k) : hiddenKinds.add(k);
+    if (selected && !shown(selected)) select(null);
+    else if (selected) renderPanel(selected);
+    if (hover && !shown(hover)) hover = null;
+    syncKinds();
+    kick(); draw();
+  }));
+  $('#zoom-in').addEventListener('click', () => zoomBy(1.4));
+  $('#zoom-out').addEventListener('click', () => zoomBy(1 / 1.4));
+  $('#zoom-fit').addEventListener('click', () => fitView(450));
+
+  try { if (localStorage.getItem('dsb.graphHint')) graphNote.classList.add('done'); } catch (e) {}
+  graphNote.textContent = coarse.matches
+    ? 'Tap a dot to preview it, tap again to read. Pinch to zoom.'
+    : 'Click a dot to preview it, click again to read. Scroll to zoom, drag to move.';
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); draw(); });
+  new MutationObserver(() => { readColors(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }
 
-function fitView(focus) {
-  let t;
-  if (focus) {
-    const k = 1.25;
-    t = d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-focus.x, -focus.y);
-  } else {
-    const xs = G.nodes.map(n => n.x), ys = G.nodes.map(n => n.y);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const k = Math.min(W / (x1 - x0 + 120), H / (y1 - y0 + 160), 1.2);
-    t = d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
-  }
-  d3.select(canvas).call(zoom.transform, t);
-}
-
-function openGraph() {
-  openSheet(graphSheet);
+function placeGraph(host) {
+  if (graphWrap.parentNode !== host) host.appendChild(graphWrap);
   if (!G) initGraph();
   readColors();
   sizeCanvas();
+}
+
+function showHomeGraph(host) {
+  placeGraph(host);
+  if (selected) { renderPanel(selected); showPanel(true); syncPaths(); }
+  if (homeView) moveView(homeView, 0);
+  else fitView();
+  draw();
+}
+
+function openGraph() {
+  if (onHome()) { canvas.focus(); return; }
+  placeGraph(graphSheet);
+  openSheet(graphSheet);
+  sizeCanvas();
   const focus = current && current.slug !== 'start' ? G.byId[current.slug] : null;
-  fitView(focus);
-  setHover(focus, true);
+  select(focus);
+  if (!focus) fitView();
   draw();
   sim.alpha(0.15).restart();
-  graphSheet.focus();
+  canvas.focus({ preventScroll: true });
 }
 
 function openNode(n) {
+  if (onHome()) homeView = view;
   closeSheets(false);
-  go(n.kind === 'part' ? n.id : n.id, true);
+  go(n.id, true);
 }
 
 $('#open-graph').addEventListener('click', openGraph);
-addEventListener('resize', () => { if (!graphSheet.hidden) sizeCanvas(); });
+addEventListener('resize', () => { if (G && graphShown()) sizeCanvas(); });
 
 document.querySelectorAll('[data-mark]').forEach(drawMark);
 build();
