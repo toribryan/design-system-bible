@@ -185,6 +185,16 @@ pre { position: relative; }
 pre:hover .copy-code, .copy-code:focus-visible { opacity: 1; }
 article h2.letter { font-weight: 600; font-size: 56px; letter-spacing: 0; margin: 96px 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
 article h2.letter + h3 { margin-top: 20px; }
+.az-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; margin: 0; }
+.az-tile { display: block; text-decoration: none; scroll-margin-top: calc(var(--head) + 24px); }
+.az-art { display: block; aspect-ratio: 236 / 182; transition: transform 0.15s ease-out; }
+.az-name { display: block; margin-top: 2px; font-weight: 500; font-size: 16px; }
+@media (hover: hover) and (pointer: fine) { .az-tile:hover .az-art { transform: translateY(-3px); } .az-tile:hover .az-name { text-decoration: underline; } }
+.az-tile:active .az-art { transform: translateY(1px); }
+@media (max-width: 600px) { .az-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; } }
+@media (prefers-reduced-motion: reduce) { .az-art { transition: none; } }
+body.az-one .opener { padding-bottom: 28px; margin-bottom: 32px; }
+.opener .part a { color: inherit; }
 article p, article ul, article ol { margin: 0 0 18px; }
 .comp-fig { margin: 0 0 14px; width: min(320px, 100%); }
 .comp-art { aspect-ratio: 236 / 182; }
@@ -755,6 +765,7 @@ function build() {
   CHAPTERS.forEach(addHeadingTools);
   for (const ch of CHAPTERS) ch.nav = ch.heads.filter(h => h.level === 2 ? h.text.length > 1 : h.level === 3 && ch.slug === 'component-a-z');
   addComponentFigures(bySlug['component-a-z']);
+  buildAz(bySlug['component-a-z']);
 }
 
 // Each component gets its figure under its heading. The drawing is added when it scrolls into view, so it animates then.
@@ -887,6 +898,8 @@ let current = null;
 function mount(ch) {
   if (current && current.slug === 'start' && G) homeView = view;
   current = ch;
+  azCur = null;
+  document.body.classList.remove('az-one');
   document.body.classList.toggle('home', ch.slug === 'start');
   curHead = undefined;
   closeToc();
@@ -899,25 +912,87 @@ function mount(ch) {
   else {
     const op = document.createElement('header');
     op.className = 'opener';
-    op.innerHTML = `<div class="part mono"><b>Part ${pad(ch.index)}</b>${ch.parent ? `<span>${esc(ch.parent)}</span>` : ''}</div><h1>${esc(ch.title)}</h1>` +
-      (ch.reviewed ? `<p class="reviewed mono">Reviewed ${esc(ch.reviewed.last)}</p>` : '') + markSvg('clean', 4);
-    op.querySelectorAll('[data-mark]').forEach(drawMark);
+    fillOpener(op, ch);
     page.appendChild(op);
   }
   if (ch.slug === 'start') { document.title = 'The Design System Bible'; return; }
   page.appendChild(ch.el);
-  const prev = CHAPTERS[ch.index - 1], next = CHAPTERS[ch.index + 1];
   const pager = document.createElement('nav');
   pager.className = 'pager';
   pager.setAttribute('aria-label', 'Previous and next');
-  pager.innerHTML = (prev ? `<a href="#${prev.slug}"><small>Previous</small><span class="t">${esc(prev.name)}</span></a>` : '') +
-    (next ? `<a class="next" href="#${next.slug}"><small>Next</small><span class="t">${esc(next.name)}</span></a>` : '');
+  fillPager(pager, CHAPTERS[ch.index - 1], CHAPTERS[ch.index + 1]);
   page.appendChild(pager);
   const hint = document.createElement('p');
   hint.className = 'hint mono';
   hint.innerHTML = 'Press <kbd class="key">?</kbd> for keyboard shortcuts';
   page.appendChild(hint);
   document.title = ch.slug === 'start' ? 'The Design System Bible' : `${ch.name} · The Design System Bible`;
+}
+
+function fillOpener(op, ch) {
+  op.innerHTML = `<div class="part mono"><b>Part ${pad(ch.index)}</b>${ch.parent ? `<span>${esc(ch.parent)}</span>` : ''}</div><h1>${esc(ch.title)}</h1>` +
+    (ch.reviewed ? `<p class="reviewed mono">Reviewed ${esc(ch.reviewed.last)}</p>` : '') + markSvg('clean', 4);
+  op.querySelectorAll('[data-mark]').forEach(drawMark);
+}
+const pageLink = p => p.slug ? { href: p.slug, name: p.name } : { href: p.id, name: p.name };
+function fillPager(pager, prev, next) {
+  pager.innerHTML = (prev ? `<a href="#${pageLink(prev).href}"><small>Previous</small><span class="t">${esc(pageLink(prev).name)}</span></a>` : '') +
+    (next ? `<a class="next" href="#${pageLink(next).href}"><small>Next</small><span class="t">${esc(pageLink(next).name)}</span></a>` : '');
+}
+
+/* Component A–Z opens on a grid of every component, and each component opens as its own page. */
+const AZ = { comps: [], of: {}, grid: null, firstTile: {}, starts: [] };
+let azCur = null;
+function buildAz(ch) {
+  if (!ch) return;
+  const names = new Map(ch.heads.map(h => [h.el, h.text]));
+  const grid = document.createElement('div');
+  grid.className = 'az-grid';
+  let comp = null, letter = null;
+  for (const el of [...ch.el.children]) {
+    if (el.tagName === 'H2') {
+      if (!letter) el.before(grid);
+      comp = null; letter = el; el.hidden = true;
+      continue;
+    }
+    if (el.tagName === 'H3') {
+      comp = { el, id: el.id, name: names.get(el), letter, blocks: [] };
+      AZ.comps.push(comp);
+      const tile = document.createElement('a');
+      tile.className = 'az-tile';
+      tile.href = '#' + el.id;
+      tile.dataset.name = comp.name;
+      tile.innerHTML = `<span class="az-art"></span><span class="az-name">${esc(comp.name)}</span>`;
+      grid.appendChild(tile);
+      if (!AZ.firstTile[letter.id]) { AZ.firstTile[letter.id] = tile; AZ.starts.push({ el: tile, letter }); }
+    }
+    if (comp) { comp.blocks.push(el); if (el.id) AZ.of[el.id] = comp; }
+    else if (!letter) el.hidden = true;
+  }
+  AZ.grid = grid;
+  const seen = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    seen.unobserve(e.target);
+    e.target.firstElementChild.innerHTML = window.FIGURES ? FIGURES.get('component', e.target.dataset.name) : '';
+  }), { threshold: 0.35 });
+  grid.querySelectorAll('.az-tile').forEach(tile => seen.observe(tile));
+}
+function azShow(comp) {
+  azCur = comp;
+  document.body.classList.toggle('az-one', !!comp);
+  for (const c of AZ.comps) for (const b of c.blocks) b.hidden = c !== comp || b === c.el;
+  AZ.grid.hidden = !!comp;
+  const op = $('#page .opener'), pager = $('#page .pager'), ch = bySlug['component-a-z'];
+  if (comp) {
+    const i = AZ.comps.indexOf(comp);
+    op.innerHTML = `<div class="part mono"><b>Part ${pad(ch.index)}</b><a href="#${ch.slug}">${esc(ch.name)}</a></div><h1>${esc(comp.name)}</h1>`;
+    fillPager(pager, AZ.comps[i - 1], AZ.comps[i + 1]);
+    document.title = `${comp.name} · The Design System Bible`;
+  } else {
+    fillOpener(op, ch);
+    fillPager(pager, CHAPTERS[ch.index - 1], CHAPTERS[ch.index + 1]);
+    document.title = `${ch.name} · The Design System Bible`;
+  }
 }
 
 function homePage() {
@@ -959,16 +1034,22 @@ function go(token, flash, back) {
     if (el) el.scrollIntoView({ block: 'start' });
     return;
   }
-  const target = token.includes('.') && document.getElementById(token);
-  if (target) {
-    target.scrollIntoView({ block: 'start' });
-    if (flash) { target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash'); }
-  } else scrollTo(0, 0);
-  const hash = '#' + (target ? token : ch.slug);
+  let target = token.includes('.') && document.getElementById(token);
+  if (ch.slug === 'component-a-z') {
+    const comp = target ? AZ.of[token] || null : null;
+    azShow(comp);
+    if (comp && target === comp.el) { target = null; token = comp.id; }
+    else if (target && AZ.firstTile[target.id]) target = AZ.firstTile[target.id];
+  }
+  const hash = '#' + (target || azCur ? token : ch.slug);
   try {
     if (back !== undefined && hash !== location.hash) history.pushState({ back }, '', hash);
     else history.replaceState(history.state, '', hash);
   } catch (e) {}
+  if (target) {
+    target.scrollIntoView({ block: 'start' });
+    if (flash) { target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash'); }
+  } else scrollTo(0, 0);
   updateHere();
   updateBack();
 }
@@ -977,7 +1058,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]');
   if (!a || e.metaKey || e.ctrlKey) return;
   e.preventDefault();
-  const crossRef = a.closest('article') && !a.closest('.extras');
+  const crossRef = a.closest('article') && !a.closest('.extras, .az-grid');
   closeSheets(false);
   closeToc();
   go(a.getAttribute('href').slice(1), true, crossRef ? whereLabel() : null);
@@ -1044,6 +1125,11 @@ document.addEventListener('click', e => {
 
 function stepSection(d) {
   if (!current || current.slug === 'start') return;
+  if (current.slug === 'component-a-z') {
+    const t = AZ.comps[(azCur ? AZ.comps.indexOf(azCur) : -1) + d];
+    if (t) go(t.id); else if (d < 0) go(current.slug);
+    return;
+  }
   const nav = current.nav, line = $('#head').getBoundingClientRect().bottom + 48;
   const i = nav.indexOf(lastAbove(nav, line));
   const t = d > 0 ? nav[i + 1] : i >= 0 && nav[i].el.getBoundingClientRect().top < line - 60 ? nav[i] : nav[i - 1];
@@ -1084,7 +1170,7 @@ function updateHere() {
   if (!current || current.slug === 'start') return;
   const line = $('#head').getBoundingClientRect().bottom + 48;
   updateLineNav(line);
-  const h = lastAbove(current.nav, line);
+  const h = current.slug === 'component-a-z' ? (azCur ? current.nav.find(x => x.el === azCur.el) : null) : lastAbove(current.nav, line);
   if (h === curHead) return;
   curHead = h;
   $('#here-sec').textContent = h ? (h.num ? h.num + ' ' : '') + h.name : '';
@@ -1106,7 +1192,8 @@ function renderLineNav(ch) {
 
 function updateLineNav(line) {
   const items = lineItems(current);
-  const h = lastAbove(items, line);
+  const at = current.slug === 'component-a-z' && (azCur || lastAbove(AZ.starts, line));
+  const h = current.slug === 'component-a-z' ? at && items.find(x => x.el === at.letter) : lastAbove(items, line);
   if (h === lineActive) return;
   lineActive = h;
   const links = lineNav.querySelectorAll('a');
