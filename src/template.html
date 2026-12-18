@@ -337,6 +337,16 @@ mark.hit { background: var(--hit); color: var(--hit-ink); box-shadow: 0 0 0 2px 
 .iso .tx { fill: var(--ink-2); font-family: var(--mono); }
 .iso .tx.live { fill: var(--ink); }
 .iso .tx.on-live { fill: var(--paper); }
+@media (prefers-reduced-motion: no-preference) {
+  .iso .float { animation: iso-drop 0.38s var(--d) cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .iso .press { animation: iso-press 0.34s 0.26s ease-out both; }
+  .iso .slide { animation: iso-slide 0.42s 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .iso .caret { animation: iso-blink 1.06s 0.5s steps(1) infinite; }
+}
+@keyframes iso-drop { from { transform: translateY(-8px); opacity: 0; } }
+@keyframes iso-press { 40% { transform: translateY(3px); } }
+@keyframes iso-slide { from { transform: translate(-34.6px, -20px); } }
+@keyframes iso-blink { 50% { opacity: 0; } }
 .node-pop { position: absolute; z-index: 4; top: 0; left: 0; width: 224px; padding: 8px 12px 12px; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-md); box-shadow: 0 16px 40px -24px rgb(0 0 0 / 0.35); pointer-events: none; animation: pop-in 0.12s ease-out; }
 @keyframes pop-in { from { opacity: 0; } }
 .node-pop .iso { margin: 0 0 6px; }

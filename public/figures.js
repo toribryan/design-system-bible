@@ -34,8 +34,14 @@
   // Every figure sits on the same 160 by 100 plate, so they share one viewBox.
   const Z = 6;
   const flat = (inner, z = Z) => `<g transform="${TOP(0, 0, z)}">${inner}</g>`;
-  const up = (x, y, w, d, r, h, top = '', z = Z, mod = '') =>
-    box(x, y, z, w, d, h, r, mod) + (top ? `<g transform="${TOP(x, y, z + h)}">${top}</g>` : '');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Raised parts drop in, the live part presses once, and ' slide' parts travel along x into place.
+  const up = (x, y, w, d, r, h, top = '', z = Z, mod = '') => {
+    const slide = mod.includes(' slide'), m = mod.replace(' slide', '');
+    const part = box(x, y, z, w, d, h, r, m) + (top ? `<g transform="${TOP(x, y, z + h)}">${top}</g>` : '');
+    const anim = slide ? 'slide' : z > Z ? 'float' : m.includes(' live') ? 'press' : '';
+    return anim ? `<g class="${anim}" style="--d:${Math.min(60 + (z - Z) * 4, 260)}ms">${part}</g>` : part;
+  };
   const R = (x, y, w, h, r = 0, c = 'detail') => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
   const L = (x1, y1, x2, y2, c = 'detail') => `<path class="${c}" d="M${x1} ${y1}L${x2} ${y2}"/>`;
   const Pt = (d, c = 'detail') => `<path class="${c}" d="${d}"/>`;
@@ -79,7 +85,7 @@
     'Color picker': () => flat(R(14, 86, 30, 8, 2, 'fill-live') + T(50, 93, '#3A3833', 7)) +
       up(14, 10, 96, 70, 4, 3, grid(6, 4, 6, 6, 12, 12, 15, 15, null) + R(49, 19, 16, 16, 3, 'stroke-live')) +
       up(118, 10, 14, 70, 4, 3, R(3, 6, 8, 58, 3)) + up(114, 36, 22, 8, 2, 5, '', Z + 3, ' live'),
-    'Combobox': () => up(20, 10, 120, 20, 4, 4, T(8, 13, 'Comb', 9) + L(33, 5, 33, 15, 'stroke-live') + chev(104, 8)) +
+    'Combobox': () => up(20, 10, 120, 20, 4, 4, T(8, 13, 'Comb', 9) + L(33, 5, 33, 15, 'stroke-live caret') + chev(104, 8)) +
       up(20, 40, 120, 52, 4, 3, R(4, 4, 112, 13, 3, 'stroke-live') + T(9, 13, 'Combobox', 8, 'live') + T(9, 30, 'Command palette', 8) + T(9, 45, 'Context menu', 8), Z + 4),
     'Command palette': () => up(14, 8, 132, 84, 6, 5, T(10, 14, '>', 9, 'live') + T(20, 14, 'theme', 9) + L(8, 21, 124, 21) + R(6, 27, 120, 14, 3, 'stroke-live') + T(12, 37, 'Toggle theme', 8, 'live') + T(110, 37, 't', 8) + T(12, 55, 'Open graph', 8) + T(110, 55, 'g', 8) + T(12, 71, 'Search', 8) + T(110, 71, '/', 8)),
     'Context menu': () => flat(lines(14, 18, 120, 4, 10)) +
@@ -101,7 +107,7 @@
     'Empty state': () => flat(R(14, 8, 132, 86, 8, 'dashed') + T(46, 62, 'Nothing here yet', 8)) + up(68, 20, 24, 24, 3, 14) + up(58, 72, 44, 13, 3, 3, T(9, 9, 'Create', 7, 'live'), Z, ' live'),
     'File upload': () => flat(R(16, 14, 128, 74, 8, 'dashed') + Pt('M80 64l0 -16m-7 7l7 -7l7 7', 'stroke-live') + T(52, 78, 'Drop files here', 8)) +
       up(66, 24, 24, 30, 2, 3, lines(5, 8, 14, 3, 5), Z + 26, ' live'),
-    'Form field': () => flat(T(18, 20, 'Email', 8.5) + T(18, 80, 'We never share it', 7)) + up(16, 32, 128, 26, 4, 5, T(8, 16, 'name@site.com', 8.5) + L(76, 8, 76, 19, 'stroke-live'), Z, ' live'),
+    'Form field': () => flat(T(18, 20, 'Email', 8.5) + T(18, 80, 'We never share it', 7)) + up(16, 32, 128, 26, 4, 5, T(8, 16, 'name@site.com', 8.5) + L(76, 8, 76, 19, 'stroke-live caret'), Z, ' live'),
     'Header': () => flat(lines(16, 44, 128, 5, 10)) + up(4, 4, 152, 24, 3, 5, R(8, 7, 10, 10, 2, 'fill-live') + T(26, 15, 'Docs', 8, 'live') + L(26, 19, 44, 19, 'stroke-live') + T(52, 15, 'Blog', 8) + T(78, 15, 'About', 8) + R(110, 6, 34, 12, 3) + T(114.5, 14.5, 'Sign in', 6)),
     'Icon': () => {
       const g = [O(13, 13, 7), R(6, 6, 14, 14, 2), Pt('M13 5L21 20L5 20Z'), star(13, 13, 8), Pt('M13 6v14M6 13h14', 'stroke-live'), check(7, 13), O(13, 13, 7) + O(13, 13, 2.5), Pt('M6 18h14M8 18V11a5 5 0 0 1 10 0v7'), Pt('M6 9l7 -4l7 4v10H6Z')];
@@ -110,7 +116,7 @@
       return s;
     },
     'Icon button': () => flat(R(50, 76, 60, 12, 3) + T(60, 85, 'Favorite', 7)) + up(56, 22, 48, 40, 8, 12, cap(48, 40, 8) + star(24, 20, 10, 'stroke-live'), Z, ' live'),
-    'Input': () => flat(T(16, 21, 'Label', 8)) + up(14, 34, 132, 30, 5, 6, T(10, 19, 'hello wor', 10) + L(64, 9, 64, 22, 'stroke-live'), Z, ' live'),
+    'Input': () => flat(T(16, 21, 'Label', 8)) + up(14, 34, 132, 30, 5, 6, T(10, 19, 'hello wor', 10) + L(64, 9, 64, 22, 'stroke-live caret'), Z, ' live'),
     'Kbd': () => flat(T(76, 54, '+', 10)) + up(30, 30, 40, 40, 6, 14, cap(40, 40, 6) + T(13, 26, '⌘', 14)) + up(88, 30, 40, 40, 6, 8, cap(40, 40, 6) + T(15, 26, 'K', 14, 'live'), Z, ' live'),
     'Link': () => flat(lines(14, 24, 130, 2, 9) + T(14, 58, 'Read the guide', 10, 'live') + L(14, 62, 98, 62, 'stroke-live') + Pt('M104 55h7m-3 -3l3 3l-3 3', 'stroke-live') + lines(14, 80, 130, 2, 9)),
     'List': () => up(16, 8, 128, 84, 4, 3, Array.from({ length: 5 }, (_, i) => O(10, 12 + i * 16, 2.5, i ? 'detail' : 'fill-live') + L(20, 12 + i * 16, i % 2 ? 80 : 104, 12 + i * 16) + (i < 4 ? L(6, 20 + i * 16, 122, 20 + i * 16) : '')).join('')),
@@ -123,20 +129,20 @@
     'Pagination': () => ['‹', '1', '2', '3', '…', '9', '›'].map((t, i) => up(6 + i * 22, 40, 18, 20, 4, t === '2' ? 3 : 6, T(t.length > 1 || t === '…' ? 5 : 6.5, 13.5, t, 8, t === '2' ? 'live' : ''), Z, t === '2' ? ' live' : '')).join(''),
     'Popover': () => up(18, 58, 44, 20, 4, 6, T(8, 13, 'Share', 8.5)) +
       up(60, 14, 84, 52, 5, 4, T(10, 16, 'Share link', 8.5) + R(10, 24, 64, 12, 3) + T(14, 32.5, 'bible.link/x', 6.5) + R(10, 41, 30, 8, 2, 'fill-live'), Z + 14),
-    'Progress': () => flat(T(14, 78, 'Uploading… 64%', 8)) + up(14, 42, 132, 14, 7, 4, R(0, 0, 84, 14, 7, 'fill-live')),
+    'Progress': () => flat(T(14, 78, 'Uploading… 64%', 8)) + up(14, 42, 132, 14, 7, 4, `<rect class="fill-live" width="84" height="14" rx="7">${still ? '' : '<animate attributeName="width" values="14;84" keyTimes="0;1" dur="0.9s" calcMode="spline" keySplines="0.22 1 0.36 1"/>'}</rect>`),
     'Radio group': () => flat(T(42, 32, 'Daily', 9) + T(42, 56, 'Weekly', 9, 'live') + T(42, 80, 'Never', 9)) +
       up(20, 22, 14, 14, 7, 3) + up(20, 46, 14, 14, 7, 3, O(7, 7, 3, 'fill-live'), Z, ' live') + up(20, 70, 14, 14, 7, 3),
     'Rating': () => [0, 1, 2, 3, 4].map(i => up(12 + i * 28, 38, 24, 24, 4, i < 3 ? 6 : 3, star(12, 12, 8, i < 3 ? 'fill-live' : 'detail'))).join(''),
-    'Search': () => up(14, 36, 132, 28, 14, 6, O(15, 13, 5, 'stroke-live') + L(19, 17, 23, 21, 'stroke-live') + T(30, 17, 'tokens', 9) + L(60, 8, 60, 20, 'stroke-live'), Z, ' live'),
+    'Search': () => up(14, 36, 132, 28, 14, 6, O(15, 13, 5, 'stroke-live') + L(19, 17, 23, 21, 'stroke-live') + T(30, 17, 'tokens', 9) + L(60, 8, 60, 20, 'stroke-live caret'), Z, ' live'),
     'Segmented control': () => up(14, 36, 132, 28, 6, 4, T(14, 17, 'Day', 8) + T(98, 17, 'Month', 8)) + up(58, 40, 44, 20, 4, 4, T(11, 13, 'Week', 8, 'live'), Z + 4, ' live'),
     'Select': () => flat(T(18, 25, 'Size', 8.5)) + up(16, 38, 128, 26, 5, 6, T(10, 17, 'Medium', 9) + chev(108, 11), Z, ' live'),
     'Skeleton': () => up(14, 14, 132, 72, 6, 4, O(16, 16, 9, 'skel') + R(32, 10, 60, 7, 3, 'skel') + R(32, 21, 40, 6, 3, 'skel') + R(8, 36, 116, 7, 3, 'skel') + R(8, 48, 116, 7, 3, 'skel') + R(8, 60, 70, 7, 3, 'skel')),
     'Slider': () => flat(T(14, 32, 'Volume', 8) + T(128, 32, '60', 8, 'live') + ticks(14, 146, 13.2).replace(/d="M([\d.]+) 0L([\d.]+) ([\d.]+)"/g, (m, a, b, h) => `d="M${a} 64L${b} ${f(64 + +h)}"`)) + up(14, 46, 132, 8, 4, 3, R(0, 0, 80, 8, 4, 'fill-live')) + up(84, 40, 20, 20, 10, 10, '', Z, ' live'),
-    'Spinner': () => up(50, 20, 60, 60, 30, 4, O(30, 30, 20) + Pt('M30 10A20 20 0 0 1 50 30', 'stroke-live wide') +
+    'Spinner': () => up(50, 20, 60, 60, 30, 4, O(30, 30, 20) + `<g>${Pt('M30 10A20 20 0 0 1 50 30', 'stroke-live wide')}${still ? '' : '<animateTransform attributeName="transform" type="rotate" from="0 30 30" to="360 30 30" dur="1.2s" repeatCount="indefinite"/>'}</g>` +
       Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, c = Math.cos(a), sn = Math.sin(a); return L(f(30 + c * 25), f(30 + sn * 25), f(30 + c * 27.5), f(30 + sn * 27.5)); }).join('')),
     'Stepper': () => flat(L(30, 50, 130, 50) + L(30, 50, 80, 50, 'stroke-live') + T(20, 76, 'Cart', 7) + T(68, 76, 'Ship', 7, 'live') + T(118, 76, 'Pay', 7)) +
       up(20, 40, 20, 20, 10, 6, check(5.5, 10), Z, ' live') + up(70, 40, 20, 20, 10, 6, T(7.5, 13.5, '2', 8, 'live'), Z, ' live') + up(120, 40, 20, 20, 10, 3, T(7.5, 13.5, '3', 8)),
-    'Switch': () => flat(T(40, 86, 'Notifications', 8)) + up(40, 30, 80, 32, 16, 5, R(0, 0, 80, 32, 16, 'fill-live'), Z, ' live') + up(84, 32, 34, 28, 14, 8, '', Z + 5),
+    'Switch': () => flat(T(40, 86, 'Notifications', 8)) + up(40, 30, 80, 32, 16, 5, R(0, 0, 80, 32, 16, 'fill-live'), Z, ' live') + up(84, 32, 34, 28, 14, 8, '', Z + 5, ' slide'),
     'Table': () => flat(R(10, 10, 140, 80, 4) + [44, 60, 76].map(y => L(10, y, 150, y)).join('') + L(60, 28, 60, 90) + L(110, 28, 110, 90) + [0, 1, 2, 3].map(i => lines(16, 38 + i * 16, 34, 1) + lines(66, 38 + i * 16, 34, 1)).join('')) +
       up(10, 10, 140, 18, 2, 3, T(6, 12, 'Token', 7) + T(56, 12, 'Value', 7) + T(106, 12, 'Use', 7)),
     'Tabs': () => flat(L(14, 32, 146, 32) + L(14, 32, 54, 32, 'stroke-live') + lines(14, 46, 120, 4, 10)) +
@@ -194,7 +200,7 @@
       up(62, 4, 36, 10, 3, 6, '', Z + 4),
     'strategy': () => flat(L(14, 84, 146, 84) + [0, 1, 2, 3].map(i => L(29 + i * 32, 82, 29 + i * 32, 86) + T(23 + i * 32, 95, 'Q' + (i + 1), 7)).join('')) +
       [6, 12, 20, 30].map((h, i) => up(20 + i * 32, 30, 18, 40, 3, h, '', Z, i === 3 ? ' live' : '')).join(''),
-    'agentic': () => up(20, 20, 120, 60, 6, 10, T(10, 18, '>', 9, 'live') + T(20, 18, 'make it', 9) + T(20, 31, 'agent-ready', 9) + R(84, 23.5, 5, 9, 0, 'fill-live') + lines(10, 44, 90, 2)) +
+    'agentic': () => up(20, 20, 120, 60, 6, 10, T(10, 18, '>', 9, 'live') + T(20, 18, 'make it', 9) + T(20, 31, 'agent-ready', 9) + R(84, 23.5, 5, 9, 0, 'fill-live caret') + lines(10, 44, 90, 2)) +
       up(122, 6, 20, 20, 10, 6, '', Z + 24, ' live'),
     'reference': () => [40, 34, 44, 30, 38, 42, 28, 36].map((h, i) => up(16 + i * 16, 30, 12, 40, 2, h, '', Z, i === 5 ? ' live' : '') +
       `<g transform="${FRONT(16 + i * 16, 70, Z + h)}">${L(3, 6, 9, 6)}${L(3, h - 6, 9, h - 6)}</g>`).join(''),
