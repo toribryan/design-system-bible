@@ -433,10 +433,11 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
 }
 /* Drawer: the menu on phones */
 #open-menu { display: none; }
-.sheet.drawer-wrap { padding: 0; overflow: hidden; background: rgb(43 42 39 / 0.24); transition: background-color 0.24s ease-out; animation: scrim-in 0.24s ease-out; }
+.sheet.drawer-wrap { padding: 0; overflow: hidden; background: rgb(43 42 39 / 0.24); transition: background-color 0.18s ease-in; animation: scrim-in 0.2s ease-out; }
 .sheet.drawer-wrap.out { background: transparent; }
 @keyframes scrim-in { from { background: transparent; } }
-.drawer { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; max-height: calc(100% - 40px - env(safe-area-inset-top, 0px)); background: var(--paper); border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: 0 -16px 40px -24px rgb(0 0 0 / 0.35); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); animation: drawer-up 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+.drawer { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; max-height: calc(100% - 40px - env(safe-area-inset-top, 0px)); background: var(--paper); border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: 0 -16px 40px -24px rgb(0 0 0 / 0.35); transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); animation: drawer-up 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+.drawer-wrap.out .drawer { transition: transform 0.18s cubic-bezier(0.4, 0, 1, 1); }
 .drawer:focus { outline: none; }
 .drawer.dragging { transition: none; }
 @keyframes drawer-up { from { transform: translateY(100%); } }
@@ -1392,7 +1393,7 @@ function closeDrawer() {
   if (reduceMotion.matches) { closeSheets(); return; }
   drawerSheet.classList.add('out');
   drawer.style.transform = 'translateY(100%)';
-  setTimeout(() => { closeSheets(); drawerSheet.classList.remove('out'); drawer.style.transform = ''; }, 240);
+  setTimeout(() => { closeSheets(); drawerSheet.classList.remove('out'); drawer.style.transform = ''; }, 180);
 }
 
 $('#open-menu').addEventListener('click', () => openDrawer());
