@@ -1879,6 +1879,14 @@ function fitView(ms = 0) {
   moveView(d3.zoomIdentity.translate((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2), ms);
 }
 
+// Zooms in on a selection until its neighbors sit about 150px from it, so a crowded hub opens up.
+function focusOn(n) {
+  const d = [...G.adj.get(n.id)].map(id => G.byId[id]).filter(m => m !== n && shown(m)).map(m => Math.hypot(m.x - n.x, m.y - n.y)).sort((a, b) => a - b);
+  const mid = d.length ? d[Math.floor(d.length / 2)] : 40;
+  const r = safeRect(), k = Math.min(Math.max(150 / mid, view.k * 1.5, 1), 8);
+  moveView(d3.zoomIdentity.translate((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2).scale(k).translate(-n.x, -n.y), 600);
+}
+
 function zoomBy(f) {
   const sel = d3.select(canvas);
   if (reduceMotion.matches) sel.call(zoom.scaleBy, f);
@@ -2045,7 +2053,7 @@ function initGraph() {
       s.node.fx = s.node.fy = null;
       if (s.moved) return;
       if (selected === s.node) openNode(s.node);
-      else select(s.node);
+      else { select(s.node); focusOn(s.node); }
     }));
   zoom = d3.zoom().scaleExtent([0.15, 5]).on('zoom', e => { view = e.transform; if (!raf) draw(); });
   sel.call(zoom).on('dblclick.zoom', null);
@@ -2094,8 +2102,8 @@ function initGraph() {
 
   try { if (localStorage.getItem('dsb.graphHint')) graphNote.classList.add('done'); } catch (e) {}
   graphNote.textContent = coarse.matches
-    ? 'Tap a dot to preview it, tap again to read. Pinch to zoom.'
-    : 'Click a dot to preview it, click again to read. Scroll to zoom, drag to move.';
+    ? 'Tap a dot to zoom in on it, tap again to read. Pinch to zoom.'
+    : 'Click a dot to zoom in on it, click again to read. Scroll to zoom, drag to move.';
 }
 
 function placeGraph(host) {
