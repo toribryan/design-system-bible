@@ -426,11 +426,8 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
 <body>
 <script>
 // One dot bursts into a ring, a thread weaves a star, spokes reach out and the figure turns one
-// step, then it folds back into one dot that opens up to reveal the page. Once per session.
+// step, then it folds back into one dot that opens up to reveal the page. Plays on every load.
 (() => {
-  const KEY = 'dsb.preloaded';
-  try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch (e) {}
-
   const N = 12, R = 96, DOT = 4.4, STEP = 1.2, EXIT = 0.9;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const bezier = (x1, y1, x2, y2) => (t) => {
