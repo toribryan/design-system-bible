@@ -428,7 +428,7 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
 // One dot bursts into a ring, a thread weaves a star, spokes reach out and the figure turns one
 // step, then it folds back into one dot that opens up to reveal the page. Plays on every load.
 (() => {
-  const N = 12, R = 96, DOT = 4.4, STEP = 1.2, EXIT = 0.9;
+  const N = 12, R = 96, DOT = 4.4, STEP = 1.2, EXIT = 0.9, SPEED = 1.7;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const bezier = (x1, y1, x2, y2) => (t) => {
     const at = (a, b, s) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
@@ -488,6 +488,7 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
   };
   const tween = (el, props, { duration = 0.3, ease = IN_OUT, delay = 0 } = {}) => {
     if (still) { duration = 0.3; ease = IN_OUT; delay = 0; }
+    duration /= SPEED; delay /= SPEED;
     const start = performance.now() + delay * 1000;
     for (const p in props) {
       tweens = tweens.filter((t) => t.el !== el || t.p !== p);
@@ -549,7 +550,7 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
     }
     const [ms, run] = phases[phase++];
     run();
-    setTimeout(next, ms);
+    setTimeout(next, ms / SPEED);
   };
   next();
 })();
