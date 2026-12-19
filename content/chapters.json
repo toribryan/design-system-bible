@@ -30,6 +30,11 @@
     "parent": "Components"
   },
   {
+    "slug": "testing",
+    "name": "Component Testing",
+    "parent": "Components"
+  },
+  {
     "slug": "design-to-code",
     "name": "Design to Code"
   },
