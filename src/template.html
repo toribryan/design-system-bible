@@ -502,7 +502,7 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
     frame ||= requestAnimationFrame(tick);
   };
 
-  const move = (i, phase) => (phase === 1 ? { duration: 0.85, ease: OUT, delay: i * 0.025 } : { duration: 0.55, ease: IN_OUT });
+  const move = (i, phase) => (phase === 1 ? { duration: 0.85, ease: OUT, delay: i * 0.025 } : phase === 4 ? { duration: 0.9, ease: IN_OUT } : { duration: 0.55, ease: IN_OUT });
   const placeDots = (phase, onRing) => {
     dots.forEach((d, i) => { const [x, y] = onRing ? polar(i) : [0, 0]; tween(d, { cx: x, cy: y, r: phase === 5 ? 0 : onRing ? size(i) : DOT * 1.3 }, move(i, phase)); });
     order.forEach((a, k) => {
@@ -531,8 +531,8 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
       });
       if (!still) tween(turn, { rotate: 360 / N }, { duration: 0.9, ease: IN_OUT, delay: 0.35 });
     }],
-    [650, () => {
-      for (const l of [...spokes, ...chords]) tween(l, { draw: 0, opacity: 0 }, { duration: 0.3 });
+    [1250, () => {
+      for (const l of [...spokes, ...chords]) tween(l, { draw: 0, opacity: 0 }, { duration: 0.6, ease: IN_OUT });
       tween(centre, { r: DOT * 1.3 }, { duration: 0.45, ease: OUT });
       placeDots(4, false);
     }],
