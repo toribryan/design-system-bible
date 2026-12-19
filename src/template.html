@@ -400,7 +400,12 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
 @media (max-width: 600px) {
   .graph-note { right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(48px + env(safe-area-inset-bottom, 0px)); font-size: 13px; }
   .graph-zoom { display: none; }
-  .node-panel { top: auto; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: 55%; }
+  .node-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 62%; padding: 14px max(20px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); border-width: 1px 0 0; border-radius: var(--r-lg) var(--r-lg) 0 0; }
+  .np-fig { display: none; }
+  .np-close { min-height: 44px; padding-left: 16px; }
+  .np-title { margin-top: 2px; }
+  .np-read { display: flex; justify-content: center; min-height: 44px; font-size: 14px; }
+  .np-links button { min-height: 44px; align-items: center; }
   .node-panel.in { animation-name: np-up; }
   @keyframes np-up { from { opacity: 0; transform: translateY(12px); } }
   body { font-size: 17px; }
