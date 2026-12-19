@@ -403,7 +403,10 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
   .node-panel.in { animation-name: np-up; }
   @keyframes np-up { from { opacity: 0; transform: translateY(12px); } }
   body { font-size: 17px; }
-  .head { gap: 16px; }
+  .head { gap: 4px; }
+  .head > button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
+  .head > button:last-of-type { margin-right: -8px; }
+  .head .here { align-items: center; padding-left: 4px; }
   .head kbd { display: none; }
   .head .title span { display: none; }
   .head .here { max-width: none; }
@@ -418,6 +421,43 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
   .pager .t { font-size: 19px; }
   .ask kbd { display: none; }
 }
+/* Drawer: the menu on phones */
+#open-menu { display: none; }
+.sheet.drawer-wrap { padding: 0; overflow: hidden; background: rgb(43 42 39 / 0.24); transition: background-color 0.24s ease-out; animation: scrim-in 0.24s ease-out; }
+.sheet.drawer-wrap.out { background: transparent; }
+@keyframes scrim-in { from { background: transparent; } }
+.drawer { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; max-height: calc(100% - 40px - env(safe-area-inset-top, 0px)); background: var(--paper); border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: 0 -16px 40px -24px rgb(0 0 0 / 0.35); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); animation: drawer-up 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+.drawer:focus { outline: none; }
+.drawer.dragging { transition: none; }
+@keyframes drawer-up { from { transform: translateY(100%); } }
+.drawer-grip { flex: none; padding: 8px max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px)); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.drawer-grip::before { content: ""; display: block; width: 36px; height: 4px; margin: 0 auto 4px; border-radius: 2px; background: var(--rule); }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; height: 44px; color: var(--ink-3); }
+.drawer-head button { min-height: 44px; padding-left: 12px; color: var(--ink); }
+.drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px max(20px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
+.drawer .ask { margin: 4px 0 8px; padding: 12px 14px; font-size: 16px; }
+.drawer .ask::after { height: 16px; }
+.drawer h2 { margin: 24px 0 6px; font-family: var(--sans); font-size: 13px; font-weight: 400; color: var(--ink-3); }
+.drawer ol { list-style: none; margin: 0; padding: 0; }
+.drawer ol.list { border-top: 1px solid var(--rule); }
+.drawer ol.list a { display: flex; align-items: baseline; gap: 12px; min-height: 48px; padding: 12px 0; border-bottom: 1px solid var(--rule); font-size: 16px; line-height: 1.35; color: var(--ink-2); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.drawer ol.list a:active { color: var(--ink); background: var(--paper-2); }
+.drawer ol.list .n:empty { display: none; }
+.drawer ol.list .n { flex: none; min-width: 2.4em; font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.drawer ol.list a[aria-current] { color: var(--ink); font-weight: 500; }
+.drawer ol.list a[aria-current] .n::before { content: "■ "; color: var(--accent); }
+.drawer ol.letters { display: flex; flex-wrap: wrap; margin: 0 -6px 10px; }
+.drawer ol.letters a { display: flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; font-weight: 500; font-size: 17px; text-decoration: none; }
+.drawer-tools { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 20px 0 0; font-size: 14px; }
+.drawer-tools a, .drawer-tools button { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+@media (max-width: 720px) {
+  #open-menu { display: inline-flex; }
+  #open-contents, #open-graph, #here-part { display: none; }
+  .head .here:has(#here-sec:empty) #here-part { display: inline; }
+  .head .here:has(#here-sec:empty) #here-sec { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .drawer, .sheet.drawer-wrap { animation: none; transition: none; } }
+
 @media (prefers-reduced-motion: reduce) { .linenav i, .linenav span { transition: none; } .flash { animation: none; } .ask::after { animation: none; } }
 
 /* Constellation preloader, adapted from Dot's (bydot.co/component/constellation-preloader). */
@@ -573,6 +613,7 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
   <button id="open-contents" class="mono" aria-haspopup="dialog">Contents</button>
   <button id="open-graph" class="mono" aria-haspopup="dialog">Graph</button>
   <button id="open-search" class="mono" aria-haspopup="dialog">Search<kbd>/</kbd></button>
+  <button id="open-menu" class="mono" aria-haspopup="dialog" aria-controls="drawer-sheet">Menu</button>
   <div class="progress" id="progress"></div>
 </header>
 <nav class="toc" id="toc" aria-label="Sections in this part" hidden><div class="toc-inner" id="toc-inner"></div></nav>
@@ -651,6 +692,12 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
         <tr><td><kbd class="key">esc</kbd></td><td>Close whatever is open</td></tr>
       </tbody>
     </table>
+  </div>
+</div>
+<div class="sheet drawer-wrap" id="drawer-sheet" hidden>
+  <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
+    <div class="drawer-grip" id="drawer-grip"><div class="drawer-head"><span class="mono">The Design System Bible</span><button class="mono" data-drawer-close>Close</button></div></div>
+    <nav class="drawer-body" id="drawer-body" aria-label="Menu"></nav>
   </div>
 </div>
 <div class="toast mono" id="toast" role="status" aria-live="polite" hidden></div>
@@ -1225,7 +1272,7 @@ function closeToc(restore) {
   here.setAttribute('aria-expanded', 'false');
   if (restore) here.focus();
 }
-here.addEventListener('click', () => toc.hidden ? openToc() : closeToc());
+here.addEventListener('click', () => phone.matches ? openDrawer(true) : toc.hidden ? openToc() : closeToc());
 document.addEventListener('pointerdown', e => { if (!toc.hidden && !toc.contains(e.target) && !here.contains(e.target)) closeToc(); });
 
 /* Sheets */
@@ -1269,6 +1316,76 @@ function openContents() {
   (here || $('[data-close]', contentsSheet)).focus();
 }
 $('#open-contents').addEventListener('click', openContents);
+
+/* Drawer: on phones the menu holds search, this part's sections, every part, and the tools the header has no room for. */
+const drawerSheet = $('#drawer-sheet'), drawer = $('#drawer'), drawerBody = $('#drawer-body'), grip = $('#drawer-grip');
+const phone = matchMedia('(max-width: 720px)');
+
+function openDrawer(atSection) {
+  const reading = current && current.slug !== 'start';
+  const item = (href, n, name, on) => `<li><a href="#${href}"${on ? ' aria-current="location"' : ''}><span class="n">${esc(n)}</span><span>${esc(name)}</span></a></li>`;
+  let part = '';
+  if (reading) {
+    const az = current.slug === 'component-a-z';
+    const letters = az ? `<ol class="letters">${current.heads.filter(h => h.level === 2).map(h => `<li><a href="#${h.id}">${esc(h.text)}</a></li>`).join('')}</ol>` : '';
+    part = `<h2>Part ${pad(current.index)} · ${esc(current.name)}</h2>${letters}<ol class="list">${current.nav.map(h => item(h.id, h.num, h.name, h === curHead)).join('')}</ol>`;
+  }
+  const parts = CHAPTERS.filter(ch => ch.slug !== 'start').map(ch => item(ch.slug, pad(ch.index), ch.name, ch === current)).join('');
+  drawerBody.innerHTML = `<button class="ask" data-drawer-search>Search the bible</button>${part}` +
+    `<h2>${reading ? 'All parts' : 'Parts'}</h2><ol class="list">${parts}</ol>` +
+    `<p class="drawer-tools mono"><button data-drawer-do="contents">Contents</button>${reading ? '<button data-drawer-do="graph">Graph</button><button data-drawer-do="link">Copy link to this section</button>' : ''}<a href="/llms.txt" target="_blank" rel="noopener">Markdown for agents</a></p>`;
+  openSheet(drawerSheet);
+  drawerSheet.classList.remove('out');
+  drawer.style.transform = '';
+  drawerBody.scrollTop = 0;
+  const on = atSection && drawerBody.querySelector('.list [aria-current]');
+  if (on) on.scrollIntoView({ block: 'center' });
+  drawer.focus({ preventScroll: true });
+}
+
+function closeDrawer() {
+  if (drawerSheet.hidden || drawerSheet.classList.contains('out')) return;
+  if (reduceMotion.matches) { closeSheets(); return; }
+  drawerSheet.classList.add('out');
+  drawer.style.transform = 'translateY(100%)';
+  setTimeout(() => { closeSheets(); drawerSheet.classList.remove('out'); drawer.style.transform = ''; }, 240);
+}
+
+$('#open-menu').addEventListener('click', () => openDrawer());
+$('[data-drawer-close]').addEventListener('click', closeDrawer);
+drawerSheet.addEventListener('click', e => { if (e.target === drawerSheet) closeDrawer(); });
+drawerBody.addEventListener('click', e => {
+  if (e.target.closest('[data-drawer-search]')) { openSearch(); return; }
+  const b = e.target.closest('[data-drawer-do]');
+  if (!b) return;
+  if (b.dataset.drawerDo === 'link') { copyLink(); closeDrawer(); }
+  else if (b.dataset.drawerDo === 'contents') openContents();
+  else openGraph();
+});
+
+// Drag the handle down to dismiss: past 96px, or a quick flick, closes it; anything less springs back.
+let drag = null;
+grip.addEventListener('pointerdown', e => {
+  if (e.target.closest('button')) return;
+  drag = { y: e.clientY, t: performance.now(), dy: 0 };
+  drawer.classList.add('dragging');
+  grip.setPointerCapture(e.pointerId);
+});
+grip.addEventListener('pointermove', e => {
+  if (!drag) return;
+  drag.dy = Math.max(0, e.clientY - drag.y);
+  drawer.style.transform = `translateY(${drag.dy}px)`;
+});
+const endDrag = () => {
+  if (!drag) return;
+  const flick = drag.dy / Math.max(1, performance.now() - drag.t) > 0.5;
+  drawer.classList.remove('dragging');
+  if (drag.dy > 96 || (flick && drag.dy > 24)) closeDrawer();
+  else drawer.style.transform = '';
+  drag = null;
+};
+grip.addEventListener('pointerup', endDrag);
+grip.addEventListener('pointercancel', endDrag);
 
 /* Search */
 const q = $('#q'), results = $('#results');
