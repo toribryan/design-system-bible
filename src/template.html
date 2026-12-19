@@ -68,12 +68,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .head kbd { font: inherit; color: var(--ink-3); margin-left: 6px; }
 
 .head .grow { flex: 1; }
-.here { display: flex; align-items: baseline; gap: 10px; min-width: 0; max-width: 46vw; color: var(--ink-3); white-space: nowrap; }
-.here span { overflow: hidden; text-overflow: ellipsis; }
-.here #here-sec { color: var(--ink); }
-.here::after { content: "▾"; color: var(--ink-3); }
-.here[aria-expanded="true"]::after { content: "▴"; }
-.here:hover #here-sec { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--accent); }
+.head .here { display: flex; align-items: baseline; gap: 10px; min-width: 0; max-width: 46vw; color: var(--ink-3); white-space: nowrap; }
+.head .here span { overflow: hidden; text-overflow: ellipsis; }
+.head .here #here-sec { color: var(--ink); }
+.head .here::after { content: "▾"; color: var(--ink-3); }
+.head .here[aria-expanded="true"]::after { content: "▴"; }
+.head .here:hover #here-sec { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--accent); }
 .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; pointer-events: none; }
 .linenav { --line: color-mix(in srgb, var(--ink) 22%, transparent); position: fixed; z-index: 10; left: max(28px, env(safe-area-inset-left, 0px)); top: calc(50% + var(--head) / 2); transform: translateY(-50%); display: none; flex-direction: column; gap: 8px; width: calc((100vw - var(--measure)) / 2 - 64px); max-height: calc(100vh - var(--head) - 64px); padding: 21px 0; overflow-y: auto; scrollbar-width: none; }
 .linenav::-webkit-scrollbar { display: none; }
@@ -406,7 +406,7 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
   .head { gap: 16px; }
   .head kbd { display: none; }
   .head .title span { display: none; }
-  .here { max-width: none; }
+  .head .here { max-width: none; }
   .toc ol { columns: 1; }
   .opener { padding: 40px 0 40px; }
   article h2 { font-size: 27px; margin-top: 64px; }
