@@ -3,10 +3,27 @@
 (() => {
   const K = window.ISO;
   if (!K) return;
-  const { P, TOP, FRONT, SIDE, box, R, L, Pt, O, T, lines, chev, check, close, cap } = K;
+  const { P, TOP, FRONT, SIDE, box, R, L, Pt, O, T, lines, chev, check, close, cap, ticks } = K;
   const Z = 6, W = 200, D = 120;
-  const plate = box(0, 0, 0, W, D, Z, 8);
+  // The type scale every figure draws from.
+  const TY = { micro: 6.5, small: 7.5, body: 8.5, title: 10, display: 12 };
+  const plate = box(0, 0, 0, W, D, Z, 8) +
+    `<g transform="${FRONT(0, D, Z)}">${ticks(12, W - 12)}</g><g transform="${SIDE(W, D, Z)}">${ticks(12, D - 12)}</g>`;
   const flat = inner => `<g transform="${TOP(0, 0, Z)}">${inner}</g>`;
+  // Glyphs drawn on a face. Wide shapes turn into L's and plus signs under the projection; these proportions read true.
+  const G = {
+    chev: (cx, cy, dir = 'down', c = 'stroke-live') => {
+      const w = 2.2, h = 2.5, d = { down: `M${cx - w} ${cy - h}L${cx} ${cy + h}L${cx + w} ${cy - h}`, up: `M${cx - w} ${cy + h}L${cx} ${cy - h}L${cx + w} ${cy + h}`,
+        right: `M${cx - h} ${cy - w}L${cx + h} ${cy}L${cx - h} ${cy + w}`, left: `M${cx + h} ${cy - w}L${cx - h} ${cy}L${cx + h} ${cy + w}` }[dir];
+      return Pt(d, c);
+    },
+    x: (cx, cy, c = 'stroke-live') => Pt(`M${cx - 3} ${cy - 3}L${cx + 3} ${cy + 3}M${cx + 3} ${cy - 3}L${cx - 3} ${cy + 3}`, c),
+    check: (cx, cy, c = 'stroke-live') => Pt(`M${cx - 2.2} ${cy - 0.5}l1.5 3l3 -6`, c),
+  };
+  const ring = (x, y, w, d, r = 0) => R(x - 3, y - 3, w + 6, d + 6, r + 2, 'dashed');
+  // A clickable flat row, drawn in whatever plane it sits in: hover tints it, down presses it, ring marks keyboard focus.
+  const row = (act, x, y, w, d, inner, { down = false, ring: focus = false, r = 2 } = {}) =>
+    `<g class="hit flatrow${down ? ' down' : ''}" data-act="${act}"><rect class="hl" x="${x}" y="${y}" width="${w}" height="${d}" rx="${r}"/>${inner}${focus ? ring(x, y, w, d, r) : ''}</g>`;
   // A raised part. With an act it is pressable; down plays the press once on this render.
   const part = (x, y, z, w, d, h, r, top = '', { mod = '', act = '', down = false, ring = false } = {}) =>
     `<g${act ? ` class="hit${down ? ' down' : ''}" data-act="${act}"` : ''}>${box(x, y, z, w, d, h, r, mod)}` +
@@ -18,14 +35,15 @@
       items: ['Shipping', 'Returns', 'Warranty'],
       init: () => ({ open: 0, focus: 0, kb: false }),
       draw(s) {
-        let y = 10, out = '';
+        let y = s.open < 0 ? 24 : 11.5, out = '';
         this.items.forEach((name, i) => {
           const open = s.open === i, act = 'i' + i;
-          out += part(20, y, Z, 160, 18, 4, 3,
-            T(10, 12.5, name, 9, open ? 'live' : '') + (open ? chev(144, 7) : Pt('M146 5l4 4l-4 4')),
+          out += part(16, y, Z, 168, 20, 5, 3,
+            T(8, 13, name, TY.body, open ? 'live' : '') + G.chev(156, 10, open ? 'up' : 'down', open ? 'stroke-live' : 'detail'),
             { mod: open ? ' live' : '', act, down: s.pressed === act, ring: s.kb && s.focus === i });
-          y += 18;
-          if (open) { out += flat(lines(30, y + 9, 130, 3, 8)); y += 30; } else y += 4;
+          y += 20;
+          if (open) { out += flat(lines(24, y + 7, 140, 3, 6)); y += 25; }
+          y += 6;
         });
         return out;
       },
@@ -49,104 +67,29 @@
       },
     },
 
-    'Button': {
-      label: 'A Save button under a project name field. Click it or press Enter to save; clicks during saving are blocked.',
-      init: () => ({ phase: 'idle', saves: 0, blocked: 0 }),
-      draw(s) {
-        const face = s.phase === 'loading'
-          ? `<circle class="stroke-live spin" cx="42" cy="15" r="6" stroke-dasharray="26 12"/>`
-          : s.phase === 'saved' ? check(22, 15) + T(38, 19, 'Saved', 11, 'live') : T(29, 19, 'Save', 11, 'live');
-        return flat(T(30, 13, 'Project name', 7.5) + R(30, 18, 140, 20, 3) + T(38, 31.5, 'Q3 roadmap', 8.5, 'live') + L(87, 23, 87, 33, 'stroke-live')) +
-          part(86, 66, Z, 84, 30, 10, 6, cap(84, 30, 6) + face, { mod: ' live', act: 'save', down: s.pressed === 'save', ring: s.kb });
-      },
-      act(s, a, redraw) {
-        if (a !== 'save') return;
-        if (s.phase === 'loading') { s.blocked++; return; }
-        clearTimeout(s.t);
-        s.phase = 'loading'; s.saves++; s.blocked = 0; s.pressed = a;
-        s.t = setTimeout(() => {
-          s.phase = 'saved'; redraw();
-          s.t = setTimeout(() => { s.phase = 'idle'; redraw(); }, 1600);
-        }, 1400);
-      },
-      key(s, k, redraw) {
-        if (k !== 'Enter' && k !== ' ') return false;
-        s.kb = true;
-        this.act(s, 'save', redraw);
-      },
-      read(s) {
-        if (s.phase === 'loading') return `saving · width held · ${s.blocked} extra ${s.blocked === 1 ? 'click' : 'clicks'} blocked`;
-        if (s.phase === 'saved') return `saved · ${s.saves} total`;
-        return s.saves ? `ready · ${s.saves} saved` : 'ready';
-      },
-    },
-
-    'Dialog': {
-      label: 'A file list with a Delete button that opens a confirm dialog. Tab moves between Cancel and Delete, Escape cancels.',
-      init: () => ({ open: false, focus: 0, deleted: false, note: '' }),
-      draw(s) {
-        const page = s.deleted
-          ? R(20, 12, 160, 60, 4, 'dashed') + T(80, 45, 'No files', 8)
-          : [0, 1, 2, 3].map(i => R(20, 12 + i * 15, 10, 10, 2) + L(38, 17 + i * 15, i % 2 ? 130 : 160, 17 + i * 15)).join('');
-        let out = `<g${s.open ? ' opacity="0.4"' : ''}>${flat(page)}` +
-          part(20, 84, Z, 60, 22, 6, 4, T(s.deleted ? 12 : 15, 14.5, s.deleted ? 'Restore' : 'Delete', 8.5, 'live'),
-            { act: 'trigger', down: s.pressed === 'trigger', ring: s.kb && !s.open }) + '</g>';
-        if (!s.open) return out;
-        out += flat(R(48, 16, 112, 80, 6, 'dashed'));
-        out += part(48, 16, Z + 34, 112, 80, 4, 6, T(10, 16, 'Delete “Q3 roadmap”?', 8.5, 'live') + T(10, 27, 'This removes 14 files.', 7) + T(10, 35, "You can't undo this.", 7));
-        out += part(76, 78, Z + 38, 38, 14, 3, 3, T(8, 9.5, 'Cancel', 7.5), { act: 'cancel', down: s.pressed === 'cancel', ring: s.focus === 0 });
-        out += part(118, 78, Z + 38, 36, 14, 3, 3, `<rect class="fill-live" width="36" height="14" rx="3"/>` + T(7, 9.5, 'Delete', 7.5, 'on-live'),
-          { act: 'delete', down: s.pressed === 'delete', ring: s.focus === 1 });
-        return out;
-      },
-      act(s, a) {
-        s.note = '';
-        if (s.open) {
-          if (a === 'cancel') { s.open = false; s.note = 'cancelled · focus back on Delete'; }
-          else if (a === 'delete') { s.open = false; s.deleted = true; s.note = 'deleted · focus moved to the list'; }
-          else { s.note = 'outside click ignored · alert dialog'; return; }
-        } else if (a === 'trigger') {
-          if (s.deleted) { s.deleted = false; s.note = 'restored'; }
-          else { s.open = true; s.focus = 0; }
-        } else return;
-        s.pressed = a;
-      },
-      key(s, k) {
-        s.kb = true;
-        if (s.open) {
-          if (k === 'Tab') { s.focus = 1 - s.focus; s.note = ''; }
-          else if (k === 'Escape') this.act(s, 'cancel');
-          else if (k === 'Enter' || k === ' ') this.act(s, s.focus ? 'delete' : 'cancel');
-          else return false;
-        } else if (k === 'Enter' || k === ' ') this.act(s, 'trigger');
-        else return false;
-      },
-      read(s) {
-        if (s.open) return s.note || `open · focus on ${s.focus ? 'delete' : 'cancel'} · page inert`;
-        return s.note || 'closed';
-      },
-    },
     'Alert': {
       label: 'A payment form whose Pay button fails and shows an alert with a next step. Click Pay or press Enter, click Retry in the alert, and close it with its close button or Escape.',
       init: () => ({ tone: '', tries: 0, note: 'no alert' }),
       draw(s) {
-        let out = flat(T(20, 64, 'Card number', 7.5) + R(20, 68, 110, 18, 3) + T(27, 80, '4242 4242 4242', 8, 'live'));
+        const bad = s.tone === 'danger', y0 = s.tone ? 15 : 34, ay = y0 + 18, fy = s.tone ? ay + 36 : y0 + 16;
+        let out = flat(T(16, y0 + 8, 'Checkout', TY.title, 'live') + T(16, fy + 8, 'Card number', TY.small) +
+          R(16, fy + 14, 118, 22, 3) + T(24, fy + 28, '4242 4242 4242', TY.body, 'live'));
         if (s.tone) {
-          const bad = s.tone === 'danger';
-          out += part(20, 12, Z, 160, 36, 3, 4,
-            (bad ? R(0, 0, 3, 36, 1.5, 'fill-live') : '') + O(14, 13, 6, 'stroke-live') +
-            (bad ? T(12.4, 16, '!', 8, 'live') : check(10.5, 13, 0.6)) +
-            T(26, 16, bad ? 'Card declined' : 'Payment sent', 8.5, 'live') +
-            T(26, 28, bad ? 'Try again or use another card.' : 'A receipt is on its way.', 6.5));
-          if (bad) out += part(124, 18, Z + 3, 34, 13, 2, 3, T(8, 9, 'Retry', 7.5, 'live'), { mod: ' live', act: 'retry', down: s.pressed === 'retry' });
-          out += part(166, 16, Z + 3, 10, 10, 2, 2, close(2, 2), { act: 'x', down: s.pressed === 'x' });
+          out += part(16, ay, Z, 168, 34, 3, 5,
+            (bad ? R(0, 0, 3, 34, 1.5, 'fill-live') : '') + O(14, 11, 6, 'stroke-live') +
+            (bad ? L(14, 7.5, 14, 11.8, 'stroke-live') + O(14, 14.4, 0.9, 'fill-live') : G.check(14, 11)) +
+            T(26, 14, bad ? 'Card declined' : 'Payment sent', TY.body, 'live') +
+            T(26, 27, bad ? 'Use another card.' : 'A receipt is on its way.', TY.small));
+          if (bad) out += part(124, ay + 15, Z + 3, 36, 14, 5, 3, T(6, 10, 'Retry', TY.body, 'live'), { act: 'retry', down: s.pressed === 'retry' });
+          out += part(164, ay + 5, Z + 3, 12, 12, 5, 3, G.x(6, 6, 'detail'), { act: 'x', down: s.pressed === 'x' });
         }
-        return out + part(140, 66, Z, 40, 22, 6, 4, cap(40, 22, 4) + T(12, 14, 'Pay', 9, 'live'),
+        return out + part(140, fy + 14, Z, 44, 22, 5, 4, T(14.9, 14, 'Pay', TY.body, 'live'),
           { mod: ' live', act: 'pay', down: s.pressed === 'pay', ring: s.kb });
       },
       act(s, a) {
         if (a === 'pay') {
           s.tries++;
+          s.pressed = a;
           if (s.tone === 'success') { s.note = `paid already · try ${s.tries}`; return; }
           s.note = s.tone ? `declined again · same alert updated, not stacked · try ${s.tries}` : 'danger · role alert · announced at once · retry offered';
           s.tone = 'danger';
@@ -169,21 +112,22 @@
       people: [['Ana Ruiz', 'AR', 'online', 1], ['Ben Cole', 'BC', 'away', 0], ['Cy Park', 'CP', '', 1], ['Dee Lin', 'DL', 'online', 0], ['Eli Moss', 'EM', '', 0]],
       init: () => ({ open: false, focus: 0 }),
       draw(s) {
-        const n = s.open ? 5 : 3;
+        const n = s.open ? 5 : 3, x0 = (200 - 32 - n * 28) / 2, mid = t => 16 - t.length * 2.38;
         let out = '';
         for (let i = 0; i <= n; i++) {
-          const x = 30 + i * 24, foc = s.focus === i, act = i < n ? 'a' + i : 'more';
+          const foc = s.focus === i, act = i < n ? 'a' + i : 'more', cls = foc ? 'live' : '';
           let top;
-          if (i === n) top = T(s.open ? 5 : 7, 16, s.open ? 'Less' : '+2', 7.5, foc ? 'live' : '');
+          if (i === n) { const t = s.open ? 'Less' : '+2'; top = T(mid(t), 19, t, TY.body, cls); }
           else {
             const [, ini, st, img] = this.people[i];
-            top = (img ? O(13, 10, 4.5) + Pt('M5 21a8 7 0 0 1 16 0') : T(6.5, 16, ini, 7.5, foc ? 'live' : '')) +
-              (st ? O(18.5, 21, 4.4, 'face top') + O(18.5, 21, 2.8, st === 'online' ? 'fill-live' : 'stroke-live') : '');
+            top = (img ? O(16, 13, 5) + Pt('M7 26a9 8 0 0 1 18 0') : T(mid(ini), 19, ini, TY.body, cls)) +
+              (st ? O(26, 25, 4.5, 'face top') + O(26, 25, 2.8, st === 'online' ? 'fill-live' : 'stroke-live') : '');
           }
-          out += part(x, 24, Z, 26, 26, 4, 13, top, { mod: foc ? ' live' : '', act, down: s.pressed === act, ring: s.kb && foc });
+          out += part(x0 + i * 28, 34, Z, 32, 32, 4, 16, top, { mod: foc ? ' live' : '', act, down: s.pressed === act, ring: s.kb && foc });
         }
         const p = this.people[s.focus];
-        return out + flat(p && s.focus < n ? T(30, 82, p[0], 9, 'live') + T(30, 94, p[2] || 'offline', 7) : T(30, 82, s.open ? 'All 5 shown' : '2 more', 9, 'live'));
+        return out + flat(p && s.focus < n ? T(x0, 92, p[0], TY.title, 'live') + T(x0, 104, p[2] ? p[2][0].toUpperCase() + p[2].slice(1) : 'Offline', TY.small)
+          : T(x0, 92, s.open ? 'All 5 shown' : '2 more', TY.title, 'live') + T(x0, 104, s.open ? 'Show less' : 'Show everyone', TY.small));
       },
       act(s, a) {
         if (a === 'more') { s.open = !s.open; s.focus = s.open ? 5 : 3; }
@@ -212,12 +156,12 @@
       adds: [1, 2, 9, 40, 70],
       init: () => ({ n: 3, step: 0, reads: 0 }),
       draw(s) {
-        const txt = s.n > 99 ? '99+' : String(s.n), w = 8 + txt.length * 4.6;
-        let out = part(60, 40, Z, 44, 40, 6, 8,
-          cap(44, 40, 8) + Pt('M14 27h16M16 27v-7a6 6 0 0 1 12 0v7M20 30a2 2 0 0 0 4 0', 'stroke-live'),
+        const txt = s.n > 99 ? '99+' : String(s.n), w = Math.max(14, txt.length * 4.2 + 8);
+        let out = part(38, 30, Z, 60, 60, 6, 8,
+          cap(60, 60, 8) + `<g transform="translate(30 30) scale(2) translate(-30 -30)">${Pt('M26 32.5h8M27.2 32.5v-4a2.8 2.8 0 0 1 5.6 0v4M29 34.5h2M30 25.7v-1', 'stroke-live')}</g>`,
           { act: 'bell', down: s.pressed === 'bell', ring: s.kb });
-        if (s.n) out += part(98, 34, Z + 6, w, 12, 3, 6, R(0, 0, w, 12, 6, 'fill-live') + T(4, 8.8, txt, 7.5, 'on-live'));
-        return out + part(132, 82, Z, 44, 20, 5, 4, T(12, 13, 'Ping', 8.5, 'live'), { act: 'ping', down: s.pressed === 'ping' });
+        if (s.n) out += part(92 - w / 2, 27, Z + 6, w, 14, 3, 7, R(0, 0, w, 14, 7, 'fill-live') + T((w - txt.length * 4.2) / 2, 9.6, txt, TY.small, 'on-live'));
+        return out + part(114, 49, Z, 48, 22, 5, 4, T(14.5, 14, 'Ping', TY.body, 'live'), { act: 'ping', down: s.pressed === 'ping' });
       },
       act(s, a) {
         if (a === 'ping') s.n += this.adds[s.step++ % 5];
@@ -242,17 +186,18 @@
       pages: ['Home', 'Billing'],
       init: () => ({ page: 0, shut: false, visits: 0 }),
       draw(s) {
-        const y = s.shut ? 14 : 46;
+        const y = s.shut ? 12 : 50;
         let out = '';
-        if (!s.shut) out += part(10, 10, Z, 180, 20, 3, 3,
-          Pt('M8 14l5 -9l5 9Z', 'stroke-live') + L(13, 8.5, 13, 11, 'stroke-live') + T(24, 13, 'Maintenance Sunday 02:00', 7.5, 'live') + T(130, 13, 'Status', 7.5) + L(130, 15, 156, 15)) +
-          part(170, 14, Z + 3, 12, 12, 2, 2, close(3, 3), { act: 'x', down: s.pressed === 'x' });
+        if (!s.shut) out += part(12, 12, Z, 176, 22, 3, 5,
+          Pt('M9 14.8L13 7.2L17 14.8Z', 'stroke-live') + L(13, 10.2, 13, 12.2, 'stroke-live') + O(13, 13.5, 0.55, 'fill-live') +
+          T(24, 14, 'Maintenance Sunday', TY.body, 'live') + T(120, 14, 'Status', TY.body) + L(120, 16, 148.6, 16)) +
+          part(168, 17, Z + 3, 12, 12, 5, 3, G.x(6, 6, 'detail'), { act: 'x', down: s.pressed === 'x' });
         this.pages.forEach((p, i) => {
           const on = s.page === i;
-          out += part(10 + i * 46, y, Z, 42, 14, 3, 3, T(8, 9.5, p, 7.5, on ? 'live' : ''),
+          out += part(12 + i * 52, y, Z, 46, 16, 5, 3, T((46 - p.length * 4.76) / 2, 11, p, TY.body, on ? 'live' : ''),
             { mod: on ? ' live' : '', act: 'p' + i, down: s.pressed === 'p' + i, ring: s.kb && on });
         });
-        return out + flat(T(14, y + 36, this.pages[s.page], 10, 'live') + lines(14, y + 46, 160, s.shut ? 6 : 2, 9));
+        return out + flat(T(12, y + 32, this.pages[s.page], TY.title, 'live') + lines(12, y + 40, 164, s.shut ? 6 : 3, 8));
       },
       act(s, a) {
         if (a === 'x') s.shut = true;
@@ -282,22 +227,20 @@
         return crumbs.concat(s.depth < 4 ? ['child'] : []);
       },
       draw(s) {
-        const st = this.stops(s);
-        let x = 12, out = '', flats = '';
+        const st = this.stops(s), cur = this.names[s.depth];
+        let x = 8, trail = '';
         st.filter(c => c !== 'child').forEach(c => {
-          const name = c === 'more' ? '...' : this.names[c], w = name.length * 4.3 + 6, act = c === 'more' ? 'more' : 'c' + c;
-          out += part(x, 14, Z, w, 13, 2, 2, T(3, 9, name, 7.5) + (c === 'more' ? '' : L(3, 10.5, w - 3, 10.5)),
-            { act, down: s.pressed === act, ring: s.kb && st[s.focus] === c });
-          x += w;
-          flats += Pt(`M${x + 2.5} 17.5l3 3l-3 3`);
-          x += 8;
+          const name = c === 'more' ? '…' : this.names[c], w = (c === 'more' ? 6 : name.length * 4.2) + 6, act = c === 'more' ? 'more' : 'c' + c;
+          trail += row(act, x, 8, w, 14, T(x + 3, 17.6, name, TY.small) + (c === 'more' ? '' : L(x + 3, 19, x + w - 3, 19)),
+            { down: s.pressed === act, ring: s.kb && st[s.focus] === c });
+          trail += T(x + w + 2, 17.6, '/', TY.small);
+          x += w + 6;
         });
-        const cur = this.names[s.depth];
-        flats += T(x, 23.5, cur, 7.5, 'live') + T(14, 50, cur, 11, 'live') + lines(14, 60, 130, 2, 8);
-        out += flat(flats);
+        let out = part(12, 12, Z, 176, 96, 2, 6, trail + T(x + 3, 17.6, cur, TY.small, 'live') +
+          T(8, 44, cur, TY.title, 'live') + lines(8, 54, 130, 2, 8));
         if (s.depth < 4) {
-          const c = this.names[s.depth + 1], w = c.length * 4.6 + 26;
-          out += part(14, 84, Z, w, 16, 4, 3, T(8, 11, c, 8, 'live') + Pt(`M${w - 11} 5l3 3l-3 3`, 'stroke-live'),
+          const c = this.names[s.depth + 1], w = c.length * 4.76 + 30;
+          out += part(20, 84, Z + 2, w, 16, 5, 3, T(8, 11, c, TY.body, 'live') + G.chev(w - 10, 8, 'right'),
             { act: 'child', down: s.pressed === 'child', ring: s.kb && st[s.focus] === 'child' });
         }
         return out;
@@ -323,7 +266,7 @@
         const hidden = s.depth > 3 && !s.full ? ' · middle collapsed' : '';
         const f = s.kb ? this.stops(s)[s.focus] : null;
         const at = f == null ? '' : ` · focus ${f === 'more' ? 'more' : f === 'child' ? 'page link' : trail[f]}`;
-        return `${trail.length} levels · current ${trail[s.depth]}, not a link${hidden}${at}`;
+        return `${trail.length} ${trail.length === 1 ? 'level' : 'levels'} · current ${trail[s.depth]}, not a link${hidden}${at}`;
       },
     },
 
@@ -332,23 +275,22 @@
       opts: ['Save as draft', 'Save and close'],
       init: () => ({ open: false, focus: 0, last: '', n: 0, note: '' }),
       draw(s) {
-        let out = flat(lines(14, 24, 70, 5, 9) + T(18, 100, s.last || 'Unsaved', 8, s.last ? 'live' : '')) +
-          part(100, 82, Z, 58, 22, 6, 4, T(18, 14.5, 'Save', 9, 'live'), { mod: ' live', act: 'save', down: s.pressed === 'save', ring: s.kb && !s.open }) +
-          part(158, 82, Z, 24, 22, 6, 4, chev(8, 9), { mod: s.open ? ' live' : '', act: 'menu', down: s.pressed === 'menu' });
+        let out = part(12, 12, Z, 176, 96, 2, 6, T(8, 18, 'Proposal', TY.title, 'live') + lines(8, 30, 110, 4, 8) +
+          T(8, 84, s.last || 'Unsaved', TY.small, s.last ? 'live' : '') + (s.open ? R(80, 18, 88, 40, 5, 'dashed') : '')) +
+          part(108, 82, Z + 2, 50, 22, 5, 4, T(15.5, 14, 'Save', TY.body, 'live'), { mod: ' live', act: 'save', down: s.pressed === 'save', ring: s.kb && !s.open }) +
+          part(158, 82, Z + 2, 22, 22, 5, 4, G.chev(11, 11, 'down'), { mod: s.open ? ' live' : '', act: 'menu', down: s.pressed === 'menu' });
         if (!s.open) return out;
-        out += flat(R(96, 18, 86, 44, 4, 'dashed')) + part(96, 18, Z + 20, 86, 44, 3, 4);
-        this.opts.forEach((o, i) => {
-          const on = s.focus === i;
-          out += part(100, 22 + i * 19, Z + 23, 78, 16, 2, 3, T(6, 11, o, 7.5, on ? 'live' : ''),
-            { mod: on ? ' live' : '', act: 'opt' + i, down: s.pressed === 'opt' + i, ring: s.kb && on });
-        });
-        return out;
+        return out + part(92, 30, Z + 26, 88, 40, 3, 5, this.opts.map((o, i) => {
+          const on = s.focus === i, y = 4 + i * 16;
+          return row('opt' + i, 4, y, 80, 16, (on ? R(4, y, 80, 16, 3, 'stroke-live') : '') + T(8, y + 11, o, TY.body, on ? 'live' : ''),
+            { down: s.pressed === 'opt' + i, ring: s.kb && on, r: 3 });
+        }).join(''));
       },
       act(s, a) {
         s.note = '';
         if (a === 'save') { s.open = false; s.last = 'Saved'; s.n++; }
         else if (a === 'menu') { s.open = !s.open; s.focus = 0; }
-        else if (a.startsWith('opt')) { s.open = false; s.last = this.opts[+a[3]].replace('Save', 'Saved'); s.n++; }
+        else if (a.startsWith('opt')) { s.open = false; s.last = ['Saved as draft', 'Saved and closed'][+a[3]]; s.n++; }
         else { if (s.open) { s.open = false; s.note = 'menu closed by outside click'; } return; }
         s.pressed = a;
       },
@@ -370,23 +312,55 @@
       },
     },
 
+    'Button': {
+      label: 'A Save button beside a project name field. Click it or press Enter to save; clicks during saving are blocked.',
+      init: () => ({ phase: 'idle', saves: 0, blocked: 0 }),
+      draw(s) {
+        const face = s.phase === 'loading'
+          ? '<circle class="stroke-live spin" cx="27" cy="11" r="5" stroke-dasharray="22 10"/>'
+          : s.phase === 'saved' ? G.check(13.6, 11) + T(20.6, 14, 'Saved', TY.body, 'live') : T(17.5, 14, 'Save', TY.body, 'live');
+        return part(12, 24, Z, 176, 72, 2, 6, T(8, 18, 'New project', TY.title, 'live') + T(8, 32, 'Project name', TY.small)) +
+          part(20, 66, Z + 2, 100, 22, 3, 3, T(8, 14.5, 'Q3 roadmap', TY.body, 'live') + L(57, 5, 57, 17, 'stroke-live')) +
+          part(126, 66, Z + 2, 54, 22, 5, 4, face, { mod: ' live', act: 'save', down: s.pressed === 'save', ring: s.kb });
+      },
+      act(s, a, redraw) {
+        if (a !== 'save') return;
+        if (s.phase === 'loading') { s.blocked++; return; }
+        clearTimeout(s.t);
+        s.phase = 'loading'; s.saves++; s.blocked = 0; s.pressed = a;
+        s.t = setTimeout(() => {
+          s.phase = 'saved'; redraw();
+          s.t = setTimeout(() => { s.phase = 'idle'; redraw(); }, 1600);
+        }, 1400);
+      },
+      key(s, k, redraw) {
+        if (k !== 'Enter' && k !== ' ') return false;
+        s.kb = true;
+        this.act(s, 'save', redraw);
+      },
+      read(s) {
+        if (s.phase === 'loading') return `saving · width held · ${s.blocked} extra ${s.blocked === 1 ? 'click' : 'clicks'} blocked`;
+        if (s.phase === 'saved') return `saved · ${s.saves} total`;
+        return s.saves ? `ready · ${s.saves} saved` : 'ready';
+      },
+    },
+
     'Calendar': {
       label: 'A month calendar for booking one day, with the week starting Monday. Click a day or the month arrows, or use the arrow keys, Page Up and Page Down for months, Home and End for the week, and Enter to pick.',
       months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
       init: () => ({ f: new Date(2026, 11, 17), sel: '', note: '' }),
       draw(s) {
         const y0 = s.f.getFullYear(), m = s.f.getMonth(), lead = (new Date(y0, m, 1).getDay() + 6) % 7, days = new Date(y0, m + 1, 0).getDate();
-        let out = flat(T(22, 22, `${this.months[m]} ${y0}`, 9, 'live') + 'MTWTFSS'.split('').map((c, i) => T(29 + i * 22, 36, c, 6.5)).join('')) +
-          part(146, 12, Z, 14, 14, 3, 3, Pt('M8 4l-3 3l3 3', 'stroke-live'), { act: 'prev', down: s.pressed === 'prev' }) +
-          part(164, 12, Z, 14, 14, 3, 3, Pt('M6 4l3 3l-3 3', 'stroke-live'), { act: 'next', down: s.pressed === 'next' });
+        let grid = T(12, 14, `${this.months[m]} ${y0}`, TY.title, 'live') + 'MTWTFSS'.split('').map((c, i) => T(20 + i * 22, 29, c, TY.micro)).join('');
         for (let d = 1; d <= days; d++) {
-          const i = lead + d - 1, x = 22 + (i % 7) * 22, y = 42 + ((i / 7) | 0) * 11;
-          const on = s.sel === `${y0}-${m}-${d}`, off = d % 10 === 4, act = 'd' + d;
-          out += part(x, y, Z, 20, 9, 2, 2, (on ? R(0, 0, 20, 9, 2, 'fill-live') : '') +
-            T(d < 10 ? 8 : 6, 7, String(d), 6.5, on ? 'on-live' : off ? '' : 'live') + (off ? L(4, 4.5, 16, 4.5) : ''),
-            { act, down: s.pressed === act, ring: s.kb && d === s.f.getDate() });
+          const i = lead + d - 1, x = 12 + (i % 7) * 22, y = 32 + ((i / 7) | 0) * 10.5;
+          const on = s.sel === `${y0}-${m}-${d}`, off = d % 10 === 4, act = 'd' + d, tx = T(x + 10 - String(d).length * 1.82, y + 6.8, String(d), TY.micro, on ? 'on-live' : '');
+          grid += row(act, x, y, 20, 9, (off ? `<g opacity="0.4">${R(x, y, 20, 9, 2)}${tx}${L(x + 4, y + 4.5, x + 16, y + 4.5)}</g>` : R(x, y, 20, 9, 2, on ? 'fill-live' : 'detail') + tx),
+            { down: s.pressed === act, ring: s.kb && d === s.f.getDate() });
         }
-        return out;
+        return part(12, 12, Z, 176, 96, 2, 6, grid) +
+          part(140, 16, Z + 2, 14, 14, 5, 3, G.chev(7, 7, 'left'), { act: 'prev', down: s.pressed === 'prev' }) +
+          part(162, 16, Z + 2, 14, 14, 5, 3, G.chev(7, 7, 'right'), { act: 'next', down: s.pressed === 'next' });
       },
       move(s, days, months = 0) {
         const y = s.f.getFullYear(), m = s.f.getMonth() + months;
@@ -427,12 +401,12 @@
       init: () => ({ open: -1, saved: [false, false], focus: 0, note: 'nothing open' }),
       draw(s) {
         return this.items.map(([t, m], i) => {
-          const x = 10 + i * 96, on = s.open === i, c = 'c' + i, b = 'b' + i;
-          return part(x, 14, Z, 84, 92, 4, 5,
-            R(8, 8, 68, 34, 3) + Pt('M8 40L28 24L40 32L56 18L76 34') + O(62, 18, 3) + T(8, 56, t, 8.5, 'live') +
-            (on ? L(8, 58.5, 8 + t.length * 4.8, 58.5, 'stroke-live') : '') + T(8, 68, m, 6.5),
+          const x = 12 + i * 92, on = s.open === i, c = 'c' + i, b = 'b' + i;
+          return part(x, 12, Z, 84, 96, 3, 6,
+            R(8, 8, 68, 40, 3) + Pt('M8 44L28 28L40 36L56 20L76 38') + O(62, 20, 3) + T(8, 62, t, TY.body, 'live') +
+            (on ? L(8, 64.5, 8 + t.length * 4.76, 64.5, 'stroke-live') : '') + T(8, 74, m, TY.small),
             { mod: on ? ' live' : '', act: c, down: s.pressed === c, ring: s.kb && s.focus === i * 2 }) +
-            part(x + 62, 86, Z + 4, 14, 14, 2, 3, Pt('M4 3h6v8.5l-3 -2.5l-3 2.5Z', s.saved[i] ? 'fill-live' : 'stroke-live'),
+            part(x + 60, 84, Z + 3, 16, 16, 5, 3, Pt('M5 3.5h6v9.5l-3 -2.5l-3 2.5Z', s.saved[i] ? 'fill-live' : 'stroke-live'),
               { act: b, down: s.pressed === b, ring: s.kb && s.focus === i * 2 + 1 });
         }).join('');
       },
@@ -456,20 +430,21 @@
     'Carousel': {
       label: 'A four slide photo carousel with previous, next, dots and a play button. Click the controls, or use the left and right arrows and Space to play; it stops at the last slide, and moving it yourself stops autoplay.',
       pics: [
-        Pt('M8 46L40 26L56 34L84 18L132 44') + O(110, 16, 4),
-        O(70, 26, 12) + O(70, 26, 6),
-        [0, 1, 2].map(c => R(20 + c * 36, 12, 28, 28, 2)).join(''),
-        lines(22, 16, 96, 4, 7),
+        Pt('M4 38L34 20L50 28L78 12L120 36') + O(100, 14, 4),
+        O(62, 23, 11) + O(62, 23, 5),
+        [0, 1, 2].map(c => R(15 + c * 34, 10, 26, 26, 2)).join(''),
+        lines(20, 13, 84, 4, 7),
       ],
       init: () => ({ i: 0, play: false, note: '' }),
       draw(s) {
-        const dim = (on, d) => Pt(d, on ? 'stroke-live' : 'detail');
-        let out = part(10, 30, Z, 16, 20, 4, 3, dim(s.i > 0, 'M10 6l-4 4l4 4'), { act: 'prev', down: s.pressed === 'prev' }) +
-          part(30, 12, Z, 140, 58, 4, 4, R(8, 6, 124, 40, 3) + this.pics[s.i] + T(106, 54, `${s.i + 1} of 4`, 7, 'live')) +
-          part(174, 30, Z, 16, 20, 4, 3, dim(s.i < 3, 'M6 6l4 4l-4 4'), { act: 'next', down: s.pressed === 'next' });
-        for (let k = 0; k < 4; k++) out += part(70 + k * 14, 82, Z, 10, 10, 2, 5, k === s.i ? O(5, 5, 2.5, 'fill-live') : O(5, 5, 2),
-          { act: 'g' + k, down: s.pressed === 'g' + k });
-        return out + part(140, 80, Z, 30, 18, 4, 4, s.play ? Pt('M12 5v8M18 5v8', 'stroke-live') : Pt('M12 5l7 4l-7 4Z', 'stroke-live'),
+        const arrow = (act, x, dir, on) => part(x, 37, Z, 18, 20, 5, 4, G.chev(9, 10, dir, on ? 'stroke-live' : 'detail'), { act, down: s.pressed === act });
+        let out = arrow('prev', 14, 'left', s.i > 0) +
+          part(38, 18, Z, 124, 58, 2, 6, R(4, 4, 116, 38, 2) + this.pics[s.i] +
+            T(116, 52.6, `${s.i + 1} of 4`, TY.small, 'live').replace('<text', '<text text-anchor="end"')) +
+          arrow('next', 168, 'right', s.i < 3);
+        let dots = '';
+        for (let k = 0; k < 4; k++) dots += row('g' + k, 38 + k * 14, 88, 10, 10, O(43 + k * 14, 93, 3, k === s.i ? 'fill-live' : 'detail'), { r: 5, down: s.pressed === 'g' + k });
+        return out + flat(dots) + part(132, 84, Z, 30, 18, 5, 4, s.play ? Pt('M12 5v8M18 5v8', 'stroke-live') : Pt('M12 5l7 4l-7 4Z', 'stroke-live'),
           { mod: s.play ? ' live' : '', act: 'play', down: s.pressed === 'play', ring: s.kb });
       },
       go(s, i) {
@@ -511,17 +486,14 @@
       items: ['Mentions', 'Replies', 'Follows'],
       init: () => ({ on: [true, false, true], focus: 0, note: '' }),
       draw(s) {
-        const hit = (a, x, y, w, h, inner) => `<g class="hit${s.pressed === a ? ' down' : ''}" data-act="${a}" transform="translate(${x} ${y})"><rect width="${w}" height="${h}" fill="transparent"/>${inner}</g>`;
         const n = s.on.filter(Boolean).length, all = n === 3 ? 'on' : n ? 'mixed' : 'off';
-        const mark = st => st === 'off' ? R(6, 3, 10, 10, 2) : R(6, 3, 10, 10, 2, 'stroke-live') +
-          (st === 'on' ? check(8.3, 8.2, 0.62) : L(8.5, 8, 13.5, 8, 'stroke-live wide'));
-        const ring = (i, w) => s.kb && s.focus === i ? R(-2, -2, w + 4, 20, 4, 'dashed') : '';
-        let rows = L(11, 22, 11, 78) + hit('r0', 4, 4, 132, 16, ring(0, 132) + mark(all) + T(22, 11, 'All notifications', 8, all === 'off' ? '' : 'live'));
-        this.items.forEach((name, i) => {
-          const act = 'r' + (i + 1), st = s.on[i] ? 'on' : 'off', y = 26 + i * 20;
-          rows += L(18, y - 2, 136, y - 2) + hit(act, 18, y, 118, 16, ring(i + 1, 118) + mark(st) + T(22, 11, name, 8, s.on[i] ? 'live' : ''));
-        });
-        return part(30, 12, Z, 140, 88, 3, 4, rows);
+        const mark = (x, y, st) => st === 'off' ? R(x, y, 10, 10, 2) : R(x, y, 10, 10, 2, 'stroke-live') +
+          (st === 'on' ? G.check(x + 5, y + 5.5) : L(x + 2, y + 5, x + 8, y + 5, 'stroke-live wide'));
+        const item = (i, y, indent, label, st) => row('r' + i, 4, y, 112, 14, mark(8 + indent, y + 2, st) + T(24 + indent, y + 10, label, TY.body, st === 'off' ? '' : 'live'),
+          { down: s.pressed === 'r' + i, ring: s.kb && s.focus === i });
+        let rows = item(0, 8, 0, 'All notifications', all) + L(8, 26, 112, 26);
+        this.items.forEach((name, i) => { rows += item(i + 1, 30 + i * 18, 12, name, s.on[i] ? 'on' : 'off'); });
+        return part(40, 16, Z, 120, 88, 2, 6, rows);
       },
       act(s, a) {
         if (a[0] !== 'r') return;
@@ -533,7 +505,7 @@
       key(s, k) {
         if (k === 'ArrowDown' || k === 'ArrowUp') { s.focus = (s.focus + (k === 'ArrowDown' ? 1 : 3)) % 4; s.note = ''; }
         else if (k === ' ') this.act(s, 'r' + s.focus);
-        else if (k === 'Enter') s.note = ' · enter submits the form, space toggles';
+        else if (k === 'Enter') s.note = ' · enter submits the form · space toggles';
         else return false;
         s.kb = true;
       },
@@ -546,29 +518,30 @@
 
     'Chip': {
       label: 'A recipient field holding removable chips. Click the x on a chip to remove it; in the field, Backspace highlights the last chip and a second Backspace removes it, Enter adds a recipient.',
-      pool: ['ada', 'lin', 'kay', 'max', 'sam', 'joe'],
-      init: () => ({ chips: ['ada', 'lin', 'kay'], next: 3, sel: -1, note: '' }),
+      pool: ['Ada', 'Lin', 'Kay', 'Max', 'Sam', 'Joe'],
+      init: () => ({ chips: ['Ada', 'Lin', 'Kay'], next: 3, sel: -1, note: '' }),
       draw(s) {
-        let x = 20, out = flat(T(14, 22, 'To', 8)) +
-          part(14, 30, Z, 172, 36, 2, 4, '', { act: 'field', mod: s.sel < 0 ? ' live' : '', down: s.pressed === 'field' });
+        let x = 20, out = flat(T(14, 20, 'To', TY.small) + lines(14, 74, 172, 4, 9)) +
+          part(14, 28, Z, 172, 28, 3, 4, '', { act: 'field', mod: s.sel < 0 ? ' live' : '', down: s.pressed === 'field' });
         s.chips.forEach((name, i) => {
-          const on = s.sel === i;
-          out += part(x, 39, Z + 2, 38, 18, 4, 9, T(6, 12, name, 7.5, on ? 'live' : ''),
+          const on = s.sel === i, cls = on ? 'stroke-live' : 'detail';
+          out += part(x, 34, Z + 3, 37, 16, 5, 8, T(6, 11, name, TY.body, on ? 'live' : '') +
+            row('x' + i, 24, 3, 10, 10, G.x(29, 8, cls), { r: 5, down: s.pressed === 'x' + i }),
             { act: 'c' + i, mod: on ? ' live' : '', down: s.pressed === 'c' + i, ring: s.kb && on });
-          out += part(x + 25, 43, Z + 6, 10, 10, 1, 2, Pt('M2 2l6 6M8 2l-6 6', on ? 'stroke-live' : 'detail'), { act: 'x' + i, down: s.pressed === 'x' + i });
           x += 41;
         });
-        if (s.chips.length < 4 && s.sel < 0) out += `<g transform="${TOP(0, 0, Z + 2)}">${(s.chips.length ? '' : T(x + 4, 51, 'Add people', 7.5)) + L(x, 43, x, 53, 'stroke-live caret')}</g>`;
+        if (s.chips.length < 4 && s.sel < 0) out += `<g transform="${TOP(0, 0, Z + 3)}">${(s.chips.length ? '' : T(x + 2.5, 45, 'Add people', TY.body)) + L(x, 36, x, 48, 'stroke-live caret')}</g>`;
         return out;
       },
       remove(s, i) {
-        s.note = `removed ${s.chips[i]}`;
+        s.note = `removed ${s.chips[i].toLowerCase()}`;
         s.chips.splice(i, 1);
         s.sel = -1;
       },
       act(s, a) {
         s.note = '';
         if (a === 'field') s.sel = -1;
+        else if (!s.chips[+a.slice(1)]) return;
         else if (a[0] === 'c') s.sel = +a.slice(1);
         else if (a[0] === 'x') this.remove(s, +a.slice(1));
         else return;
@@ -585,14 +558,14 @@
         else if (k === 'ArrowRight' && s.sel >= 0) s.sel = s.sel + 1 < n ? s.sel + 1 : -1;
         else if (k === 'Enter' && s.sel < 0) {
           if (n >= 4) s.note = 'field full';
-          else { s.chips.push(this.pool[s.next % this.pool.length]); s.next++; s.note = `added ${s.chips[n]}`; }
+          else { s.chips.push(this.pool[s.next % this.pool.length]); s.next++; s.note = `added ${s.chips[n].toLowerCase()}`; }
         } else if (k === 'Escape' && s.sel >= 0) s.sel = -1;
         else return false;
         s.kb = true;
       },
       read(s) {
         const count = `${s.chips.length} ${s.chips.length === 1 ? 'recipient' : 'recipients'}`;
-        if (s.sel >= 0) return `${s.chips[s.sel]} highlighted · backspace removes it · ${count}`;
+        if (s.sel >= 0) return `${s.chips[s.sel].toLowerCase()} highlighted · backspace removes it · ${count}`;
         return [s.note, count, 'focus in field'].filter(Boolean).join(' · ');
       },
     },
@@ -611,18 +584,20 @@
       },
       draw(s) {
         const { hex, ratio } = this.color(s), pass = ratio >= 4.5;
-        let out = part(14, 10, Z, 98, 84, 3, 4);
+        let cells = '';
         for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) {
-          const on = s.c === c && s.r === r, act = `a${c}${r}`;
-          out += part(19 + c * 15, 15 + r * 15, Z + 3, 12, 12, on ? 3 : 1, 2, on ? R(3, 3, 6, 6, 3, 'fill-live') : r ? lines(2, 3, 8, r, 2) : '',
-            { act, mod: on ? ' live' : '', down: s.pressed === act, ring: s.kb && on });
+          const x = 5 + c * 14, y = 5 + r * 14, act = `a${c}${r}`;
+          cells += row(act, x, y, 10, 10, R(x, y, 10, 10, 2) + (r ? lines(x + 2, y + 3, 6, r, 2) : ''), { down: s.pressed === act });
         }
-        out += flat(T(124, 18, 'Hex', 7) + R(124, 24, 62, 14, 3) + T(129, 34, hex, 8, 'live') +
-          T(124, 52, 'Text on white', 7) + T(124, 65, ratio.toFixed(1) + ':1', 10, 'live') +
-          (pass ? check(162, 59) + T(173, 65, 'AA', 7, 'live') : close(163, 59) + T(173, 65, 'AA', 7)));
-        this.swatches.forEach(([name, c, r], i) => {
+        const act = `a${s.c}${s.r}`;
+        let out = part(14, 26, Z, 90, 76, 2, 5, cells) +
+          part(18 + s.c * 14, 30 + s.r * 14, Z + 2, 12, 12, 5, 6, O(6, 6, 3, 'fill-live'), { act, mod: ' live', down: s.pressed === act, ring: s.kb });
+        out += flat(T(110, 22, 'Hex', TY.small) + T(110, 55, 'Text on white', TY.small) + T(110, 69, ratio.toFixed(1) + ':1', TY.display, 'live') +
+          (pass ? G.check(155, 65.5) : G.x(155, 65, 'detail')) + T(162, 68, 'AA', TY.small, pass ? 'live' : '')) +
+          part(110, 28, Z, 74, 16, 3, 4, T(8, 11, hex, TY.body, 'live'));
+        this.swatches.forEach(([name], i) => {
           const on = s.src === name, act = 's' + i;
-          out += part(124 + i * 22, 92, Z, 19, 14, on ? 3 : 5, 3, T(3, 10, name, 7, on ? 'live' : ''), { act, mod: on ? ' live' : '', down: s.pressed === act });
+          out += part(110 + i * 26, 82, Z, 22, 14, 5, 3, T(6, 9.6, name, TY.small, on ? 'live' : ''), { act, mod: on ? ' live' : '', down: s.pressed === act });
         });
         return out;
       },
@@ -653,19 +628,18 @@
       init: () => ({ q: 'C', open: true, hi: -1, value: '', note: '' }),
       list(s) { return this.items.filter(c => c.toLowerCase().includes(s.q.toLowerCase())); },
       draw(s) {
-        const hit = (a, x, y, w, h, inner) => `<g class="hit${s.pressed === a ? ' down' : ''}" data-act="${a}" transform="translate(${x} ${y})"><rect width="${w}" height="${h}" fill="transparent"/>${inner}</g>`;
-        const list = this.list(s), top = Math.max(0, s.hi - 2), shown = list.slice(top, top + 3);
-        let out = flat(T(20, 10, 'Country', 7.5)) +
-          part(20, 20, Z, 120, 20, 4, 4, T(8, 13, s.q || 'Start typing', 9, s.q ? 'live' : '') + L(10 + s.q.length * 5.2, 5, 10 + s.q.length * 5.2, 15, 'stroke-live caret') +
-            (s.open ? Pt('M104 12l4 -4l4 4', 'stroke-live') : chev(104, 8)), { act: 'input', mod: ' live', down: s.pressed === 'input', ring: s.kb });
+        const list = this.list(s), top = Math.max(0, s.hi - 2), shown = list.slice(top, top + 3), cx = 8 + s.q.length * 5.3;
+        let out = flat(T(24, 16, 'Country', TY.small)) +
+          part(24, 28, Z, 152, 14, 3, 4, (s.q ? T(8, 10, s.q, TY.body, 'live') : T(10.5, 10, 'Start typing', TY.body)) + L(cx, 3.5, cx, 10.5, 'stroke-live caret') +
+            G.chev(141, 7, s.open ? 'up' : 'down'), { act: 'input', mod: ' live', down: s.pressed === 'input', ring: s.kb });
         if (!s.open) return out;
-        const d = Math.max(shown.length, 1) * 13 + 5;
+        const d = Math.max(shown.length, 1) * 11 + 4;
         const rows = shown.length ? shown.map((name, j) => {
-          const i = top + j, y = 3 + j * 13;
-          return (j ? L(4, y - 1, 116, y - 1) : '') + hit('o' + i, 3, y, 114, 12,
-            (s.hi === i ? R(0, 0, 114, 12, 3, 'stroke-live') : '') + T(6, 8.5, name, 8, s.hi === i ? 'live' : '') + (s.value === name ? check(98, 6) : ''));
-        }).join('') : T(9, 12, 'No matches', 8);
-        return out + flat(R(20, 66, 120, d, 4, 'dashed')) + part(20, 66, Z + 20, 120, d, 3, 4, rows);
+          const i = top + j, y = 2 + j * 11, on = s.hi === i;
+          return row('o' + i, 2, y, 148, 11, (on ? R(2, y, 148, 11, 2, 'stroke-live') : '') + T(8, y + 8.5, name, TY.body, on ? 'live' : '') + (s.value === name ? G.check(135, y + 6) : ''),
+            { down: s.pressed === 'o' + i });
+        }).join('') : T(8, 10.5, 'No matches', TY.body);
+        return out + flat(R(24, 71, 152, d, 4, 'dashed')) + part(24, 71, Z + 24, 152, d, 3, 4, rows);
       },
       choose(s, name) { s.value = s.q = name; s.open = false; s.hi = -1; s.note = ''; },
       act(s, a) {
@@ -709,20 +683,19 @@
         return hits.filter(([n]) => n.toLowerCase().startsWith(q)).concat(hits.filter(([n]) => !n.toLowerCase().startsWith(q)));
       },
       draw(s) {
-        const rows = Array.from({ length: s.files }, (_, i) => R(20, 12 + i * 12, 8, 8, 2) + L(36, 16 + i * 12, s.sorted ? 90 + i * 14 : [150, 110, 170, 96, 130, 120][i], 16 + i * 12)).join('');
+        const rows = Array.from({ length: s.files }, (_, i) => R(20, 14 + i * 12, 8, 8, 2) + L(36, 18 + i * 12, s.sorted ? 96 + i * 14 : [168, 120, 176, 104, 144, 132][i], 18 + i * 12)).join('');
         let out = `<g${s.open ? ' opacity="0.4"' : ''}>${flat(rows)}` +
-          part(20, 90, Z, 66, 18, 4, 4, T(8, 12, 'Search', 8) + R(50, 4, 10, 10, 2) + T(53, 12, '/', 8), { act: 'trigger', down: s.pressed === 'trigger', ring: s.kb && !s.open }) + '</g>';
+          part(20, 92, Z, 66, 16, 5, 4, T(8, 11, 'Search', TY.body) + R(50, 3, 10, 10, 2) + T(53.5, 10.6, '/', TY.small), { act: 'trigger', down: s.pressed === 'trigger', ring: s.kb && !s.open }) + '</g>';
         if (!s.open) return out;
-        const list = this.list(s);
-        out += flat(R(40, 14, 140, 76, 6, 'dashed')) +
-          part(40, 14, Z + 30, 140, 76, 4, 6, T(10, 14, '>', 9, 'live') + T(s.q ? 20 : 23, 14, s.q || 'Search actions', 9, s.q ? 'live' : '') +
-            L(20.5 + s.q.length * 5, 6, 20.5 + s.q.length * 5, 17, 'stroke-live caret') + L(6, 22, 134, 22) + (list.length ? '' : T(12, 36, 'No results', 8)));
-        list.forEach(([name, sc], i) => {
-          const on = s.hi === i, act = 'c' + i;
-          out += part(46, 40 + i * 13, Z + 34, 128, 11, 1, 3, (on ? R(0, 0, 128, 11, 3, 'stroke-live') : '') + T(6, 8, name, 8, on ? 'live' : '') + R(112, 1.5, 9, 8, 2) + T(114.5, 8, sc, 7),
-            { act, down: s.pressed === act });
-        });
-        return out;
+        const list = this.list(s), cx = 20 + s.q.length * 5.3;
+        const items = list.map(([name, sc], i) => {
+          const on = s.hi === i, act = 'c' + i, y = 22 + i * 12;
+          return row(act, 4, y, 132, 12, (on ? R(4, y, 132, 12, 2, 'stroke-live') : '') + T(8, y + 9, name, TY.body, on ? 'live' : '') + R(121, y + 2, 10, 8, 2) + T(124, y + 8.6, sc, TY.small),
+            { down: s.pressed === act });
+        }).join('');
+        return out + flat(R(30, 12, 140, 74, 6, 'dashed')) +
+          part(30, 12, Z + 30, 140, 74, 3, 6, O(10.5, 8.5, 3, 'stroke-live') + L(12.7, 10.7, 15, 13, 'stroke-live') + (s.q ? T(20, 12, s.q, TY.body, 'live') : T(22.5, 12, 'Search actions', TY.body)) +
+            L(cx, 5.5, cx, 12.5, 'stroke-live caret') + L(4, 18, 136, 18) + (list.length ? items : T(8, 31, 'No results', TY.body)));
       },
       run(s, name) {
         if (name === 'Delete file') s.files = Math.max(0, s.files - 1);
@@ -765,40 +738,40 @@
     'Context menu': {
       label: 'File rows, each with a more button that opens the same menu right click would. Click a row or its more button, or press Shift F10 or the Menu key; arrows and Enter pick, Escape closes.',
       items: ['Rename', 'Duplicate', 'Delete'],
-      init: () => ({ files: ['plan', 'notes', 'brief'], row: 0, open: false, hi: 0, made: 0, note: '' }),
+      init: () => ({ files: ['Plan', 'Notes', 'Brief'], row: 0, open: false, hi: 0, made: 0, note: '' }),
       draw(s) {
-        const hit = (a, x, y, w, h, inner) => `<g class="hit${s.pressed === a ? ' down' : ''}" data-act="${a}" transform="translate(${x} ${y})"><rect width="${w}" height="${h}" fill="transparent"/>${inner}</g>`;
         let rows = '';
         s.files.forEach((name, i) => {
-          const on = s.row === i, y = 4 + i * 16;
-          if (i) rows += L(4, y - 2, 104, y - 2);
-          rows += hit('r' + i, 4, y, 80, 13, (on ? R(0, 0, 80, 13, 3, 'stroke-live') : '') + (s.kb && on && !s.open ? R(-2, -2, 84, 17, 4, 'dashed') : '') +
-            R(5, 3.5, 6, 6, 1.5) + T(16, 9, name, 8, on ? 'live' : ''));
-          rows += hit('m' + i, 88, y, 16, 13, R(0, 0, 16, 13, 3) + [5, 8, 11].map(x => O(x, 6.5, 0.9, on && s.open ? 'fill-live' : 'detail')).join(''));
+          const on = s.row === i, y = 8 + i * 18;
+          rows += row('r' + i, 4, y, 138, 14, (on ? R(4, y, 138, 14, 2, s.open ? 'detail' : 'stroke-live') : '') + R(8, y + 4, 6, 6, 1.5) + T(20, y + 10, name, TY.body, on ? 'live' : ''),
+            { down: s.pressed === 'r' + i, ring: s.kb && on && !s.open });
+          rows += row('m' + i, 150, y + 2, 16, 10, R(150, y + 2, 16, 10, 3, on && s.open ? 'stroke-live' : 'detail') +
+            [154.5, 158, 161.5].map(x => O(x, y + 7, 1, on && s.open ? 'fill-live' : 'detail')).join(''), { down: s.pressed === 'm' + i, r: 3 });
         });
-        if (!s.files.length) rows += hit('new', 4, 4, 100, 13, R(0, 0, 100, 13, 3, 'dashed') + T(16, 9, 'New file', 8));
-        let out = part(14, 14, Z, 108, Math.max(s.files.length, 1) * 16 + 5, 3, 4, rows);
+        if (!s.files.length) rows += row('new', 4, 8, 162, 14, R(4, 8, 162, 14, 2, 'dashed') + T(20, 18, 'New file', TY.body), { down: s.pressed === 'new' });
+        let out = part(14, 18, Z, 172, 84, 2, 6, rows);
         if (!s.open) return out;
-        const y = Math.min(14 + s.row * 16 + 30, 64);
+        const y = 18 + Math.min(8 + s.row * 18, 38);
         const menu = this.items.map((t, i) => {
-          const on = s.hi === i, iy = 3 + i * 13;
-          return (i ? L(4, iy - 1, 72, iy - 1) : '') + hit('i' + i, 3, iy, 70, 12, (on ? R(0, 0, 70, 12, 3, 'fill-live') : '') + T(6, 8.5, t, 8, on ? 'on-live' : ''));
+          const on = s.hi === i, iy = 3 + i * 12;
+          return row('i' + i, 3, iy, 58, 12, (on ? R(3, iy, 58, 12, 2, 'stroke-live') : '') + T(8, iy + 9, t, TY.body, on ? 'live' : ''), { down: s.pressed === 'i' + i });
         }).join('');
-        return out + flat(R(104, y, 76, 44, 4, 'dashed')) + part(104, y, Z + 20, 76, 44, 3, 4, menu);
+        return out + `<g transform="${TOP(0, 0, Z + 2)}">${R(92, y, 64, 42, 4, 'dashed')}</g>` + part(92, y, Z + 26, 64, 42, 3, 4, menu);
       },
       run(s, i) {
         const name = s.files[s.row];
-        if (i === 0) { s.files[s.row] = name + ' v2'; s.note = `renamed ${name}`; }
-        else if (i === 1) { if (s.files.length < 4) s.files.splice(s.row + 1, 0, name + ' copy'); s.note = `duplicated ${name}`; }
-        else { s.files.splice(s.row, 1); s.row = Math.max(0, s.row - 1); s.note = `deleted ${name}`; }
+        if (i === 0) { s.files[s.row] = name + ' v2'; s.note = `renamed ${name.toLowerCase()}`; }
+        else if (i === 1) { if (s.files.length < 4) s.files.splice(s.row + 1, 0, name + ' copy'); s.note = `duplicated ${name.toLowerCase()}`; }
+        else { s.files.splice(s.row, 1); s.row = Math.max(0, s.row - 1); s.note = `deleted ${name.toLowerCase()}`; }
         s.open = false;
       },
       act(s, a) {
+        if ((a[0] === 'r' || a[0] === 'm') && !s.files[+a[1]]) return;
         s.note = '';
         if (s.open && a[0] === 'i') this.run(s, +a[1]);
         else if (s.open && a[0] !== 'm') { s.open = false; s.note = 'menu closed'; if (a[0] !== 'r') return; s.row = +a[1]; }
         else if (a[0] === 'r') s.row = +a[1];
-        else if (a === 'new') { s.files.push('untitled'); s.row = 0; }
+        else if (a === 'new') { s.files.push('Untitled'); s.row = 0; }
         else if (a[0] === 'm') { s.row = +a[1]; s.open = !s.open || s.via !== a; s.hi = 0; s.via = a; }
         else return;
         s.pressed = a;
@@ -808,7 +781,7 @@
         if (s.open) {
           if (k === 'ArrowDown' || k === 'ArrowUp') s.hi = (s.hi + (k === 'ArrowDown' ? 1 : 2)) % 3;
           else if (k === 'Enter' || k === ' ') this.run(s, s.hi);
-          else if (k === 'Escape') { s.open = false; s.note = `menu closed · focus back on ${s.files[s.row]}`; }
+          else if (k === 'Escape') { s.open = false; s.note = `menu closed · focus back on ${s.files[s.row].toLowerCase()}`; }
           else return false;
         } else if (!s.files.length) return false;
         else if (k === 'ArrowDown' || k === 'ArrowUp') s.row = Math.max(0, Math.min(s.files.length - 1, s.row + (k === 'ArrowDown' ? 1 : -1)));
@@ -817,9 +790,9 @@
         s.kb = true;
       },
       read(s) {
-        const name = s.files[s.row];
+        const name = (s.files[s.row] || '').toLowerCase();
         if (s.open) return `menu for ${name} · ${this.items[s.hi].toLowerCase()} · opened by ${s.via === 'key' ? 'keyboard' : 'more button'}`;
-        return [s.note, name ? `${name} selected` : 'no files', `${s.files.length} files`].filter(Boolean).join(' · ');
+        return [s.note, name ? `${name} selected` : 'no files', `${s.files.length} ${s.files.length === 1 ? 'file' : 'files'}`].filter(Boolean).join(' · ');
       },
     },
 
@@ -832,21 +805,19 @@
         return s.sort === 'none' ? r : r.sort((a, b) => s.sort === 'asc' ? a[2] - b[2] : b[2] - a[2]);
       },
       draw(s) {
-        const all = s.sel.length === 4, arrow = { none: 'M48 3l3 -3l3 3M48 7l3 3l3 -3', asc: 'M48 7l3 -4l3 4', desc: 'M48 3l3 4l3 -4' }[s.sort];
-        const end = (x, y, str, cls) => T(x, y, str, 8, cls).replace('<text', '<text text-anchor="end"');
-        let out = part(10, 10, Z, 180, 18, 3, 3, T(26, 12, 'Customer', 7.5));
-        out += part(14, 14, Z + 3, 10, 10, 1, 2, all ? check(2, 5, 0.6) : s.sel.length ? L(3, 5, 7, 5, 'stroke-live') : '',
-          { act: 'all', down: s.pressed === 'all', mod: s.sel.length ? ' live' : '' });
-        out += part(130, 13, Z + 3, 56, 12, 1, 3, end(44, 8.5, 'Total', s.sort === 'none' ? '' : 'live') + Pt(arrow, s.sort === 'none' ? 'detail' : 'stroke-live'),
-          { act: 'sort', down: s.pressed === 'sort', ring: s.kb && s.f === 0 });
+        const n = s.sel.length, end = (x, y, str, size, cls) => T(x, y, str, size, cls).replace('<text', '<text text-anchor="end"');
+        const box = (y, st) => st ? R(8, y, 10, 10, 2, 'stroke-live') + (st === 'on' ? G.check(13, y + 5.5) : L(10, y + 5, 16, y + 5, 'stroke-live wide')) : R(8, y, 10, 10, 2);
+        const up = Pt('M154 11.5V4.5M152 6.5l2 -2l2 2', s.sort === 'asc' ? 'stroke-live' : 'detail'), dn = Pt('M158 4.5V11.5M156 9.5l2 2l2 -2', s.sort === 'desc' ? 'stroke-live' : 'detail');
+        const arrow = s.sort === 'asc' ? up : s.sort === 'desc' ? dn : up + dn;
+        let inner = row('all', 5, 1, 16, 14, box(3, n === 4 ? 'on' : n ? 'mixed' : ''), { down: s.pressed === 'all' }) + T(26, 10.6, 'Customer', TY.small) +
+          row('sort', 112, 1, 52, 14, end(148, 10.6, 'Total', TY.small, s.sort === 'none' ? '' : 'live') + arrow, { down: s.pressed === 'sort', ring: s.kb && s.f === 0 }) + L(4, 16, 168, 16);
         this.order(s).forEach(([id, name, total], i) => {
-          const y = 38 + i * 16, on = s.sel.includes(id), act = 'r' + id;
-          out += flat((on ? R(10, y - 4, 180, 14, 2, 'stroke-live') : L(10, y + 10, 190, y + 10)) + T(32, y + 6, name, 8, on ? 'live' : '') +
-            end(174, y + 6, total.toLocaleString('en-US', { minimumFractionDigits: 2 }), on ? 'live' : ''));
-          out += part(14, y - 2, Z, 10, 10, 2, 2, on ? check(2, 5, 0.6) : '', { act, mod: on ? ' live' : '', down: s.pressed === act, ring: s.kb && s.f === i + 1 });
+          const y = 18 + i * 15, on = s.sel.includes(id), act = 'r' + id;
+          inner += row(act, 5, y, 16, 14, box(y + 2, on ? 'on' : ''), { down: s.pressed === act, ring: s.kb && s.f === i + 1 }) +
+            T(26, y + 10, name, TY.body, on ? 'live' : '') + end(152, y + 10, total.toLocaleString('en-US', { minimumFractionDigits: 2 }), TY.body, on ? 'live' : '');
         });
-        if (s.sel.length) out += flat(R(10, 102, 84, 8, 2, 'fill-live') + T(14, 108.5, `${s.sel.length} selected`, 6.5, 'on-live'));
-        return out;
+        inner += L(4, 80, 168, 80) + (n ? R(8, 83, 50, 10, 3, 'fill-live') + T(12, 90.6, `${n} selected`, TY.small, 'on-live') : T(8, 90.6, '4 orders', TY.small));
+        return part(14, 12, Z, 172, 96, 2, 5, inner);
       },
       toggle(s, id) { s.sel = s.sel.includes(id) ? s.sel.filter(x => x !== id) : s.sel.concat(id); },
       act(s, a) {
@@ -871,32 +842,38 @@
     },
 
     'Date picker': {
-      label: 'A date field you can type into, with a calendar button. Type digits to enter a date, or click the button or press Enter to open the calendar, then use arrows, Page Up and Page Down, and Enter; Escape closes.',
-      init: () => ({ v: new Date(2026, 11, 18), cur: new Date(2026, 11, 18), buf: '', open: false, err: false, note: '' }),
+      label: 'A date field you can type into, with a calendar button. Type digits to enter a date, or click the button or press Enter to open the calendar, then pick a day, change month with its arrows or Page Up and Page Down, move with the arrow keys and press Enter; Escape closes.',
+      init: () => ({ v: new Date(2026, 11, 18), cur: new Date(2026, 11, 18), buf: '', open: false, err: false, note: '', at: 'field' }),
       fmt: d => [d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('/') + '/' + d.getFullYear(),
       draw(s) {
         let shown = this.fmt(s.v), i = 0;
         if (s.buf) shown = 'MM/DD/YYYY'.replace(/[MDY]/g, c => s.buf[i++] || c);
-        let out = flat(T(14, 12, 'Start date', 7.5) + T(14, 54, s.err ? 'Not a real date' : 'MM/DD/YYYY', 7, s.err ? 'live' : '')) +
-          part(14, 24, Z, 84, 14, 4, 3, T(8, 10, shown, 8.5, s.buf || !s.open ? 'live' : ''), { act: 'field', mod: s.open ? '' : ' live', down: s.pressed === 'field', ring: s.kb && !s.open }) +
-          part(102, 24, Z, 18, 14, 4, 3, R(4, 3, 10, 8, 1.5) + L(4, 5.5, 14, 5.5), { act: 'btn', down: s.pressed === 'btn' });
+        let out = flat(T(24, 26, 'New booking', TY.title) + lines(24, 38, 152, 3, 9) + T(24, 79, 'Start date', TY.small) +
+          T(124, 99.6, s.err ? 'Not a real date' : 'MM/DD/YYYY', TY.small, s.err ? 'live' : '')) +
+          part(24, 90, Z, 74, 14, 3, 3, T(8, 10, shown, TY.body, s.buf || !s.open ? 'live' : ''),
+            { act: 'field', mod: !s.open && s.at === 'field' ? ' live' : '', down: s.pressed === 'field', ring: s.kb && !s.open && s.at === 'field' }) +
+          part(102, 90, Z, 16, 14, 5, 3, R(4, 3.5, 8, 7, 1.5, s.open ? 'stroke-live' : 'detail') + L(4, 5.5, 12, 5.5, s.open ? 'stroke-live' : 'detail'),
+            { act: 'btn', mod: s.open ? ' live' : '', down: s.pressed === 'btn', ring: s.kb && !s.open && s.at === 'btn' });
         if (!s.open) return out;
         const c = s.cur, y0 = c.getFullYear(), m0 = c.getMonth(), lead = new Date(y0, m0, 1).getDay(), days = new Date(y0, m0 + 1, 0).getDate();
         const month = c.toLocaleString('en-US', { month: 'long' }) + ' ' + y0;
-        out += flat(R(96, 44, 92, 62, 4, 'dashed')) + part(96, 44, Z + 20, 92, 62, 3, 4, T(6, 9, month, 7.5, 'live') + T(76, 9, '‹ ›', 7.5));
+        let cal = T(6, 9.5, month, TY.small, 'live') +
+          row('pm', 76, 1.5, 10, 10, G.chev(81, 6.5, 'left'), { down: s.pressed === 'pm' }) +
+          row('nm', 90, 1.5, 10, 10, G.chev(95, 6.5, 'right'), { down: s.pressed === 'nm' });
         for (let d = 1; d <= days; d++) {
-          const k = lead + d - 1, x = 98.5 + (k % 7) * 12.6, y = 56 + Math.floor(k / 7) * 8, act = 'd' + d;
+          const k = lead + d - 1, x = 5 + (k % 7) * 13.5, y = 12.5 + Math.floor(k / 7) * 8, act = 'd' + d;
           const sel = s.v.getFullYear() === y0 && s.v.getMonth() === m0 && s.v.getDate() === d, foc = c.getDate() === d;
-          out += part(x, y, Z + 23, 11.5, 7, 0.5, 2, (sel ? R(0, 0, 11.5, 7, 2, 'fill-live') : '') + (foc && s.kb ? R(0, 0, 11.5, 7, 2, 'stroke-live') : '') +
-            T(d < 10 ? 3.8 : 1.6, 6, String(d), 7, sel ? 'on-live' : foc ? 'live' : ''), { act, down: s.pressed === act });
+          cal += row(act, x, y, 13.5, 8, (sel ? R(x, y, 13.5, 8, 2, 'fill-live') : '') +
+            T(x + (13.5 - String(d).length * 3.64) / 2, y + 6.3, String(d), TY.micro, sel ? 'on-live' : foc ? 'live' : ''), { down: s.pressed === act, ring: s.kb && foc });
         }
-        return out;
+        return out + flat(R(24, 12, 104, 61, 5, 'dashed')) + part(24, 12, Z + 26, 104, 61, 3, 5, cal);
       },
-      pick(s, d) { s.v = new Date(d); s.cur = new Date(d); s.open = false; s.buf = ''; s.err = false; s.note = 'picked · focus back on the button'; },
+      pick(s, d) { s.v = new Date(d); s.cur = new Date(d); s.open = false; s.buf = ''; s.err = false; s.at = 'btn'; s.note = 'picked · focus back on the button'; },
       act(s, a) {
         s.note = '';
-        if (a === 'btn') { s.open = !s.open; s.cur = new Date(s.v); }
-        else if (a === 'field') { s.open = false; }
+        if (a === 'btn') { s.open = !s.open; s.cur = new Date(s.v); s.at = 'btn'; }
+        else if (a === 'field') { s.open = false; s.at = 'field'; }
+        else if ((a === 'pm' || a === 'nm') && s.open) s.cur = new Date(s.cur.getFullYear(), s.cur.getMonth() + (a === 'pm' ? -1 : 1), Math.min(s.cur.getDate(), 28));
         else if (a[0] === 'd' && s.open) this.pick(s, new Date(s.cur.getFullYear(), s.cur.getMonth(), +a.slice(1)));
         else if (a === 'outside' && s.open) s.open = false;
         else return;
@@ -910,10 +887,10 @@
           else if (k === 'PageUp' || k === 'PageDown') s.cur = new Date(c.getFullYear(), c.getMonth() + (k === 'PageUp' ? -1 : 1), Math.min(c.getDate(), 28));
           else if (k === 'Home' || k === 'End') c.setDate(c.getDate() + (k === 'Home' ? -c.getDay() : 6 - c.getDay()));
           else if (k === 'Enter' || k === ' ') this.pick(s, c);
-          else if (k === 'Escape') { s.open = false; s.note = 'closed · focus back on the button'; }
+          else if (k === 'Escape') { s.open = false; s.at = 'btn'; s.note = 'closed · focus back on the button'; }
           else return false;
         } else if (/^\d$/.test(k)) {
-          s.buf = s.buf.length >= 8 ? k : s.buf + k; s.err = false;
+          s.buf = s.buf.length >= 8 ? k : s.buf + k; s.err = false; s.at = 'field';
           if (s.buf.length === 8) {
             const [m, d, y] = [s.buf.slice(0, 2), s.buf.slice(2, 4), s.buf.slice(4)].map(Number), t = new Date(y, m - 1, d);
             if (t.getMonth() === m - 1 && t.getDate() === d) { s.v = t; s.buf = ''; s.note = 'typed'; } else s.err = true;
@@ -932,14 +909,64 @@
       },
     },
 
+    'Dialog': {
+      label: 'A file list with a Delete button that opens a confirm dialog. Tab moves between Cancel and Delete, Escape cancels.',
+      init: () => ({ open: false, focus: 0, deleted: false, note: '' }),
+      draw(s) {
+        const page = s.deleted
+          ? R(20, 14, 160, 62, 5, 'dashed') + T(84, 48, 'No files', TY.body)
+          : [0, 1, 2, 3].map(i => R(20, 16 + i * 16, 10, 10, 2) + L(38, 21 + i * 16, i % 2 ? 140 : 176, 21 + i * 16)).join('');
+        let out = `<g${s.open ? ' opacity="0.4"' : ''}>${flat(page)}` +
+          part(20, 92, Z, 60, 16, 5, 4, T(s.deleted ? 13.5 : 15.7, 11, s.deleted ? 'Restore' : 'Delete', TY.body, 'live'),
+            { act: 'trigger', down: s.pressed === 'trigger', ring: s.kb && !s.open }) + '</g>';
+        if (!s.open) return out;
+        out += flat(R(44, 12, 136, 76, 6, 'dashed'));
+        out += part(44, 12, Z + 30, 136, 76, 3, 6, T(10, 16, 'Delete “Q3 roadmap”?', TY.title, 'live') + T(10, 27, 'This removes 14 files.', TY.small) + T(10, 36, 'You can’t undo this.', TY.small));
+        out += part(84, 66, Z + 33, 42, 14, 5, 3, T(7, 10, 'Cancel', TY.body), { act: 'cancel', down: s.pressed === 'cancel', ring: s.focus === 0 });
+        out += part(130, 66, Z + 33, 40, 14, 5, 3, R(0, 0, 40, 14, 3, 'fill-live') + T(5.7, 10, 'Delete', TY.body, 'on-live'),
+          { act: 'delete', down: s.pressed === 'delete', ring: s.focus === 1 });
+        return out;
+      },
+      act(s, a) {
+        s.note = '';
+        if (s.open) {
+          if (a === 'cancel') { s.open = false; s.note = 'cancelled · focus back on delete'; }
+          else if (a === 'delete') { s.open = false; s.deleted = true; s.note = 'deleted · focus moved to the list'; }
+          else { s.note = 'outside click ignored · alert dialog'; return; }
+        } else if (a === 'trigger') {
+          if (s.deleted) { s.deleted = false; s.note = 'restored'; }
+          else { s.open = true; s.focus = 0; }
+        } else return;
+        s.pressed = a;
+      },
+      key(s, k) {
+        s.kb = true;
+        if (s.open) {
+          if (k === 'Tab') { s.focus = 1 - s.focus; s.note = ''; }
+          else if (k === 'Escape') this.act(s, 'cancel');
+          else if (k === 'Enter' || k === ' ') this.act(s, s.focus ? 'delete' : 'cancel');
+          else return false;
+        } else if (k === 'Enter' || k === ' ') this.act(s, 'trigger');
+        else return false;
+      },
+      read(s) {
+        if (s.open) return s.note || `open · focus on ${s.focus ? 'delete' : 'cancel'} · page inert`;
+        return s.note || 'closed';
+      },
+    },
+
     'Disclosure': {
-      label: 'A product description with a Show more button. Click it or press Enter or Space to reveal the rest below it; the label changes to Show less and the button stays put.',
+      label: 'A product description with a Show more button above the reviews. Click it or press Enter or Space to reveal the rest below it; the label changes to Show less, the button stays put and the reviews move down.',
       init: () => ({ open: false, n: 0 }),
       draw(s) {
         const label = s.open ? 'Show less' : 'Show more';
-        return flat(T(14, 16, 'Description', 9, 'live') + lines(14, 28, 172, 2, 9) + (s.open ? L(16, 82, 16, 104) + lines(24, 84, 162, 3, 10) : '')) +
-          part(14, 52, Z, 70, 16, 4, 4, T(8, 11, label, 8, 'live') + (s.open ? Pt('M56 10l4 -4l4 4', 'stroke-live') : chev(56, 6)),
-            { mod: ' live', act: 'toggle', down: s.pressed === 'toggle', ring: s.kb });
+        const ry = s.open ? 108 : 84;
+        let page = T(14, 18, 'Description', TY.title, 'live') + lines(14, 27, 172, 2, 8);
+        if (s.open) page += L(15, 70, 15, 94) + lines(22, 72, 164, 3, 10);
+        page += T(14, ry, 'Reviews', TY.body, 'live') + (s.open ? '' : lines(14, ry + 10, 172, 2, 9));
+        return flat(page) +
+          part(14, 46, Z, 70, 16, 5, 4, T(8, 11, label, TY.body, 'live') + G.chev(59, 8, s.open ? 'up' : 'down'),
+            { mod: s.open ? ' live' : '', act: 'toggle', down: s.pressed === 'toggle', ring: s.kb });
       },
       act(s, a) {
         if (a !== 'toggle') return;
@@ -958,16 +985,17 @@
     },
 
     'Divider': {
-      label: 'Two groups of content split by a divider. Click the divider or press Enter, Space or the arrow keys to switch between a plain line, a labeled or, and whitespace only.',
+      label: 'A sign in form with an email field and a passkey button split by a divider. Click the divider or press Enter, Space or the arrow keys to switch between a plain line, a labeled or, and whitespace only.',
       modes: ['line', 'label', 'space'],
       init: () => ({ m: 0, n: 0 }),
       draw(s) {
-        const mode = this.modes[s.m], gap = mode === 'space' ? 14 : 0, o = { act: 'div', down: s.pressed === 'div', ring: s.kb };
-        let out = flat(T(14, 16, 'Sign in with email', 8.5, 'live') + R(14, 22, 172, 12, 3) + lines(20, 28, 70, 1)) +
-          flat(T(14, 72 + gap, 'Sign in with a passkey', 8.5) + R(14, 78 + gap, 172, 12, 3) + lines(20, 84 + gap, 50, 1));
-        if (mode === 'line') out += part(14, 50, Z, 172, 3, 1, 1, '', { ...o, mod: ' live' });
-        else if (mode === 'label') out += part(14, 50, Z, 74, 3, 1, 1, '', { ...o, mod: ' live' }) + part(112, 50, Z, 74, 3, 1, 1, '', { ...o, mod: ' live' }) + flat(T(95, 54, 'or', 9, 'live'));
-        else out += part(14, 50 + gap / 2, Z, 172, 3, 0.5, 1, '', { ...o, mod: ' ghost' });
+        const mode = this.modes[s.m], gap = mode === 'space' ? 6 : 0, o = { act: 'div', down: s.pressed === 'div', ring: s.kb, mod: ' live' };
+        let out = flat(T(14, 20, 'Work email', TY.body, 'live')) +
+          part(14, 30, Z, 172, 18, 3, 3, T(8, 12, 'name@work.com', TY.body)) +
+          part(14, 86 + gap, Z, 172, 18, 5, 4, T(8, 12, 'Continue with passkey', TY.body, 'live'));
+        if (mode === 'line') out += part(14, 65, Z, 172, 3, 1, 1.5, '', o);
+        else if (mode === 'label') out += part(14, 65, Z, 76, 3, 1, 1.5, '', o) + part(110, 65, Z, 76, 3, 1, 1.5, '', o) + flat(T(95.2, 69.5, 'or', TY.body, 'live'));
+        else out += part(14, 65 + gap / 2, Z, 172, 3, 0.5, 1.5, '', { ...o, mod: ' ghost' });
         return out;
       },
       act(s, a) {
@@ -987,26 +1015,28 @@
     },
 
     'Drawer': {
-      label: 'An order list with a non modal details drawer. Click an order or press Enter to open it; the list stays usable, so the up and down arrows switch orders while it is open. The x or Escape closes it.',
-      orders: [['#1041', 'Ada', '3 items'], ['#1042', 'Lin', '1 item'], ['#1043', 'Kay', '5 items'], ['#1044', 'Max', '2 items']],
+      label: 'An order list with a non modal details drawer. Click an order or press Enter to open it; the list stays usable, so the up and down arrows switch orders while it is open. The close button or Escape closes it.',
+      orders: [['#1041', 'Ada', '3 items', 'Shipped'], ['#1042', 'Lin', '1 item', 'Packed'], ['#1043', 'Kay', '5 items', 'Shipped'], ['#1044', 'Max', '2 items', 'New']],
       init: () => ({ open: false, row: 1, note: '' }),
       draw(s) {
-        const hit = (a, x, y, w, h, inner) => `<g class="hit${s.pressed === a ? ' down' : ''}" data-act="${a}" transform="translate(${x} ${y})"><rect width="${w}" height="${h}" fill="transparent"/>${inner}</g>`;
+        const w = s.open ? 64 : 172;
         let rows = '';
-        this.orders.forEach(([id, name], i) => {
-          const on = s.row === i, y = 4 + i * 17, fill = on && s.open;
-          if (i) rows += L(4, y - 2, 66, y - 2);
-          rows += hit('r' + i, 4, y, 62, 14, (on ? R(0, 0, 62, 14, 3, fill ? 'fill-live' : 'stroke-live') : '') + (s.kb && on && !s.open ? R(-2, -2, 66, 18, 4, 'dashed') : '') +
-            T(5, 9.5, id, 8, fill ? 'on-live' : on ? 'live' : '') + T(36, 9.5, name, 8, fill ? 'on-live' : on ? 'live' : ''));
+        this.orders.forEach(([id, name, items, st], i) => {
+          const y = 6 + i * 18, fill = s.open && s.row === i, c = fill ? 'on-live' : '';
+          if (i) rows += L(8, y - 2, w - 8, y - 2);
+          rows += row('r' + i, 4, y, w - 8, 14, (fill ? R(4, y, w - 8, 14, 2, 'fill-live') : '') +
+            T(8, y + 10, id, TY.body, fill ? 'on-live' : 'live') + T(40, y + 10, name, TY.body, c) +
+            (s.open ? '' : T(84, y + 10, items, TY.body, c) + T(130, y + 10, st, TY.small, c)),
+            { down: s.pressed === 'r' + i, ring: s.kb && s.row === i });
         });
-        let out = flat(T(12, 12, 'Orders', 8.5, 'live')) + part(12, 24, Z, 70, 74, 3, 4, rows);
+        let out = flat(T(14, 20, 'Orders', TY.title, 'live')) + part(14, 28, Z, w, 80, 2, 5, rows);
         if (!s.open) return out;
-        const [id, name, items] = this.orders[s.row];
-        out += flat(R(112, 10, 78, 100, 4, 'dashed')) +
-          part(112, 10, Z + 20, 78, 100, 4, 4, T(8, 14, 'Order ' + id, 8.5, 'live') + L(6, 22, 72, 22) + T(8, 34, name, 8) + T(8, 46, items, 7.5) + lines(8, 58, 58, 3, 9) +
-            R(8, 84, 62, 12, 3, 'fill-live') + T(21, 92.5, 'Refund', 7.5, 'on-live'));
-        out += part(175, 14, Z + 24, 11, 11, 1, 2, close(2.5, 2.5), { act: 'close', down: s.pressed === 'close', ring: s.kb });
-        return out;
+        const [id, name, items, st] = this.orders[s.row];
+        out += flat(R(110, 12, 78, 96, 5, 'dashed')) +
+          part(110, 12, Z + 24, 78, 96, 3, 5, T(8, 15, 'Order ' + id.slice(1), TY.body, 'live') + L(0, 24, 78, 24) +
+            T(8, 38, name, TY.body) + T(8, 50, `${items} · ${st}`, TY.small) + lines(8, 62, 62, 2, 8) +
+            R(8, 74, 62, 14, 3) + T(24.7, 84, 'Refund', TY.body, 'live'));
+        return out + part(170, 15, Z + 27, 14, 14, 3, 3, G.x(7, 7, 'detail'), { act: 'close', down: s.pressed === 'close' });
       },
       act(s, a) {
         s.note = '';
@@ -1031,23 +1061,29 @@
 
     'Dropdown menu': {
       label: 'A file list with an Actions menu button. Click it or press Enter to open, use the up and down arrows or a letter to move, Enter to choose, and Escape to close.',
-      items: [{ n: 'Pin' }, { n: 'Duplicate', k: 'D' }, { n: 'Move', off: true }, { n: 'Delete' }],
+      items: [{ n: 'Pin' }, { n: 'Duplicate', k: '⌘D' }, { n: 'Move', off: true }, { n: 'Delete' }],
+      names: ['brief.pdf', 'budget.xlsx', 'notes.md', 'logo.svg'],
       init: () => ({ open: false, focus: 0, files: 2, pinned: false, note: '' }),
       draw(s) {
         const rows = s.files
-          ? Array.from({ length: s.files }, (_, i) => R(14, 14 + i * 14, 10, 10, 2) + L(30, 19 + i * 14, i % 2 ? 70 : 86, 19 + i * 14) + (i === 0 && s.pinned ? O(92, 19, 2.5, 'fill-live') : '')).join('')
-          : R(14, 14, 90, 30, 4, 'dashed') + T(38, 32, 'No files', 8);
-        let out = flat(rows) + part(120, 12, Z, 66, 20, 5, 4, T(8, 13.5, 'Actions', 8.5, s.open ? 'live' : '') + chev(52, 8),
-          { mod: s.open ? ' live' : '', act: 'trigger', down: s.pressed === 'trigger', ring: s.kb && !s.open });
+          ? Array.from({ length: s.files }, (_, i) => {
+            const y = 6 + i * 18;
+            return (i ? L(8, y - 2, 68, y - 2) : '') + R(8, y + 3, 7, 8, 1.5) + T(20, y + 10, this.names[i], TY.body, 'live') +
+              (i === 0 && s.pinned ? O(64, y + 7, 2.5, 'fill-live') : '');
+          }).join('')
+          : R(6, 6, 64, 68, 4, 'dashed') + T(19, 43, 'No files', TY.body);
+        let out = flat(T(14, 20, 'Files', TY.title, 'live')) + part(14, 28, Z, 76, 80, 2, 5, rows) +
+          part(116, 90, Z, 72, 18, 5, 4, T(8, 12, 'Actions', TY.body, 'live') + G.chev(60, 9, s.open ? 'up' : 'down'),
+            { act: 'trigger', down: s.pressed === 'trigger', ring: s.kb && !s.open });
         if (!s.open) return out;
-        out += flat(R(104, 46, 82, 62, 5, 'dashed')) + part(104, 46, Z + 20, 82, 62, 3, 5, L(4, 43, 78, 43));
+        let menu = L(8, 45, 68, 45);
         this.items.forEach((it, i) => {
-          const y = 50 + i * 13 + (i === 3 ? 4 : 0), on = s.focus === i, act = it.off ? '' : 'i' + i;
-          const top = T(6, 8, it.n, 7.5, on ? 'live' : '') + (i === 0 && s.pinned ? check(62, 5.5, 0.6) : '') + (it.k ? T(64, 8, it.k, 7) : '');
-          const p = part(108, y, Z + 23, 74, 11, 1.5, 2, top, { mod: on ? ' live' : '', act, down: s.pressed === act, ring: s.kb && on });
-          out += it.off ? `<g opacity="0.4">${p}</g>` : p;
+          const y = 4 + i * 13 + (i === 3 ? 5 : 0), on = s.focus === i, act = it.off ? '' : 'i' + i, c = on ? 'on-live' : '';
+          const inner = (on ? R(4, y, 68, 12, 3, 'fill-live') : '') + T(8, y + 9, it.n, TY.body, c) +
+            (i === 0 && s.pinned ? O(64, y + 6, 2.5, on ? 'face' : 'fill-live') : '') + (it.k ? T(56, y + 9, it.k, TY.small, c) : '');
+          menu += it.off ? `<g opacity="0.4">${inner}</g>` : row(act, 4, y, 68, 12, inner, { r: 3, down: s.pressed === act });
         });
-        return out;
+        return out + flat(R(112, 12, 76, 64, 5, 'dashed')) + part(112, 12, Z + 28, 76, 64, 3, 5, menu);
       },
       step(s, from, dir) {
         let i = from;
@@ -1100,19 +1136,23 @@
       kind: s => s.filter ? 'no results' : s.n ? 'list' : s.made ? 'cleared' : 'first use',
       draw(s) {
         const kind = this.kind(s);
-        let out = part(14, 12, Z, 56, 16, 3, 8, T(8, 11, 'Archived', 7.5, s.filter ? 'live' : ''), { mod: s.filter ? ' live' : '', act: 'filter', down: s.pressed === 'filter' }) +
-          part(140, 12, Z, 46, 16, 4, 4, T(13, 11, 'New', 8, 'live'), { mod: ' live', act: 'new', down: s.pressed === 'new', ring: s.kb && kind === 'list' });
+        let out = part(14, 12, Z, 54, 16, 5, 8, T(8, 11, 'Archived', TY.body, 'live'), { mod: s.filter ? ' live' : '', act: 'filter', down: s.pressed === 'filter' }) +
+          part(146, 12, Z, 40, 16, 5, 4, Pt('M8 8h6M11 5v6', 'stroke-live') + T(18, 11, 'New', TY.body, 'live'),
+            { act: 'new', down: s.pressed === 'new', ring: s.kb && kind === 'list' });
         if (kind === 'list') {
-          for (let i = 0; i < s.n; i++) out += part(14, 40 + i * 22, Z, 172, 14, 3, 3, R(5, 3, 8, 8, 2) + T(20, 10, this.names[i], 7.5) + close(160, 4),
-            { act: 'r' + i, down: s.pressed === 'r' + i });
-          return out;
+          let rows = '';
+          for (let i = 0; i < s.n; i++) {
+            const y = 6 + i * 20;
+            rows += (i ? L(8, y - 2, 164, y - 2) : '') + row('r' + i, 4, y, 164, 16, R(8, y + 4, 8, 8, 2) + T(24, y + 11, this.names[i], TY.body, 'live') + G.x(155, y + 8, 'detail'),
+              { down: s.pressed === 'r' + i });
+          }
+          return out + part(14, 40, Z, 172, 68, 2, 5, rows);
         }
         const copy = { 'first use': ['No projects yet', 'Make one to start', 'Create'], 'cleared': ['All cleared', 'Nothing left to review', 'New project'], 'no results': ['No matches', 'Filter: Archived', 'Clear filter'] }[kind];
-        const icon = kind === 'no results' ? O(10, 9, 5) + L(14, 13, 17, 16) : kind === 'cleared' ? check(5, 10) : Pt('M5 6h10v9H5Z M5 6l2 -2h4l2 2');
-        out += flat(R(14, 38, 172, 72, 6, 'dashed') + T(62, 58, copy[0], 9, 'live') + T(62, 70, copy[1], 7.5));
-        out += part(30, 46, Z, 20, 20, 8, 4, icon);
-        return out + part(62, 84, Z, copy[2].length * 4.4 + 16, 16, 4, 4, T(8, 11, copy[2], 7.5, 'live'),
-          { mod: ' live', act: 'cta', down: s.pressed === 'cta', ring: s.kb });
+        const icon = kind === 'no results' ? O(39.2, 69.2, 2.8) + L(41.2, 71.2, 43.2, 73.2) : kind === 'cleared' ? G.check(40, 70.5, 'detail') : Pt('M36 67h2.7l1.3 1.3h4v5.4h-8Z');
+        out += flat(R(14, 40, 172, 68, 6, 'dashed') + O(40, 70, 12) + icon + T(62, 56, copy[0], TY.title, 'live') + T(62, 67, copy[1], TY.small));
+        return out + part(62, 84, Z, copy[2].length * TY.body * 0.56 + 16, 16, 5, 4, T(8, 11, copy[2], TY.body, 'live'),
+          { mod: kind === 'no results' ? '' : ' live', act: 'cta', down: s.pressed === 'cta', ring: s.kb });
       },
       act(s, a) {
         if (a === 'filter') s.filter = !s.filter;
@@ -1142,15 +1182,22 @@
       queue: [['brief.pdf', '2 MB'], ['photo.heic', '3 MB', 'Not PDF or PNG'], ['deck.pdf', '24 MB', 'Over 10 MB'], ['notes.png', '1 MB']],
       init: () => ({ files: [], next: 0, note: 'empty' }),
       draw(s) {
-        let out = flat(R(14, 12, 172, 40, 6, 'dashed') + Pt('M30 36l0 -12m-5 5l5 -5l5 5') + T(44, 30, 'Drop files', 8) + T(44, 41, 'PDF or PNG, 10 MB', 7)) +
-          part(124, 22, Z, 50, 18, 4, 4, T(9, 12, 'Browse', 8, 'live'), { mod: ' live', act: 'browse', down: s.pressed === 'browse', ring: s.kb });
+        const n = s.files.length, ld = n ? 8 + n * 16 : 0, dd = n ? 90 - ld : 96, cy = 12 + dd / 2;
+        let out = flat(R(14, 12, 172, dd, 6, 'dashed') + Pt(`M26 ${cy + 4}v-8m-3.5 3.5l3.5 -3.5l3.5 3.5`) +
+          T(40, cy - 1, 'Drop files here', TY.body, 'live') + T(40, cy + 9, 'PDF or PNG · 10 MB', TY.small)) +
+          part(132, cy - 9, Z, 46, 18, 5, 4, T(8, 12, 'Browse', TY.body, 'live'), { act: 'browse', down: s.pressed === 'browse', ring: s.kb });
+        if (!n) return out;
+        let rows = '';
         s.files.forEach((f, i) => {
-          const bar = f.err ? T(64, 8.5, f.err, 7, 'live') : f.st === 'cancelled' ? T(64, 8.5, 'Cancelled', 7)
-            : f.p < 100 ? R(64, 4, 64, 5, 2.5) + R(64, 4, Math.max(5, f.p * 0.64), 5, 2.5, 'fill-live') : check(64, 6.5, 0.7) + T(76, 8.5, f.size, 7);
-          out += part(14, 62 + i * 16, Z, 172, 12, 2, 3, (f.err ? O(6, 6, 2.5, 'fill-live') : R(3.5, 3, 5, 6, 1)) + T(14, 8.5, f.name, 7, f.err ? 'live' : '') + bar + close(158, 3),
-            { mod: f.err ? ' live' : '', act: 'x' + f.id, down: s.pressed === 'x' + f.id });
+          const y = 4 + i * 16, a = 'x' + f.id;
+          const st = f.err ? O(70, y + 6.5, 4, 'stroke-live') + T(68.4, y + 9.1, '!', TY.small, 'live') + T(78, y + 9.5, f.err, TY.small, 'live')
+            : f.st === 'cancelled' ? T(66, y + 9.5, 'Cancelled', TY.small)
+            : f.p < 100 ? R(66, y + 4.5, 72, 4, 2) + (f.p ? R(66, y + 4.5, f.p * 0.72, 4, 2, 'fill-live') : '')
+            : G.check(69, y + 7) + T(78, y + 9.5, f.size, TY.small);
+          rows += (i ? L(8, y - 2, 164, y - 2) : '') + row(a, 4, y, 164, 13, R(8, y + 2.5, 6, 8, 1.5) + T(20, y + 9.5, f.name, TY.body, 'live') + st + G.x(155, y + 6.5, 'detail'),
+            { down: s.pressed === a });
         });
-        return out;
+        return out + part(14, 108 - ld, Z, 172, ld, 2, 5, rows);
       },
       tick(s, redraw) {
         clearTimeout(s.t);
@@ -1199,12 +1246,12 @@
         return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(s.v) ? '' : 'Enter a full email';
       },
       draw(s) {
-        const err = this.error(s), w = s.v.length * 4.6;
-        const msg = err ? O(19, 75, 4, 'stroke-live') + T(17.6, 77.6, '!', 7, 'live') + T(28, 78, err, 8, 'live') : T(16, 78, 'We send the invite here', 7.5);
-        return flat(T(16, 16, 'Work email', 8.5, 'live') + T(68, 16, 'required', 7) + msg) +
-          part(14, 38, Z, 172, 22, 4, 5, (s.v ? T(8, 14.5, s.v, 8.5, 'live') : '') + (s.focus ? L(8.5 + w, 5, 8.5 + w, 17, 'stroke-live') : ''),
+        const err = this.error(s), w = s.v.length * TY.body * 0.53;
+        const msg = err ? O(18, 63, 4, 'stroke-live') + T(16.6, 65.6, '!', TY.small, 'live') + T(26, 66, err, TY.body, 'live') : T(14, 66, 'We’ll send the invite here', TY.small);
+        return flat(T(14, 18, 'Work email', TY.body, 'live') + T(66, 18, 'Required', TY.small) + msg) +
+          part(14, 30, Z, 172, 20, 3, 4, (s.v ? T(8, 13, s.v, TY.body, 'live') : '') + (s.focus ? L(8.5 + w, 5, 8.5 + w, 15, 'stroke-live') : ''),
             { mod: s.focus || err ? ' live' : '', act: 'field', down: s.pressed === 'field', ring: s.kb && s.focus }) +
-          part(130, 92, Z, 56, 18, 6, 4, T(17, 12, 'Next', 8.5, 'live'), { mod: ' live', act: 'next', down: s.pressed === 'next', ring: s.kb && !s.focus });
+          part(150, 86, Z, 36, 18, 5, 4, T(8, 12, 'Next', TY.body, 'live'), { act: 'next', down: s.pressed === 'next', ring: s.kb && !s.focus });
       },
       act(s, a) {
         if (a === 'field') {
@@ -1236,18 +1283,22 @@
       nav: ['Home', 'Docs', 'Blog'],
       init: () => ({ cur: 0, y: 0 }),
       draw(s) {
-        const small = s.y > 0, d = small ? 16 : 24, top = small ? 3 : 5;
-        const body = [s.y < 1 ? R(8, 16, 70, 12, 2) : ''].concat(Array.from({ length: 9 }, (_, i) => 38 + i * 9 - s.y * 16).filter(y => y > 4 && y < 64)
-          .map((y, i) => L(8, y, i % 3 === 2 ? 110 : 164, y))).join('');
-        let out = part(10, 30, Z, 180, 80, 2, 4, s.y < 1 ? body + T(14, 25, this.nav[s.cur], 8, 'live') : body,
-          { act: 'page', down: s.pressed === 'page', ring: s.kb });
-        out += part(10, 10, Z + 6, 180, d, top, 3, R(8, d / 2 - 5, 10, 10, 2, 'fill-live'));
+        const d = s.y ? 18 : 26, cy = d / 2, off = s.y * 14, vis = y => y - 7 > d + 4 && y < 92;
+        let body = '';
+        if (vis(40 - off)) body += T(8, 40 - off, this.nav[s.cur], TY.title, 'live');
+        for (let i = 0; i < 10; i++) {
+          const y = 52 + i * 9 - off;
+          if (vis(y + 6)) body += L(8, y, i % 3 === 2 ? 110 : 170, y);
+        }
+        let out = part(10, 12, Z, 180, 96, 2, 5, body, { act: 'page', down: s.pressed === 'page', ring: s.kb });
+        let bar = R(8, cy - 5, 10, 10, 3) + O(13, cy, 2.5);
         this.nav.forEach((n, i) => {
-          const on = s.cur === i, x = 40 + i * 34;
-          out += part(x, 10 + d / 2 - 6, Z + 6 + top, 30, 12, 1, 2, T(5, 8.5, n, 7.5, on ? 'live' : '') + (on ? L(5, 10.5, 5 + n.length * 4.3, 10.5, 'stroke-live') : ''),
-            { act: 'n' + i, down: s.pressed === 'n' + i });
+          const on = s.cur === i, x = 26 + i * 31, tw = n.length * TY.body * 0.56;
+          bar += row('n' + i, x, cy - 7, 29, 14, T(x + 5, cy + 3, n, TY.body, on ? 'live' : '') + (on ? L(x + 5, cy + 5.5, x + 5 + tw, cy + 5.5, 'stroke-live') : ''),
+            { down: s.pressed === 'n' + i });
         });
-        return out + part(150, 10 + d / 2 - 6, Z + 6 + top, 32, 12, 1.5, 3, T(5, 8.5, 'Sign in', 6.5));
+        out += part(10, 12, Z + 2, 180, d, 3, 5, bar);
+        return out + part(131, 12 + cy - 6, Z + 5, 49, 12, 3, 3, T(8, 9, 'Sign in', TY.body, 'live'));
       },
       act(s, a) {
         if (a[0] === 'n') { s.cur = +a[1]; s.y = 0; }
@@ -1275,20 +1326,18 @@
       lab: (s, i) => i === 0 && s.fav ? 'Unfavorite' : i === 2 && s.gone ? 'Restore comment' : ['Favorite', 'Reply', 'Delete comment'][i],
       draw(s) {
         const icons = [
-          Pt('M14 6l2.4 5l5.3 .6l-4 3.6l1.1 5.3l-4.8 -2.7l-4.8 2.7l1.1 -5.3l-4 -3.6l5.3 -.6Z', s.fav ? 'fill-live' : 'stroke-live'),
-          Pt('M20 20v-4a4 4 0 0 0 -4 -4h-9m4 -4l-4 4l4 4', 'stroke-live'),
-          Pt('M8 9h12M10 9V7h8v2M9.5 9l1 11h7l1 -11', 'stroke-live'),
+          Pt('M14 10.2L15.03 12.98L17.99 13.1L15.66 14.94L16.47 17.8L14 16.15L11.53 17.8L12.34 14.94L10.01 13.1L12.97 12.98Z', s.fav ? 'fill-live' : 'stroke-live'),
+          Pt('M18 17.5v-2.3a2.3 2.3 0 0 0 -2.3 -2.3h-5.7m2.3 -2.3l-2.3 2.3l2.3 2.3', 'stroke-live'),
+          Pt('M10 11.5h8M11.5 11.5V10.3h5v1.2M11 11.5l.6 6.5h4.8l.6 -6.5', 'stroke-live'),
         ];
-        let out = flat(s.gone ? R(14, 12, 172, 30, 4, 'dashed') + T(58, 31, 'Comment deleted', 8)
-          : O(22, 20, 6) + T(34, 23, 'Sam', 8, 'live') + lines(34, 32, 140, 2, 7) + (s.replies ? T(140, 23, `${s.replies} ${s.replies === 1 ? 'reply' : 'replies'}`, 7) : ''));
+        let out = flat(s.gone ? R(14, 12, 172, 22, 5, 'dashed') + T(24, 26, 'Comment deleted', TY.body)
+          : O(21, 17, 6) + T(34, 20, 'Sam', TY.body, 'live') + T(54, 20, '2h', TY.small) + L(34, 29, 186, 29) + (s.replies ? T(150, 20, `${s.replies} ${s.replies === 1 ? 'reply' : 'replies'}`, TY.small) : ''));
         this.btns.forEach((a, i) => {
-          const x = 44 + i * 44;
-          out += flat(R(x - 8, 64, 44, 44, 8, 'dashed'));
-          out += part(x, 72, Z, 28, 28, 5, 6, icons[i], { mod: s.focus === i ? ' live' : '', act: a, down: s.pressed === a, ring: s.kb && s.focus === i });
+          out += part(58 + i * 36, 76, Z, 28, 28, 5, 6, icons[i], { mod: i === 0 && s.fav ? ' live' : '', act: a, down: s.pressed === a, ring: s.kb && s.focus === i });
         });
         if (s.tip) {
-          const t = this.lab(s, s.focus), w = t.length * 4.3 + 14, x = 58 + s.focus * 44 - w / 2;
-          out += part(x, 54, Z + 16, w, 14, 3, 3, T(7, 10, t, 7.5, 'live'), { mod: ' live' });
+          const t = this.lab(s, s.focus), w = t.length * TY.body * 0.56 + 16, x = 72 + s.focus * 36 - w / 2;
+          out += flat(R(x, 60, w, 14, 3, 'dashed')) + part(x, 60, Z + 24, w, 14, 3, 3, T(8, 10, t, TY.body, 'live'));
         }
         return out;
       },
@@ -1331,12 +1380,14 @@
       },
       draw(s) {
         let grid = '';
-        for (let u = 0; u <= 24; u += 2) grid += L(14 + u * 2.5, 10, 14 + u * 2.5, 70) + L(14, 10 + u * 2.5, 74, 10 + u * 2.5);
-        let out = flat(`<g opacity="0.45">${grid}</g>` + R(19, 15, 50, 50, 2, 'dashed') + `<g transform="translate(14 10)">${this.glyph(s.sel, false, 2.5)}</g>` +
-          T(92, 28, this.names[s.sel], 10, 'live') + T(92, 42, '24 grid', 8) + T(92, 54, '2 stroke', 8));
+        for (let u = 0; u <= 24; u += 2) grid += L(14 + u * 2.5, 12, 14 + u * 2.5, 72) + L(14, 12 + u * 2.5, 74, 12 + u * 2.5);
+        let out = flat(`<g opacity="0.45">${grid}</g>` + R(19, 17, 50, 50, 2, 'dashed') + `<g transform="translate(14 12)">${this.glyph(s.sel, false, 2.5)}</g>` +
+          T(92, 22, this.names[s.sel], TY.title, 'live') + T(92, 34, '24 grid · 2 stroke', TY.small) +
+          `<g transform="translate(92 42)">${this.glyph(s.sel, false)}</g>` + `<g transform="translate(126 42)">${this.glyph(s.sel, true)}</g>` +
+          T(92, 76, 'Outline', TY.small) + T(126, 76, 'Filled', TY.small));
         this.names.forEach((n, i) => {
           const on = s.sel === i;
-          out += part(14 + i * 44, 90, Z, 40, 18, on ? 3 : 5, 4, `<g transform="translate(13 2.5) scale(0.55)">${this.glyph(i, on)}</g>`,
+          out += part(14 + i * 44, 90, Z, 40, 18, 5, 4, `<g transform="translate(13 2.5) scale(0.55)">${this.glyph(i, on)}</g>`,
             { mod: on ? ' live' : '', act: 'i' + i, down: s.pressed === 'i' + i, ring: s.kb && on });
         });
         return out;
@@ -1365,20 +1416,24 @@
         if (t === 0) {
           let k = '';
           [10, 9, 7].forEach((n, r) => { for (let i = 0; i < n; i++) k += R(3 + (10 - n) * 6.8 + i * 13.6, 3 + r * 10, 12, 8, 1.5); });
-          return k + R(3, 33, 24, 8, 1.5, 'stroke-live') + T(11, 39.5, '@', 7, 'live') + R(30, 33, 76, 8, 1.5) + R(109, 33, 28, 8, 1.5, 'stroke-live') + T(121, 39.5, '.', 8, 'live');
+          return k + R(3, 33, 24, 8, 1.5, 'stroke-live') + T(12.9, 39.6, '@', TY.small, 'live') + R(30, 33, 76, 8, 1.5) +
+            R(109, 33, 28, 8, 1.5, 'stroke-live') + T(121.9, 39.6, '.', TY.small, 'live');
         }
         const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', t === 1 ? '+' : '.', '0', 'del'];
         return keys.map((c, i) => {
           const x = 4 + (i % 3) * 44.5, y = 2 + Math.floor(i / 3) * 10.3, hot = c === '.' || c === '+';
-          return R(x, y, 42, 8.6, 1.5, hot ? 'stroke-live' : 'detail') + T(x + 21 - c.length * 2, y + 6.8, c, 6.5, hot ? 'live' : '');
+          return R(x, y, 42, 8.6, 1.5, hot ? 'stroke-live' : 'detail') + T(x + 21 - c.length * 1.82, y + 6.6, c, TY.micro, hot ? 'live' : '');
         }).join('');
       },
       draw(s) {
-        const [, , sample] = this.types[s.t], w = s.v.length * 4.4;
-        let out = this.types.map(([n], i) => part(92 + i * 32, 8, Z, 30, 14, s.t === i ? 2 : 4, 3, T(15 - n.length * 2.1, 9.5, n, 7.5, s.t === i ? 'live' : ''),
-          { mod: s.t === i ? ' live' : '', act: 't' + i, down: s.pressed === 't' + i, ring: s.kb && s.t === i })).join('');
-        out += part(14, 40, Z, 172, 18, 4, 4, (s.v ? T(8, 12.5, s.v, 8.5, 'live') : T(8, 12.5, sample, 8.5)) + L(8.5 + w, 4, 8.5 + w, 14.5, 'stroke-live'), { mod: ' live' });
-        return out + part(30, 68, Z, 140, 42, 3, 5, this.pad(s.t), { act: 'pad', down: s.pressed === 'pad' });
+        const [, , sample] = this.types[s.t], w = s.v.length * TY.body * 0.56;
+        let out = this.types.map(([n], i) => {
+          const on = s.t === i, act = 't' + i;
+          return part(20 + i * 42, 12, Z, 38, 14, on ? 2 : 5, 3, T(19 - n.length * 2.38, 9.98, n, TY.body, on ? 'live' : ''),
+            { mod: on ? ' live' : '', act, down: s.pressed === act, ring: s.kb && on });
+        }).join('');
+        out += part(20, 38, Z, 160, 18, 3, 3, T(9, 11.98, s.v || sample, TY.body, s.v ? 'live' : '') + L(8 + w, 4.5, 8 + w, 13.5, 'stroke-live'), { mod: ' live' });
+        return out + part(30, 66, Z, 140, 42, 2, 5, this.pad(s.t), { act: 'pad', down: s.pressed === 'pad' });
       },
       act(s, a) {
         if (a[0] === 't') { s.t = +a[1]; s.v = ''; }
@@ -1403,14 +1458,17 @@
       label: 'A Search menu item with its shortcut, a Mac or Windows switch, and the two keys. Click a platform or use the left and right arrows; click the keys, or press Enter to hold the modifier and K to finish the shortcut.',
       init: () => ({ mac: true, held: false, k: false, runs: 0, note: '' }),
       draw(s) {
-        const mod = s.mac ? '⌘' : 'Ctrl', mw = s.mac ? 12 : 22, fired = s.k && s.held;
-        const seg = (x, w, on, n, a) => part(x, 10, Z, w, 16, on ? 2 : 5, 3, T(w / 2 - n.length * 2.2, 11, n, 7.5, on ? 'live' : ''), { mod: on ? ' live' : '', act: a, down: s.pressed === a });
-        let out = seg(14, 34, s.mac, 'Mac', 'mac') + seg(50, 50, !s.mac, 'Windows', 'win');
-        out += flat(R(14, 34, 172, 20, 4, fired ? 'stroke-live' : 'detail') + O(26, 44, 4) + L(29, 47, 32, 50) + T(38, 47.5, 'Search', 8.5, fired ? 'live' : '') +
-          R(160 - mw, 38, mw, 12, 2) + T(160 - mw / 2 - (s.mac ? 3.5 : 7), 47, mod, 7) + R(164, 38, 12, 12, 2) + T(167, 47, 'K', 7) + T(89, 95, '+', 12));
-        const cap = (x, w, down, n, a) => part(x, 76, Z, w, 30, down ? 4 : 10, 6, R(2.5, 2.5, w - 5, 25, 4) + T(w / 2 - n.length * (n.length > 1 ? 3.3 : 4.3), 20, n, 13, down ? 'live' : ''),
+        const mod = s.mac ? '⌘' : 'Ctrl', mw = s.mac ? 12 : 20, fired = s.k && s.held;
+        const seg = (x, w, on, n, a) => part(x, 12, Z, w, 14, on ? 2 : 5, 3, T(w / 2 - n.length * 2.38, 9.98, n, TY.body, on ? 'live' : ''),
+          { mod: on ? ' live' : '', act: a, down: s.pressed === a });
+        let out = seg(14, 34, s.mac, 'Mac', 'mac') + seg(52, 52, !s.mac, 'Windows', 'win');
+        out += flat(R(14, 36, 172, 20, 4, fired ? 'stroke-live' : 'detail') + O(25, 45.5, 3.5) + L(27.5, 48, 30.5, 51) + T(36, 48.98, 'Search', TY.body, fired ? 'live' : '') +
+          R(162 - mw, 40, mw, 12, 3) + T(162 - mw / 2 - mod.length * 2.1, 48.6, mod, TY.small) + R(166, 40, 12, 12, 3) + T(169.9, 48.6, 'K', TY.small) +
+          T(96.6, 97.2, '+', TY.display));
+        const key = (x, w, down, n, a) => part(x, 78, Z, w, 30, down ? 3 : 8, 5, R(2.5, 2.5, w - 5, 25, 3) + T(w / 2 - n.length * 3.36, 19.2, n, TY.display, down ? 'live' : ''),
           { mod: down ? ' live' : '', act: a, down: s.pressed === a, ring: s.kb && a === 'mod' && !s.held });
-        return out + cap(80 - (s.mac ? 34 : 48), s.mac ? 34 : 48, s.held, mod, 'mod') + cap(110, 34, s.k, 'K', 'k');
+        const kw = s.mac ? 34 : 44;
+        return out + key(82 - kw, kw, s.held, mod, 'mod') + key(118, 34, s.k, 'K', 'k');
       },
       release(s, redraw) {
         clearTimeout(s.t);
@@ -1446,22 +1504,22 @@
       init: () => ({ page: 'article', focus: 0, tab: false, line: true, visits: 0 }),
       targets(s) { return s.page === 'article' ? ['inline', 'ext', 'line'] : ['back', 'line']; },
       draw(s) {
-        const f = s.kb ? this.targets(s)[s.focus] : '';
-        const link = (a, x, y, str, size, under, extra = '') => {
-          const w = str.length * size * 0.5;
-          return `<g class="hit${s.pressed === a ? ' down' : ''}" data-act="${a}"><rect x="${x - 2}" y="${y - size - 2}" width="${w + 16}" height="${size + 7}" fill="transparent"/>` +
-            T(x, y, str, size, 'live') + (under ? L(x, y + 2.5, x + w, y + 2.5, 'stroke-live') : '') + extra +
-            (f === a ? R(x - 3, y - size - 3, w + 14, size + 9, 3, 'dashed') : '') + '</g>';
+        const f = s.kb ? this.targets(s)[s.focus] : '', cw = TY.body * 0.47;
+        const link = (a, x, y, str, under, icon = 0, extra = '') => {
+          const w = str.length * cw;
+          return row(a, x - 3, y - 9, w + icon + 6, 12, T(x, y, str, TY.body, 'live') + (under ? L(x, y + 2, x + w, y + 2, 'stroke-live') : '') + extra,
+            { down: s.pressed === a, ring: f === a });
         };
         let page;
         if (s.page === 'article') {
-          page = lines(14, 14, 172, 2, 10) + T(14, 44, 'See', 9) + link('inline', 34, 44, 'billing settings', 9, s.line) + T(110, 44, 'for plans', 9) +
-            lines(14, 58, 172, 2, 10) + link('ext', 14, 92, 'Status page', 9, false, Pt('M70 88l6 -6m-4 0h4v4', 'stroke-live'));
-        } else page = T(14, 22, 'Billing', 12, 'live') + lines(14, 38, 172, 4, 10) + link('back', 14, 92, 'Back to article', 9, s.line);
-        let out = flat(page) + part(130, 84, Z, 56, 18, 4, 4, T(8, 12, 'Underline', 7.5, s.line ? 'live' : '') + (s.line ? L(8, 14, 44, 14, 'stroke-live') : ''),
+          const lx = 33, rx = lx + 16 * cw + 2.5;
+          page = lines(14, 14, 172, 2, 10) + T(14, 44, 'See', TY.body) + link('inline', lx, 44, 'billing settings', s.line) + T(rx, 44, 'for plans.', TY.body) +
+            lines(14, 58, 172, 2, 10) + link('ext', 14, 92, 'Status page', false, 12, Pt('M68 94V86M65 89l3 -3l3 3', 'stroke-live'));
+        } else page = T(14, 22, 'Billing', TY.title, 'live') + lines(14, 36, 172, 4, 10) + link('back', 14, 92, 'Back to article', s.line);
+        let out = flat(page) + part(124, 84, Z, 62, 18, s.line ? 3 : 5, 4, T(8, 12, 'Underline', TY.body, s.line ? 'live' : '') + (s.line ? L(8, 14, 8 + 9 * cw, 14, 'stroke-live') : ''),
           { mod: s.line ? ' live' : '', act: 'line', down: s.pressed === 'line', ring: f === 'line' });
-        if (s.tab) out += flat(R(100, 12, 86, 54, 5, 'dashed')) + part(100, 12, Z + 26, 86, 54, 3, 5,
-          R(4, 4, 44, 11, 2, 'stroke-live') + T(8, 12, 'Status', 7, 'live') + close(38, 6.5) + L(0, 15, 86, 15) + R(8, 22, 50, 6, 2, 'skel') + lines(8, 36, 70, 2, 7), { act: 'tab' });
+        if (s.tab) out += flat(R(100, 12, 86, 54, 5, 'dashed')) + part(100, 12, Z + 28, 86, 54, 3, 5,
+          R(4, 4, 46, 12, 3, 'stroke-live') + T(8, 12.98, 'Status', TY.small, 'live') + G.x(42, 10, 'detail') + L(0, 19, 86, 19) + R(8, 26, 50, 6, 3, 'skel') + lines(8, 40, 70, 2, 7), { act: 'tab' });
         return out;
       },
       act(s, a) {
@@ -1492,18 +1550,18 @@
       people: [['Ada Park', 'Admin'], ['Ben Ito', 'Editor'], ['Cy Moss', 'Viewer'], ['Di Lane', 'Editor']],
       init: () => ({ ids: [0, 1, 2, 3], open: -1, focus: 0, note: '' }),
       draw(s) {
-        const hit = (a, x, y, w, h, inner) => `<g class="hit${s.pressed === a ? ' down' : ''}" data-act="${a}" transform="translate(${x} ${y})"><rect width="${w}" height="${h}" fill="transparent"/>${inner}</g>`;
-        let rows = s.ids.length ? '' : R(8, 8, 136, 54, 4, 'dashed') + T(54, 38, 'No people', 8);
+        const n = s.ids.length, d = n ? n * 16 + 5 : 40, top = Math.round((D - d - 24) / 2), at = (x, y, g) => `<g transform="translate(${x} ${y})">${g}</g>`;
+        let rows = n ? '' : R(6, 6, 138, 28, 3, 'dashed') + T(55.3, 22.98, 'No people', TY.body);
         s.ids.forEach((id, i) => {
-          const y = 4 + i * 17, [name, role] = this.people[id], open = s.open === id;
-          if (i) rows += L(4, y - 2.5, 148, y - 2.5);
-          rows += hit('r' + id, 4, y, 124, 13, (open ? R(0, 0, 124, 13, 2.5, 'stroke-live') : '') + (s.kb && s.focus === i ? R(-2, -2, 128, 17, 3, 'dashed') : '') +
-            O(9, 6.5, 3.5, open ? 'fill-live' : 'detail') + T(18, 9.5, name, 8, open ? 'live' : '') + T(84, 9.5, role, 7));
-          rows += hit('x' + id, 132, y, 16, 13, R(0, 0, 16, 13, 3) + close(5, 3.5));
+          const y = 4 + i * 16, [name, role] = this.people[id], open = s.open === id;
+          if (i) rows += L(4, y - 1.5, 122, y - 1.5);
+          rows += row('r' + id, 4, y, 118, 13, at(4, y, (open ? R(0, 0, 118, 13, 3, 'stroke-live') : '') +
+            O(8.5, 6.5, 3.5, open ? 'fill-live' : 'detail') + T(17, 9.48, name, TY.body, open ? 'live' : '') + T(76, 9.13, role, TY.small)),
+            { down: s.pressed === 'r' + id, ring: s.kb && s.focus === i });
+          rows += row('x' + id, 128, y + 1, 13, 11, at(128, y + 1, R(0, 0, 13, 11, 3, 'detail') + G.x(6.5, 5.5, 'detail')), { down: s.pressed === 'x' + id, r: 3 });
         });
-        const full = s.ids.length === 4;
-        return part(20, 10, Z, 152, 72, 3, 4, rows) +
-          part(20, 94, Z, 44, 16, full ? 2 : 5, 4, T(13, 11, 'Add', 8, full ? '' : 'live'), { mod: full ? ' ghost' : '', act: 'add', down: s.pressed === 'add' });
+        const full = n === 4, add = part(25, top + d + 8, Z, 44, 16, 5, 4, T(14.8, 10.98, 'Add', TY.body, full ? '' : 'live'), { act: 'add', down: s.pressed === 'add' });
+        return part(25, top, Z, 150, d, 2, 5, rows) + (full ? `<g opacity="0.4">${add}</g>` : add);
       },
       act(s, a) {
         s.note = '';
@@ -1545,16 +1603,15 @@
       opts: ['Ana Ruiz', 'Ben Ito', 'Cy Moss', 'Dee Lane', 'Eli Ford'], off: 2,
       init: () => ({ sel: [1], focus: 0, note: '' }),
       draw(s) {
-        const hit = (a, x, y, w, h, inner) => `<g class="hit${s.pressed === a ? ' down' : ''}" data-act="${a}" transform="translate(${x} ${y})"><rect width="${w}" height="${h}" fill="transparent"/>${inner}</g>`;
         let rows = '';
         this.opts.forEach((name, i) => {
-          const on = s.sel.includes(i), act = 'p' + i, y = 5 + i * 18;
-          const top = R(6, 3, 8, 8, 1.5, on ? 'stroke-live' : 'detail') + (on ? check(7.4, 7, 0.6) : '') + T(20, 10, name + (i === this.off ? ' (away)' : ''), 8, on ? 'live' : '');
-          if (i) rows += L(6, y - 2, 114, y - 2);
-          rows += i === this.off ? `<g opacity="0.4" transform="translate(6 ${y})">${top}</g>`
-            : hit(act, 6, y, 108, 14, (on ? R(0, 0, 108, 14, 3, 'stroke-live') : '') + (s.kb && s.focus === i ? R(-2, -2, 112, 18, 4, 'dashed') : '') + top);
+          const on = s.sel.includes(i), act = 'p' + i, y = 6 + i * 17;
+          const top = R(6, 2, 10, 10, 2, on ? 'stroke-live' : 'detail') + (on ? G.check(11, 7) : '') + T(22, 9.98, name + (i === this.off ? ' (away)' : ''), TY.body, on ? 'live' : '');
+          if (i) rows += L(8, y - 1.5, 112, y - 1.5);
+          const inner = `<g transform="translate(8 ${y})">${(on ? R(0, 0, 104, 14, 3, 'stroke-live') : '') + top}</g>`;
+          rows += i === this.off ? `<g opacity="0.4">${inner}</g>` : row(act, 8, y, 104, 14, inner, { r: 3, down: s.pressed === act, ring: s.kb && s.focus === i });
         });
-        return part(40, 10, Z, 120, 96, 4, 5, rows);
+        return part(40, 12, Z, 120, 96, 2, 5, rows);
       },
       act(s, a) {
         s.note = '';
@@ -1589,25 +1646,23 @@
       menus: [['File', ['New', 'Open', 'Save']], ['Edit', ['Undo', 'Redo', 'Select all']], ['View', ['Grid', 'Zoom in', 'Zoom out']]],
       init: () => ({ open: -1, menu: 0, item: 0, lines: 3, grid: false, zoom: 100, all: false, last: '' }),
       draw(s) {
-        const z = s.zoom / 100;
-        let doc = R(14, 36, 172, 72, 3);
-        if (s.grid) for (let g = 1; g < 8; g++) doc += L(14 + g * 21.5, 36, 14 + g * 21.5, 108, 'dashed');
-        for (let i = 0; i < s.lines; i++) doc += L(26, 50 + i * 12 * z, 26 + (i % 2 ? 80 : 110) * z, 50 + i * 12 * z, s.all ? 'stroke-live' : 'detail');
-        let out = flat(doc) + part(14, 10, Z, 172, 18, 4, 3);
-        this.menus.forEach(([name], i) => {
-          const act = 'm' + i, on = s.open === i;
-          out += part(18 + i * 40, 13, Z + 4, 36, 12, 2, 2, T(7, 8.5, name, 7.5, on ? 'live' : ''),
-            { mod: on ? ' live' : '', act, down: s.pressed === act, ring: s.kb && s.open < 0 && s.menu === i });
-        });
+        const z = s.zoom / 100, at = (x, y, g) => `<g transform="translate(${x} ${y})">${g}</g>`;
+        let doc = R(14, 38, 172, 70, 4);
+        if (s.grid) for (let g = 1; g < 8; g++) doc += L(14 + g * 21.5, 38, 14 + g * 21.5, 108, 'dashed');
+        for (let i = 0; i < s.lines; i++) doc += L(26, 52 + i * 12 * z, 26 + (i % 2 ? 80 : 110) * z, 52 + i * 12 * z, s.all ? 'stroke-live' : 'detail');
+        const bar = this.menus.map(([name], i) => {
+          const act = 'm' + i, on = s.open === i, x = 4 + i * 38;
+          return row(act, x, 3, 34, 12, at(x, 3, (on ? R(0, 0, 34, 12, 3, 'stroke-live') : '') + T(6, 8.98, name, TY.body, on ? 'live' : '')),
+            { r: 3, down: s.pressed === act, ring: s.kb && s.open < 0 && s.menu === i });
+        }).join('');
+        let out = flat(doc) + part(14, 12, Z, 172, 18, 2, 4, bar);
         if (s.open < 0) return out;
-        const x = 18 + s.open * 40;
-        out += flat(R(x, 50, 72, 52, 4, 'dashed')) + part(x, 50, Z + 20, 72, 52, 3, 4);
-        this.menus[s.open][1].forEach((t, j) => {
-          const act = 'i' + j;
-          out += part(x + 4, 54 + j * 15, Z + 23, 64, 12, 2, 2, T(6, 8.5, t, 7.5, s.kb && s.item === j ? 'live' : '') + (s.open === 2 && !j && s.grid ? check(50, 7, 0.6) : ''),
-            { act, down: s.pressed === act, ring: s.kb && s.item === j });
-        });
-        return out;
+        const x = 18 + s.open * 38, items = this.menus[s.open][1].map((t, j) => {
+          const act = 'i' + j, y = 4 + j * 13;
+          return row(act, 4, y, 64, 12, at(4, y, T(6, 8.98, t, TY.body) + (s.open === 2 && !j && s.grid ? G.check(54, 6) : '')),
+            { r: 3, down: s.pressed === act, ring: s.kb && s.item === j });
+        }).join('');
+        return out + flat(R(x, 56, 72, 44, 4, 'dashed')) + part(x, 56, Z + 24, 72, 44, 3, 4, items);
       },
       run(s, j) {
         const t = this.menus[s.open][1][j];
@@ -1653,31 +1708,30 @@
       rows(s) {
         return ['home', 'projects', ...(s.open && !s.rail ? ['active', 'archived'] : []), 'settings', 'collapse'];
       },
-      icon(k, live) {
+      icon(k, live, x) {
         const c = live ? 'stroke-live' : 'detail';
-        if (k === 'home') return Pt('M4 6l4 -3.5l4 3.5v4h-8Z', c);
-        if (k === 'projects') return Pt('M4 3h3l1 1.5h4v5.5h-8Z', c);
-        if (k === 'settings') return O(8, 6, 3.5, c) + O(8, 6, 1.2, c);
-        return O(9, 6, 1.2, c);
+        if (k === 'home') return Pt(`M${x + 1} 6.5l4 -3.6l4 3.6v4h-8Z`, c);
+        if (k === 'projects') return Pt(`M${x + 1} 3h3l1.2 1.2h3.8v6h-8Z`, c);
+        return O(x + 5, 6.5, 3.8, c) + O(x + 5, 6.5, 1.3, c);
       },
       draw(s) {
-        const hit = (a, x, y, w, h, inner) => `<g class="hit${s.pressed === a ? ' down' : ''}" data-act="${a}" transform="translate(${x} ${y})"><rect width="${w}" height="${h}" fill="transparent"/>${inner}</g>`;
-        const rows = this.rows(s), w = s.rail ? 16 : 56, cx = s.rail ? 52 : 90;
+        const rows = this.rows(s), w = s.rail ? 16 : 72, cx = s.rail ? 96 : 108, at = (y, g) => `<g transform="translate(6 ${y - 0.5})">${g}</g>`;
         let items = '';
         rows.forEach((k, r) => {
-          const y = k === 'collapse' ? 84 : 4 + r * 15, cur = k === s.cur || (k === 'projects' && (s.rail || !s.open) && (s.cur === 'active' || s.cur === 'archived'));
-          const glyph = k === 'collapse' ? Pt(s.rail ? 'M6 2l4 4l-4 4' : 'M10 2l-4 4l4 4', 'detail') : this.icon(k, cur);
-          const sub = k === 'active' || k === 'archived', label = s.rail ? '' : T(sub ? 22 : 18, 8.5, this.names[k], 7, cur ? 'live' : '');
-          const caret = k === 'projects' && !s.rail ? Pt(s.open ? 'M44 4.5l3 3l3 -3' : 'M46 3l3 3l-3 3', 'detail') : '';
-          if (k === 'collapse') items += L(0, 80, w + 8, 80);
-          items += hit(k, 4, y, w, 12, (cur ? R(0, 0, w, 12, 2, 'stroke-live') + R(0, 2, 2, 8, 1, 'fill-live') : '') + (s.kb && s.focus === r ? R(-2, -2, w + 4, 16, 3, 'dashed') : '') +
-            (sub ? O(16, 6, 1, 'detail') : glyph) + label + caret);
+          const y = k === 'collapse' ? 78 : 5 + r * 13, cur = k === s.cur || (k === 'projects' && (s.rail || !s.open) && (s.cur === 'active' || s.cur === 'archived'));
+          const sub = k === 'active' || k === 'archived', ix = s.rail ? 3 : 5;
+          const glyph = k === 'collapse' ? G.chev(s.rail ? 8 : 10, 6.5, s.rail ? 'right' : 'left', 'detail') : sub ? O(22, 6.5, 1.2) : this.icon(k, cur, ix);
+          const label = s.rail ? '' : T(sub ? 26 : 20, 9.48, this.names[k], TY.body, cur ? 'live' : '');
+          const caret = k === 'projects' && !s.rail ? G.chev(63, 6.5, s.open ? 'down' : 'right', 'detail') : '';
+          if (k === 'collapse') items += L(6, 73, w + 6, 73);
+          items += row(k, 6, y, w, 12, at(y, (cur ? R(0, 0.5, w, 12, 3, 'stroke-live') + R(0, 3, 2, 7, 1, 'fill-live') : '') + glyph + label + caret),
+            { r: 3, down: s.pressed === k, ring: s.kb && s.focus === r });
         });
-        let out = flat(T(cx, s.rail ? 40 : 26, this.names[s.cur], 10, 'live') + lines(cx, s.rail ? 56 : 42, 176 - cx, 5, 10)) + part(12, 10, Z, w + 8, 100, 4, 4, items);
+        let out = flat(T(cx, 30, this.names[s.cur], TY.title, 'live') + lines(cx, 46, 188 - 12 - cx, 5, 10)) + part(12, 12, Z, w + 12, 96, 2, 5, items);
         const fk = rows[s.focus];
         if (s.rail && fk && fk !== 'collapse') {
-          const y = 14 + s.focus * 15 - 1, tw = this.names[fk].length * 4.4 + 12;
-          out += flat(R(40, y, tw, 14, 3, 'dashed')) + part(40, y, Z + 20, tw, 14, 2, 3, T(6, 10, this.names[fk], 7.5, 'live'));
+          const y = 17 + s.focus * 13 - 1, tw = Math.round(this.names[fk].length * TY.small * 0.56 + 12);
+          out += flat(R(68, y + 26, tw, 14, 3, 'dashed')) + part(68, y + 26, Z + 24, tw, 14, 2, 3, T(6, 9.63, this.names[fk], TY.small, 'live'));
         }
         return out;
       },
@@ -1711,13 +1765,14 @@
       init: () => ({ v: 2, note: '' }),
       draw(s) {
         const min = s.v === 1, max = s.v === 12, btn = (x, act, d, off) => {
-          const p = part(x, 49, Z + 6, 20, 20, off ? 2 : 3, 4, Pt(d, off ? 'detail' : 'stroke-live'), { mod: off ? ' ghost' : '', act, down: s.pressed === act });
-          return off ? `<g opacity="0.45">${p}</g>` : p;
+          const p = part(x, 49, Z + 3, 20, 20, 5, 4, Pt(d, off ? 'detail' : 'stroke-live'), { act, down: s.pressed === act });
+          return off ? `<g opacity="0.4">${p}</g>` : p;
         };
         let ticks = '';
-        for (let i = 0; i < 12; i++) ticks += R(30 + i * 12, 94, 9, 5, 1, i < s.v ? 'fill-live' : 'detail');
-        return flat(T(30, 22, 'Guests', 8) + ticks) +
-          part(30, 44, Z, 140, 30, 6, 5, T(68 - (String(s.v).length - 1) * 3, 19, String(s.v), 11, 'live'), { mod: ' live', ring: s.kb }) +
+        for (let i = 0; i < 12; i++) ticks += R(30 + i * 12, 92, 9, 6, 2, i < s.v ? 'fill-live' : 'detail');
+        const v = String(s.v);
+        return flat(T(30, 28, 'Guests', TY.body) + ticks) +
+          part(30, 44, Z, 140, 30, 3, 5, T(70 - v.length * 3.36, 19.2, v, TY.display, 'live'), { ring: s.kb }) +
           btn(36, 'dec', 'M6 10h8', min) + btn(144, 'inc', 'M6 10h8M10 6v8', max);
       },
       set(s, v) {
@@ -1752,15 +1807,15 @@
       },
       off(s, t) { return t === '…' || (t === 'prev' && s.p === 1) || (t === 'next' && s.p === 9); },
       draw(s) {
-        let res = T(14, 18, `Results ${(s.p - 1) * 10 + 1} to ${s.p * 10} of 90`, 7.5) + (s.moved ? R(10, 8, 180, 68, 4, 'dashed') : '');
-        for (let i = 0; i < 4; i++) res += R(14, 28 + i * 12, 8, 8, 1.5) + L(28, 32 + i * 12, 88 + ((s.p * 37 + i * 53) % 90), 32 + i * 12);
+        let res = T(14, 18, `Results ${(s.p - 1) * 10 + 1} to ${s.p * 10} of 90`, TY.small) + (s.moved ? R(10, 8, 180, 68, 4, 'dashed') : '');
+        for (let i = 0; i < 4; i++) res += R(14, 28 + i * 12, 8, 8, 2) + L(28, 32 + i * 12, 88 + ((s.p * 37 + i * 53) % 90), 32 + i * 12);
         let out = flat(res);
         this.slots(s.p).forEach((t, i) => {
-          const x = 14 + i * 19.5, cur = t === s.p, act = typeof t === 'number' ? 'p' + t : t;
-          if (t === '…') { out += flat(T(x + 5, 100, '…', 8)); return; }
-          const face = t === 'prev' ? Pt('M10 5l-4 4l4 4', 'detail') : t === 'next' ? Pt('M7 5l4 4l-4 4', 'detail') : T(t > 9 ? 3 : 6, 12.5, String(t), 8, cur ? 'live' : '');
-          const p = part(x, 88, Z, 17, 18, cur ? 2 : 5, 4, face, { mod: cur ? ' live' : this.off(s, t) ? ' ghost' : '', act: this.off(s, t) ? '' : act, down: s.pressed === act, ring: s.kb && !s.moved && s.f === i });
-          out += this.off(s, t) ? `<g opacity="0.4">${p}</g>` : p;
+          const x = 16 + i * 19, cur = t === s.p, act = typeof t === 'number' ? 'p' + t : t, off = this.off(s, t);
+          if (t === '…') { out += flat(T(x + 4.5, 102, '…', TY.body)); return; }
+          const face = t === 'prev' ? G.chev(7.5, 9, 'left', 'detail') : t === 'next' ? G.chev(7.5, 9, 'right', 'detail') : T(7.5 - String(t).length * 2.38, 11.98, String(t), TY.body, cur ? 'live' : '');
+          const p = part(x, 88, Z, 15, 18, cur ? 2 : 5, 3, face, { mod: cur ? ' live' : '', act: off ? '' : act, down: s.pressed === act, ring: s.kb && !s.moved && s.f === i });
+          out += off ? `<g opacity="0.4">${p}</g>` : p;
         });
         return out;
       },
@@ -1770,6 +1825,7 @@
         s.f = this.slots(p).indexOf(p);
       },
       act(s, a) {
+        if ((a === 'prev' || a === 'next') && this.off(s, a)) return;
         if (a === 'prev' || a === 'next') this.go(s, s.p + (a === 'next' ? 1 : -1));
         else if (/^p\d$/.test(a)) this.go(s, +a.slice(1));
         else return;
@@ -1800,14 +1856,15 @@
       label: 'A page with a Share button that opens a share popover, and a Pin button. Click Share or press Enter to open it with focus on Copy; Escape or a click outside closes it, and the page stays usable while it is open.',
       init: () => ({ open: false, copied: false, pinned: false, note: '' }),
       draw(s) {
-        let out = flat(lines(20, 14, 150, 4, 11)) +
-          part(20, 86, Z, 50, 20, 6, 4, T(12, 13.5, 'Share', 9, s.open ? 'live' : ''), { mod: s.open ? ' live' : '', act: 'trigger', down: s.pressed === 'trigger', ring: s.kb && !s.open }) +
-          part(130, 86, Z, 46, 20, s.pinned ? 3 : 6, 4, T(s.pinned ? 7 : 14, 13.5, s.pinned ? 'Pinned' : 'Pin', 9, s.pinned ? 'live' : ''), { mod: s.pinned ? ' live' : '', act: 'pin', down: s.pressed === 'pin' });
+        const pin = s.pinned ? 'Pinned' : 'Pin';
+        let out = flat(lines(20, 14, 160, 4, 11) + (s.open ? R(70, 44, 116, 56, 5, 'dashed') : '')) +
+          part(20, 86, Z, 50, 20, s.open ? 3 : 5, 4, T(13.1, 12.98, 'Share', TY.body), { act: 'trigger', down: s.pressed === 'trigger', ring: s.kb && !s.open }) +
+          part(130, 86, Z, 46, 20, s.pinned ? 3 : 5, 4, T(23 - pin.length * 2.38, 12.98, pin, TY.body, s.pinned ? 'live' : ''), { mod: s.pinned ? ' live' : '', act: 'pin', down: s.pressed === 'pin' });
         if (!s.open) return out;
-        out += flat(R(20, 20, 124, 56, 5, 'dashed'));
-        out += part(20, 20, Z + 24, 124, 56, 3, 5, T(10, 14, 'Share link', 8.5, 'live') + R(10, 22, 72, 13, 3) + T(14, 31, 'bible.link/q3', 7) + T(10, 47, 'Anyone with the link', 7));
-        out += part(108, 42, Z + 27, 28, 13, 2, 3, T(s.copied ? 3 : 6, 9.5, s.copied ? 'Copied' : 'Copy', 7, 'live'), { mod: ' live', act: 'copy', down: s.pressed === 'copy', ring: s.kb });
-        return out + part(128, 23, Z + 27, 12, 12, 2, 3, close(3, 3), { act: 'close', down: s.pressed === 'close' });
+        out += part(70, 44, Z + 24, 116, 56, 3, 5, T(10, 14, 'Share link', TY.body, 'live') + R(10, 22, 60, 13, 3) + T(15, 31.13, 'bible.link/q3', TY.small) + T(10, 48, 'Anyone with the link', TY.small));
+        const cp = s.copied ? 'Copied' : 'Copy';
+        out += part(146, 66, Z + 27, 34, 13, 4, 3, T(17 - cp.length * 2.38, 9.48, cp, TY.body, 'live'), { mod: ' live', act: 'copy', down: s.pressed === 'copy', ring: s.kb });
+        return out + part(169, 47, Z + 27, 14, 14, 3, 3, G.x(7, 7, 'detail'), { act: 'close', down: s.pressed === 'close' });
       },
       act(s, a) {
         s.note = '';
@@ -1847,14 +1904,17 @@
         }, 160);
       },
       draw(s) {
-        const busy = s.phase === 'run' || s.phase === 'paused', fw = Math.max(14, s.v * 1.6);
+        const busy = s.phase === 'run' || s.phase === 'paused', w = t => t.length * TY.body * 0.56, pct = s.v + '%';
+        const title = { idle: '3 files ready', run: 'Uploading 3 files', paused: 'Upload paused', done: 'Uploaded 3 files', cancelled: 'Upload cancelled' }[s.phase];
         const label = { idle: 'Start', run: 'Pause', paused: 'Resume', done: 'Again', cancelled: 'Retry' }[s.phase];
-        const fill = s.v ? R(0, 0, fw, 14, 7, s.phase === 'cancelled' ? 'dashed' : 'fill-live') : '';
-        const cancel = part(88, 80, Z, 60, 22, busy ? 6 : 2, 5, T(14, 14.5, 'Cancel', 9), { mod: busy ? '' : ' ghost', act: 'cancel', down: s.pressed === 'cancel' });
-        return flat(T(20, 24, s.phase === 'done' ? 'Uploaded 3 files' : s.phase === 'cancelled' ? 'Upload cancelled' : 'Uploading 3 files', 8, s.phase === 'done' ? 'live' : '') + T(158, 80, s.v + '%', 8, 'live')) +
-          part(20, 44, Z, 160, 14, 4, 7, fill + (s.phase === 'paused' ? Pt(`M${fw - 9} 4v6M${fw - 5} 4v6`, 'detail') : '')) +
-          part(20, 80, Z, 60, 22, 6, 5, (s.phase === 'done' ? check(10, 11) : '') + T(s.phase === 'done' ? 24 : 14, 14.5, label, 9, 'live'), { mod: ' live', act: 'main', down: s.pressed === 'main', ring: s.kb }) +
-          (busy ? cancel : `<g opacity="0.45">${cancel}</g>`);
+        const fill = s.v ? R(0, 0, Math.max(6, s.v * 1.6), 12, 3, s.phase === 'cancelled' ? 'dashed' : 'fill-live') : '';
+        const mx = (64 - w(label) - (s.phase === 'done' ? 9 : 0)) / 2;
+        const cancel = part(90, 74, Z, 64, 20, 5, 4, T((64 - w('Cancel')) / 2, 13, 'Cancel', TY.body), { act: 'cancel', down: s.pressed === 'cancel' });
+        return flat(T(20, 28, title, TY.body, s.phase === 'done' ? 'live' : '') + T(180 - w(pct), 28, pct, TY.body, 'live')) +
+          part(20, 46, Z, 160, 12, 3, 3, fill) +
+          part(20, 74, Z, 64, 20, 5, 4, (s.phase === 'done' ? G.check(mx + 3, 10) : '') + T(mx + (s.phase === 'done' ? 9 : 0), 13, label, TY.body, 'live'),
+            { act: 'main', down: s.pressed === 'main', ring: s.kb }) +
+          (busy ? cancel : `<g opacity="0.4">${cancel}</g>`);
       },
       act(s, a, redraw) {
         if (a === 'main') {
@@ -1880,24 +1940,24 @@
     },
 
     'Radio group': {
-      label: 'A billing cycle choice with Monthly, Yearly and a sold out Lifetime tile. Click a tile to choose it; arrow keys move and select at once, skipping the sold out one.',
-      opts: [['Monthly', '$12 per seat'], ['Yearly', '$120, 2 months free'], ['Lifetime', 'Sold out']],
+      label: 'A billing cycle choice with Monthly, Yearly and a sold out Lifetime option. Click an option to choose it; arrow keys move and select at once, skipping the sold out one.',
+      opts: [['Monthly', '$12 per seat'], ['Yearly', '2 months free'], ['Lifetime', 'Sold out']],
       init: () => ({ v: 0, note: '' }),
       draw(s) {
-        const hit = (a, x, y, w, h, inner) => `<g class="hit${s.pressed === a ? ' down' : ''}" data-act="${a}" transform="translate(${x} ${y})"><rect width="${w}" height="${h}" fill="transparent"/>${inner}</g>`;
-        let rows = '';
+        let rows = T(8, 12, 'Billing cycle', TY.body, 'live');
         this.opts.forEach(([name, desc], i) => {
-          const on = s.v === i, y = 4 + i * 26;
-          const top = O(12, 11, 5, on ? 'stroke-live' : 'detail') + (on ? O(12, 11, 2.2, 'fill-live') : '') + T(24, 10, name, 8.5, on ? 'live' : '') + T(24, 18.5, desc, 6.5);
-          rows += i === 2 ? `<g opacity="0.4" transform="translate(4 ${y})">${R(0, 0, 132, 22, 3, 'dashed') + top}</g>`
-            : hit('r' + i, 4, y, 132, 22, R(0, 0, 132, 22, 3, on ? 'stroke-live' : 'detail') + (s.kb && on ? R(-2, -2, 136, 26, 4, 'dashed') : '') + top);
+          const on = s.v === i, y = 20 + i * 20;
+          const inner = R(4, y, 152, 16, 3, on ? 'stroke-live' : 'detail') + O(17, y + 8, 4, on ? 'stroke-live' : 'detail') + (on ? O(17, y + 8, 2, 'fill-live') : '') +
+            T(28, y + 11, name, TY.body, on ? 'live' : '') + T(148 - desc.length * TY.small * 0.56, y + 10.6, desc, TY.small);
+          rows += i === 2 ? `<g opacity="0.4">${inner}</g>` : row('r' + i, 4, y, 152, 16, inner, { down: s.pressed === 'r' + i, ring: s.kb && on, r: 3 });
         });
-        return part(30, 10, Z, 140, 82, 3, 4, rows) + flat(T(100, 110, s.v ? '$120 billed yearly' : '$12 billed monthly', 8));
+        const total = s.v ? '$120 billed yearly' : '$12 billed monthly';
+        return part(20, 12, Z, 160, 80, 2, 6, rows) + flat(T(20, 108, total, TY.body));
       },
       act(s, a) {
         if (a !== 'r0' && a !== 'r1') return;
         const i = +a[1];
-        s.note = s.v === i ? `${this.opts[i][0].toLowerCase()} already selected · a radio can't be cleared` : '';
+        s.note = s.v === i ? `${this.opts[i][0].toLowerCase()} already selected · a radio can’t be cleared` : '';
         s.v = i;
         s.pressed = a;
       },
@@ -1928,14 +1988,14 @@
       },
       avg(s) { return s.v ? ((4.5 * 210 + s.v) / 211).toFixed(2) : '4.50'; },
       draw(s) {
-        let out = flat(T(14, 18, 'Rate this article', 8) + T(14, 92, `${this.avg(s)} average, ${s.v ? 211 : 210} ratings`, 8));
+        let out = flat(T(20, 28, 'Rate this article', TY.body, 'live') + T(20, 84, `${this.avg(s)} average, ${s.v ? 211 : 210} ratings`, TY.small));
         for (let i = 0; i < 5; i++) {
           const on = i < s.v, act = 's' + (i + 1);
-          out += part(14 + i * 28, 40, Z, 24, 24, on ? 5 : 3, 4, this.star(12, 12, 8, on ? 'fill-live' : 'detail'),
+          out += part(20 + i * 26, 44, Z, 22, 22, 5, 4, this.star(11, 11, 4, on ? 'fill-live' : 'detail'),
             { mod: on ? ' live' : '', act, down: s.pressed === act, ring: s.kb && i === Math.max(s.v, 1) - 1 });
         }
-        const clear = part(158, 44, Z, 30, 16, 4, 4, T(6, 11, 'Clear', 7.5, s.v ? 'live' : ''), { mod: s.v ? '' : ' ghost', act: 'clear', down: s.pressed === 'clear' });
-        return out + (s.v ? clear : `<g opacity="0.45">${clear}</g>`);
+        const clear = part(152, 44, Z, 36, 22, 5, 4, T((36 - 5 * TY.body * 0.56) / 2, 14, 'Clear', TY.body, 'live'), { act: 'clear', down: s.pressed === 'clear' });
+        return out + (s.v ? clear : `<g opacity="0.4">${clear}</g>`);
       },
       set(s, v) { s.note = v === 0 && s.v ? 'rating cleared' : ''; s.v = Math.max(0, Math.min(5, v)); },
       act(s, a) {
@@ -1965,23 +2025,22 @@
       init: () => ({ q: 'to', active: -1, note: '', kb: false }),
       hits(s) { return s.q ? this.words.filter(w => w.includes(s.q)) : []; },
       draw(s) {
-        const hit = (a, x, y, w, h, inner) => `<g class="hit${s.pressed === a ? ' down' : ''}" data-act="${a}" transform="translate(${x} ${y})"><rect width="${w}" height="${h}" fill="transparent"/>${inner}</g>`;
-        const hits = this.hits(s), n = hits.length, x = 28 + s.q.length * 5.2;
-        let out = part(20, 10, Z, 160, 24, 5, 12,
-          O(14, 12, 5, 'stroke-live') + L(17.5, 15.5, 21, 19, 'stroke-live') + T(28, 15.5, s.q || 'Search orders', 9, s.q ? 'live' : '') +
-          L(x, 7, x, 18, 'stroke-live') + (s.q ? T(94, 15, `${n} ${n === 1 ? 'result' : 'results'}`, 7) : ''),
-          { mod: ' live', act: 'field', down: s.pressed === 'field', ring: s.kb && s.active < 0 && n > 0 });
-        if (s.q) out += part(156, 15, Z + 5, 16, 14, 2, 7, close(5, 4), { act: 'clear', down: s.pressed === 'clear' });
-        if (!s.q) return out + flat(R(20, 46, 160, 40, 4, 'dashed') + T(62, 70, 'Recent: tokens', 8));
-        if (!n) return out + flat(R(20, 46, 160, 50, 4, 'dashed') + T(30, 60, `No results for ${s.q}`, 8)) +
-          part(30, 70, Z, 64, 14, 3, 4, T(8, 10, 'Clear search', 7.5, 'live'), { mod: ' live', act: 'clear', down: s.pressed === 'clear', ring: s.kb });
+        const hits = this.hits(s), n = hits.length, x = 24.5 + s.q.length * TY.body * 0.56, count = `${n} ${n === 1 ? 'result' : 'results'}`;
+        let out = part(20, 12, Z, 160, 22, 3, 4,
+          O(12, 10.5, 3, 'stroke-live') + L(14.2, 12.7, 16.5, 15, 'stroke-live') + T(s.q ? 24 : 26, 14, s.q || 'Search orders', TY.body, s.q ? 'live' : '') +
+          L(s.q ? x : 24, 6, s.q ? x : 24, 16, 'stroke-live') +
+          (s.q ? T(134 - count.length * TY.small * 0.56, 13.6, count, TY.small) + row('clear', 138, 4, 14, 14, G.x(145, 11, 'detail'), { down: s.pressed === 'clear' }) : ''),
+          { act: 'field', down: s.pressed === 'field', ring: s.kb && s.active < 0 && n > 0 });
+        if (!s.q) return out + flat(R(20, 42, 160, 44, 4, 'dashed') + T(28, 56, 'Recent searches', TY.small) + T(28, 74, 'tokens', TY.body));
+        if (!n) return out + flat(R(20, 42, 160, 58, 4, 'dashed') + T(28, 54, `No results for “${s.q}”`, TY.body)) +
+          part(28, 72, Z, 72, 18, 5, 4, T((72 - 12 * TY.body * 0.56) / 2, 12, 'Clear search', TY.body, 'live'), { act: 'clear', down: s.pressed === 'clear', ring: s.kb });
         const shown = hits.slice(0, 4);
         const rows = shown.map((w, i) => {
-          const on = i === s.active, y = 3 + i * 14;
-          return (i ? L(4, y - 1, 156, y - 1) : '') + hit('r' + i, 4, y, 152, 12, (on ? R(0, 0, 152, 12, 2.5, 'fill-live') : '') +
-            (s.kb && on ? R(-2, -2, 156, 16, 3.5, 'dashed') : '') + T(6, 8.8, w, 8, on ? 'on-live' : ''));
+          const on = i === s.active, y = 4 + i * 14;
+          return row('r' + i, 4, y, 152, 12, (on ? R(4, y, 152, 12, 3, 'fill-live') : '') + T(8, y + 9, w, TY.body, on ? 'on-live' : ''),
+            { down: s.pressed === 'r' + i, ring: s.kb && on, r: 3 });
         }).join('');
-        return out + part(20, 46, Z, 160, shown.length * 14 + 4, 3, 4, rows);
+        return out + part(20, 42, Z, 160, shown.length * 14 + 6, 2, 5, rows);
       },
       act(s, a) {
         s.note = '';
@@ -2015,19 +2074,21 @@
       items: ['Day', 'Week', 'Month'],
       init: () => ({ v: 1, kb: false }),
       draw(s) {
-        let view = '';
-        if (s.v === 0) for (let i = 0; i < 5; i++) view += T(24, 58 + i * 11, String(9 + i), 7) + L(40, 55 + i * 11, 180, 55 + i * 11);
-        if (s.v === 0) view += R(46, 59, 110, 17, 3, 'stroke-live');
-        if (s.v === 1) for (let i = 0; i < 7; i++) view += R(24 + i * 22, 50, 18, 56, 2) + (i % 3 ? '' : R(26 + i * 22, 56 + i * 4, 14, 14, 2, 'stroke-live'));
-        if (s.v === 2) for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) view += R(24 + c * 22, 50 + r * 12, 18, 9, 1.5, r === 2 && c === 3 ? 'fill-live' : 'detail');
-        let out = flat(view) + part(30, 12, Z, 140, 24, 3, 6);
-        const seg = i => {
-          const on = i === s.v, t = this.items[i];
-          return part(32 + i * 45.3, 14, Z + 3, 44, 20, on ? 4 : 1, 4, T((44 - t.length * 4.8) / 2, 13, t, 8.5, on ? 'live' : ''),
-            { mod: on ? ' live' : '', act: 's' + i, down: s.pressed === 's' + i, ring: s.kb && on });
-        };
-        [0, 1, 2].forEach(i => { if (i !== s.v) out += seg(i); });
-        return out + seg(s.v);
+        let view = '', segs = '';
+        if (s.v === 0) {
+          for (let i = 0; i < 5; i++) view += T(24, 54.6 + i * 12, String(9 + i), TY.small) + L(40, 52 + i * 12, 176, 52 + i * 12);
+          view += R(44, 55, 100, 18, 3, 'face top') + T(52, 66.6, 'Standup', TY.small);
+        }
+        if (s.v === 1) for (let i = 0; i < 7; i++) view += R(25 + i * 22, 48, 18, 56, 3) + (i % 3 ? '' : R(27 + i * 22, 54 + i * 4, 14, 14, 2));
+        if (s.v === 2) for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) view += R(25 + c * 22, 48 + r * 12, 18, 9, 2) + (r === 2 && c === 3 ? R(27 + c * 22, 50 + r * 12, 14, 5, 1) : '');
+        this.items.forEach((t, i) => {
+          if (i === s.v) return;
+          segs += row('s' + i, 3 + i * 50, 3, 48, 16, T(3 + i * 50 + (48 - t.length * TY.body * 0.56) / 2, 14, t, TY.body), { down: s.pressed === 's' + i, r: 3 });
+        });
+        const t = this.items[s.v];
+        return flat(view) + part(23, 14, Z, 154, 22, 3, 6, segs) +
+          part(26 + s.v * 50, 17, Z + 3, 48, 16, 2, 3, T((48 - t.length * TY.body * 0.56) / 2, 11, t, TY.body, 'live'),
+            { mod: ' live', act: 's' + s.v, down: s.pressed === 's' + s.v, ring: s.kb });
       },
       act(s, a) {
         if (a[0] !== 's') return;
@@ -2056,19 +2117,18 @@
       },
       draw(s) {
         const val = s.v < 0 ? 'Choose a role' : this.items[s.v], bad = s.note === 'required';
-        let out = flat(T(20, 14, 'Role', 8) + (s.open ? '' : bad ? O(24, 57, 4, 'stroke-live') + T(22.6, 59.6, '!', 6.5, 'live') + T(32, 60, 'Pick a role to save', 8, 'live')
-          : s.note === 'saved' ? check(20, 56) + T(34, 60, 'Saved', 8, 'live') : ''));
-        out += part(20, 20, Z, 110, 22, 5, 4, T(8, 14.5, val, 8.5, s.v < 0 ? '' : 'live') + chev(94, 9),
-          { mod: s.open || bad ? ' live' : '', act: 'trigger', down: s.pressed === 'trigger', ring: s.kb && !s.open });
-        out += part(140, 20, Z, 40, 22, 5, 4, T(10, 14.5, 'Save', 8.5, 'live'), { mod: ' live', act: 'save', down: s.pressed === 'save' });
+        let out = flat(T(20, 24, 'Role', TY.body) + (s.open ? '' : bad ? O(50, 45, 4, 'stroke-live') + T(48.8, 47.8, '!', TY.small, 'live') + T(58, 48, 'Pick a role to save', TY.body, 'live')
+          : s.note === 'saved' ? G.check(50, 45) + T(58, 48, 'Saved', TY.body, 'live') : ''));
+        out += part(46, 12, Z, 100, 18, 5, 4, T(8, 12, val, TY.body, s.v < 0 ? '' : 'live') + G.chev(88, 9, s.open ? 'up' : 'down'),
+          { mod: bad ? ' live' : '', act: 'trigger', down: s.pressed === 'trigger', ring: s.kb && !s.open });
+        out += part(148, 82, Z, 40, 20, 5, 4, T((40 - 4 * TY.body * 0.56) / 2, 13, 'Save', TY.body, 'live'), { act: 'save', down: s.pressed === 'save' });
         if (!s.open) return out;
-        out += flat(R(20, 48, 110, 62, 4, 'dashed')) + part(20, 48, Z + 22, 110, 62, 3, 4);
-        this.items.forEach((t, i) => {
-          const on = i === s.active;
-          out += part(23, 51 + i * 14, Z + 25, 104, 12, 1, 3, T(8, 8.5, t, 8, on || i === s.v ? 'live' : '') + (i === s.v ? check(88, 6, 0.7) : ''),
-            { mod: on ? ' live' : '', act: 'o' + i, down: s.pressed === 'o' + i, ring: s.kb && on });
-        });
-        return out;
+        const rows = this.items.map((t, i) => {
+          const on = i === s.active, y = 2 + i * 11;
+          return row('o' + i, 4, y, 92, 11, (on ? R(4, y, 92, 11, 3, 'stroke-live') : '') + T(8, y + 8.5, t, TY.body, on || i === s.v ? 'live' : '') + (i === s.v ? G.check(86, y + 5.5) : ''),
+            { down: s.pressed === 'o' + i, ring: s.kb && on, r: 3 });
+        }).join('');
+        return out + flat(R(46, 60, 100, 48, 5, 'dashed')) + part(46, 60, Z + 24, 100, 48, 3, 5, rows);
       },
       act(s, a) {
         if (a === 'trigger') { s.open = !s.open; s.active = Math.max(s.v, 0); s.note = ''; }
@@ -2107,18 +2167,18 @@
       init: () => ({ phase: 'loaded', offline: false, focus: 0, kb: false }),
       draw(s) {
         const top = s.phase === 'error'
-          ? O(16, 20, 6, 'stroke-live') + T(14.6, 22.8, '!', 7, 'live') + T(28, 23, 'Could not load the team', 8.5, 'live') + T(28, 36, 'Check your connection', 7)
+          ? O(15, 12, 6, 'stroke-live') + T(13.8, 14.8, '!', TY.small, 'live') + T(28, 15, 'Couldn’t load the team', TY.body, 'live') + T(28, 28, 'Check your connection', TY.small)
           : this.names.map(([n, role], i) => {
-            const y = 6 + i * 22;
-            return s.phase === 'loading'
-              ? O(14, y + 9, 7, 'skel') + R(28, y + 2, 64, 6, 3, 'skel') + R(28, y + 11, 40, 5, 2.5, 'skel')
-              : O(14, y + 9, 7) + T(28, y + 8, n, 8, 'live') + T(28, y + 16, role, 6.5);
+            const y = 4 + i * 22, rx = 152 - role.length * TY.small * 0.56;
+            return (i ? L(8, y - 1, 152, y - 1) : '') + (s.phase === 'loading'
+              ? O(15, y + 10.5, 7, 'skel') + R(28, y + 7.5, n.length * 4.8, 6, 3, 'skel') + R(rx, y + 8.5, 152 - rx, 5, 2.5, 'skel')
+              : O(15, y + 10.5, 7) + T(28, y + 13.5, n, TY.body, 'live') + T(rx, y + 13.1, role, TY.small));
           }).join('');
-        const off = s.offline;
-        return part(20, 10, Z, 160, 72, 3, 5, top) +
-          part(20, 90, Z, 56, 18, 5, 4, T(s.phase === 'error' ? 15 : 13, 12, s.phase === 'error' ? 'Retry' : 'Reload', 8.5, 'live'),
-            { mod: ' live', act: 'reload', down: s.pressed === 'reload', ring: s.kb && s.focus === 0 }) +
-          part(110, 90, Z, 70, 18, off ? 3 : 5, 4, (off ? `<rect class="fill-live" width="70" height="18" rx="4"/>` : '') + T(19, 12, 'Offline', 8.5, off ? 'on-live' : ''),
+        const off = s.offline, lab = s.phase === 'error' ? 'Retry' : 'Reload', w = t => t.length * TY.body * 0.56;
+        return part(20, 12, Z, 160, 72, 2, 6, top) +
+          part(20, 92, Z, 56, 16, 5, 4, T((56 - w(lab)) / 2, 11, lab, TY.body, 'live'),
+            { act: 'reload', down: s.pressed === 'reload', ring: s.kb && s.focus === 0 }) +
+          part(124, 92, Z, 56, 16, 5, 4, (off ? R(0, 0, 56, 16, 4, 'fill-live') : '') + T((56 - w('Offline')) / 2, 11, 'Offline', TY.body, off ? 'on-live' : ''),
             { mod: off ? ' live' : '', act: 'net', down: s.pressed === 'net', ring: s.kb && s.focus === 1 });
       },
       act(s, a, redraw) {
@@ -2156,15 +2216,15 @@
         s.note = v === s.v[i] ? '' : v < 0 || v > 500 ? 'at the end' : 'held 50 apart, thumbs cannot cross';
       },
       draw(s) {
-        const X = v => 24 + v * 0.304, [a, b] = s.v;
-        let out = flat(T(20, 20, 'Price', 8) + T(110, 20, `\u0024${a} to \u0024${b}`, 8, 'live'));
-        out += part(20, 40, Z, 160, 8, 3, 4, R(X(a) - 20, 0, X(b) - X(a), 8, 0, 'fill-live'));
+        const X = v => 24 + v * 0.304, [a, b] = s.v, val = `\u0024${a} to \u0024${b}`;
+        let out = flat(T(20, 30, 'Price', TY.body) + T(180 - val.length * TY.body * 0.56, 30, val, TY.body, 'live'));
+        out += part(20, 52, Z, 160, 8, 3, 3, R(X(a) - 20, 0, X(b) - X(a), 8, 0, 'fill-live'));
         s.v.forEach((v, i) => {
-          out += part(X(v) - 7, 37, Z, 14, 14, 8, 7, '', { mod: i === s.th ? ' live' : '', act: 't' + i, down: s.pressed === 't' + i, ring: s.kb && i === s.th });
+          out += part(X(v) - 7, 49, Z, 14, 14, 8, 7, i === s.th ? O(7, 7, 2.5, 'fill-live') : '', { mod: i === s.th ? ' live' : '', act: 't' + i, down: s.pressed === 't' + i, ring: s.kb && i === s.th });
         });
         [0, 1, 2, 3, 4, 5].forEach(m => {
           const t = '\u0024' + m * 100;
-          out += part(X(m * 100) - 11, 64, Z, 22, 12, 2, 3, T((22 - t.length * 4) / 2, 8.5, t, 7), { act: 'm' + m, down: s.pressed === 'm' + m });
+          out += part(X(m * 100) - 12, 78, Z, 24, 12, 5, 3, T((24 - t.length * TY.small * 0.56) / 2, 8.6, t, TY.small), { act: 'm' + m, down: s.pressed === 'm' + m });
         });
         return out;
       },
@@ -2190,12 +2250,15 @@
       label: 'A results panel with Quick and Slow load buttons. The spinner waits 300ms before it shows, so the quick load never flashes it. Click a button, or use the left and right arrows and Enter.',
       init: () => ({ phase: 'done', speed: '', shown: false, focus: 0, kb: false }),
       draw(s) {
-        const spin = s.phase === 'spin';
-        let out = flat(R(20, 10, 160, 70, 5) + (s.phase === 'done' ? lines(32, 26, 130, 5, 11) : '') + (spin ? T(58, 74, 'Loading results', 7.5) : ''));
-        if (spin) out += part(84, 24, Z, 32, 32, 3, 16, `<circle class="stroke-live spin" cx="16" cy="16" r="9" stroke-dasharray="26 12"/>`);
+        const list = T(8, 14, 'Results', TY.body, 'live') + lines(8, 28, 144, 4, 10);
+        const body = s.phase === 'spin'
+          ? `<circle class="stroke-live spin" cx="46" cy="34" r="9" stroke-dasharray="26 12"/>` + T(61, 36.6, 'Loading results', TY.small)
+          : s.phase === 'wait' ? `<g opacity="0.4">${list}</g>` : list;
+        let out = part(20, 12, Z, 160, 68, 2, 6, body);
         ['quick', 'slow'].forEach((a, i) => {
-          out += part(i ? 120 : 20, 90, Z, 60, 18, 5, 4, T(i ? 19 : 16, 12, i ? 'Slow' : 'Quick', 8.5, 'live'),
-            { mod: ' live', act: a, down: s.pressed === a, ring: s.kb && s.focus === i });
+          const t = i ? 'Slow' : 'Quick';
+          out += part(i ? 120 : 20, 92, Z, 60, 16, 5, 4, T((60 - t.length * TY.body * 0.56) / 2, 11, t, TY.body, 'live'),
+            { act: a, down: s.pressed === a, ring: s.kb && s.focus === i });
         });
         return out;
       },
@@ -2229,17 +2292,18 @@
       steps: ['Cart', 'Ship', 'Pay', 'Review'],
       init: () => ({ cur: 1, max: 1, placed: false, note: '', kb: false }),
       draw(s) {
-        const xs = [20, 63, 106, 149], last = s.placed ? 3 : s.max;
-        let out = flat(L(30, 34, 159, 34) + L(30, 34, xs[last] + 10, 34, 'stroke-live') +
-          this.steps.map((n, i) => T(xs[i] + 10 - n.length * 2.1, 62, n, 7.5, i === s.cur && !s.placed ? 'live' : '')).join('') +
-          (s.note ? T(20, 92, s.note, 8, 'live') : ''));
+        const xs = [20, 63, 106, 149], last = s.placed ? 3 : s.max, w = t => t.length * TY.body * 0.56;
+        let out = flat([0, 1, 2].map(i => L(xs[i] + 20, 34, xs[i + 1], 34, i < last ? 'stroke-live' : 'detail')).join('') +
+          this.steps.map((n, i) => T(xs[i] + 10 - w(n) / 2, 62, n, TY.body, i === s.cur && !s.placed ? 'live' : '')).join('') +
+          (s.note ? T(20, 94, s.note, TY.body, 'live') : ''));
         this.steps.forEach((n, i) => {
           const cur = i === s.cur && !s.placed, done = s.placed || (i < s.max && !cur), locked = i > s.max;
-          out += part(xs[i], 24, Z, 20, 20, cur ? 6 : locked ? 2 : 4, 10, done ? check(5.5, 10) : T(7.5, 13.5, String(i + 1), 8, cur ? 'live' : ''),
-            { mod: cur ? ' live' : locked ? ' ghost' : '', act: 's' + i, down: s.pressed === 's' + i, ring: s.kb && cur });
+          const p = part(xs[i], 24, Z, 20, 20, 5, 10, done ? G.check(10, 10) : T(10 - w(String(i + 1)) / 2, 13, String(i + 1), TY.body, cur ? 'live' : ''),
+            { mod: cur ? ' live' : '', act: 's' + i, down: s.pressed === 's' + i, ring: s.kb && cur });
+          out += locked ? `<g opacity="0.4">${p}</g>` : p;
         });
         const t = s.placed ? 'Restart' : s.cur === 3 ? 'Place order' : 'Next';
-        return out + part(120, 80, Z, 60, 22, 6, 4, T((60 - t.length * 4.4) / 2, 14.5, t, 8, 'live'), { mod: ' live', act: 'next', down: s.pressed === 'next' });
+        return out + part(120, 80, Z, 60, 22, 5, 4, T((60 - w(t)) / 2, 14, t, TY.body, 'live'), { act: 'next', down: s.pressed === 'next' });
       },
       act(s, a) {
         s.note = '';
@@ -2250,7 +2314,7 @@
         } else if (a[0] === 's') {
           const i = +a[1];
           if (s.placed) s.note = 'Order placed';
-          else if (i > s.max) s.note = `Finish ${this.steps[s.max]} first`;
+          else if (i > s.max) s.note = `Finish ${this.steps[s.max].toLowerCase()} first`;
           else s.cur = i;
         } else return;
         s.pressed = a;
@@ -2275,14 +2339,13 @@
       init: () => ({ on: false, saving: false, kb: false }),
       draw(s) {
         const c = s.on ? 'skel' : 'detail';
-        const page = (s.on ? `<rect class="fill-live" width="160" height="46" rx="5"/>` : '') + T(12, 25, 'Aa', 12, s.on ? 'on-live' : 'live') +
-          R(40, 12, 80, 5, 2.5, c) + R(40, 22, 104, 5, 2.5, c) + R(40, 32, 60, 5, 2.5, c);
-        const x = s.on ? 145 : 113;
-        return part(20, 10, Z, 160, 46, 3, 5, page) + flat(T(20, 92, 'Dark mode', 9, 'live')) +
-          part(110, 72, Z, 64, 30, 4, 15, s.on ? `<rect class="fill-live" width="64" height="30" rx="15"/><rect class="skel" x="14" y="10" width="2" height="10"/>` : O(48, 15, 4),
-            { mod: ' live', act: 'sw', down: s.pressed === 'sw', ring: s.kb }) +
-          part(x, 75, Z + 4, 26, 24, 4, 12, s.saving ? `<circle class="stroke-live spin" cx="13" cy="12" r="6" stroke-dasharray="26 12"/>` : '',
-            { mod: ' live', act: 'sw', down: s.pressed === 'sw' });
+        const page = (s.on ? `<rect class="fill-live" width="160" height="44" rx="6"/>` : '') + T(8, 26, 'Aa', TY.display, s.on ? 'on-live' : 'live') +
+          R(36, 11, 80, 5, 2.5, c) + R(36, 20, 108, 5, 2.5, c) + R(36, 29, 60, 5, 2.5, c);
+        return part(20, 14, Z, 160, 44, 2, 6, page) + flat(T(20, 90, 'Dark mode', TY.body, 'live')) +
+          part(116, 72, Z, 64, 30, 5, 15, s.on ? `<rect class="fill-live" width="64" height="30" rx="15"/><rect class="skel" x="15" y="10" width="2" height="10" rx="1"/>` : O(47, 15, 4),
+            { mod: s.on ? ' live' : '', act: 'sw', down: s.pressed === 'sw', ring: s.kb }) +
+          part(s.on ? 151 : 119, 75, Z + 5, 26, 24, 3, 12, s.saving ? `<circle class="stroke-live spin" cx="13" cy="12" r="6" stroke-dasharray="26 12"/>` : '',
+            { mod: s.on ? ' live' : '', act: 'sw', down: s.pressed === 'sw' });
       },
       act(s, a, redraw) {
         if (a !== 'sw') return;
@@ -2307,16 +2370,19 @@
       init: () => ({ x: 0, note: '', kb: false }),
       draw(s) {
         const vis = this.cols.slice(s.x, s.x + 2), right = (t, edge, y, size, c) => T(edge - t.length * size * 0.55, y, t, size, c);
-        let body = R(20, 12, 160, 64, 3) + L(66, 28, 66, 76, s.x ? 'stroke-live' : 'detail') + (s.kb ? R(16, 8, 168, 72, 5, 'dashed') : '');
+        let body = R(20, 14, 160, 64, 3) + L(72, 30, 72, 78, s.x ? 'stroke-live' : 'detail') + (s.kb ? ring(20, 14, 160, 64, 3) : '');
         this.rows.forEach((r, i) => {
-          const y = 39 + i * 16;
-          body += T(24, y, r, 8, 'live') + vis.map((c, j) => right(c[i + 1], 116 + j * 58, y, 8)).join('') + (i ? L(20, y - 11, 180, y - 11) : '');
+          const y = 41 + i * 16;
+          body += T(28, y, r, TY.body, 'live') + vis.map((c, j) => right(c[i + 1], 118 + j * 54, y, TY.body)).join('') + (i ? L(20, y - 11, 180, y - 11) : '');
         });
-        body += R(44, 93, 112, 6, 3) + R(44 + s.x * 28, 93, 56, 6, 3, 'fill-live');
-        const arrow = (a, x, d, on) => part(x, 88, Z, 18, 16, 3, 3, Pt(d, on ? 'stroke-live' : 'detail'), { mod: on ? '' : ' ghost', act: a, down: s.pressed === a });
+        body += R(44, 92, 112, 6, 3) + R(44 + s.x * 28, 92, 56, 6, 3, 'fill-live');
+        const arrow = (a, x, d, on) => {
+          const btn = part(x, 88, Z, 16, 14, 5, 3, G.chev(8, 7, d), { act: a, down: s.pressed === a });
+          return on ? btn : `<g opacity="0.4">${btn}</g>`;
+        };
         return flat(body) +
-          part(20, 12, Z, 160, 16, 3, 2, T(4, 11, 'Plan', 7.5) + L(46, 0, 46, 16) + vis.map((c, j) => right(c[0], 96 + j * 58, 11, 7.5)).join('')) +
-          arrow('left', 20, 'M11 4l-4 4l4 4', s.x > 0) + arrow('right', 162, 'M7 4l4 4l-4 4', s.x < 2);
+          part(20, 14, Z, 160, 16, 2, 3, T(8, 10.6, 'Plan', TY.small) + L(52, 0, 52, 16) + vis.map((c, j) => right(c[0], 98 + j * 54, 10.6, TY.small)).join('')) +
+          arrow('left', 20, 'left', s.x > 0) + arrow('right', 164, 'right', s.x < 2);
       },
       act(s, a) {
         if (a !== 'left' && a !== 'right') return;
@@ -2342,14 +2408,14 @@
       tabs: ['Overview', 'Activity', 'Settings'],
       init: () => ({ sel: 0, focus: 0, kb: false }),
       draw(s) {
-        const x = i => 14 + i * 58;
+        const x = i => 16 + i * 56;
         const panel = [
-          lines(14, 52, 150, 4, 11),
-          [0, 1, 2, 3].map(i => O(17, 52 + i * 13, 2.5, i ? 'detail' : 'fill-live') + L(26, 52 + i * 13, i % 2 ? 110 : 150, 52 + i * 13)).join(''),
-          [0, 1, 2].map(i => L(14, 56 + i * 16, 100, 56 + i * 16) + R(140, 51 + i * 16, 20, 10, 5, i === 1 ? 'fill-live' : 'detail')).join(''),
+          lines(8, 14, 148, 4, 11),
+          [0, 1, 2, 3].map(i => O(11, 12 + i * 12, 2.5) + L(20, 12 + i * 12, i % 2 ? 110 : 156, 12 + i * 12)).join(''),
+          [0, 1, 2].map(i => L(8, 14 + i * 16, 100, 14 + i * 16) + R(134, 9 + i * 16, 22, 10, 5) + O(i === 1 ? 151 : 139, 14 + i * 16, 3)).join(''),
         ][s.sel];
-        return flat(L(14, 34, 186, 34) + L(x(s.sel), 34, x(s.sel) + 52, 34, 'stroke-live wide') + panel) +
-          this.tabs.map((t, i) => part(x(i), 14, Z, 52, 18, i === s.sel ? 6 : 3, 3, T(7, 12, t, 8, i === s.sel ? 'live' : ''),
+        return flat(L(16, 36, 184, 36) + L(x(s.sel), 36, x(s.sel) + 52, 36, 'stroke-live wide')) + part(16, 44, Z, 168, 60, 2, 6, panel) +
+          this.tabs.map((t, i) => part(x(i), 16, Z, 52, 16, 5, 3, T(8, 11, t, TY.body, i === s.sel ? 'live' : ''),
             { mod: i === s.sel ? ' live' : '', act: 't' + i, down: s.pressed === 't' + i, ring: s.kb && s.focus === i })).join('');
       },
       act(s, a) {
@@ -2377,19 +2443,20 @@
       states: ['Draft', 'Review', 'Done', 'Overdue'],
       init: () => ({ st: 0, changes: 0, poked: 0, note: '' }),
       icon(st) {
-        if (st === 'Draft') return O(7, 7, 3);
-        if (st === 'Review') return O(7, 7, 3, 'stroke-live') + Pt('M7 4a3 3 0 0 1 0 6Z', 'fill-live');
-        if (st === 'Done') return check(4, 7, 0.6);
-        return O(7, 7, 3.5, 'stroke-live') + Pt('M7 5v2.4l1.6 1', 'stroke-live');
+        if (st === 'Draft') return O(10, 7, 3);
+        if (st === 'Review') return O(10, 7, 3, 'stroke-live') + Pt('M10 4a3 3 0 0 1 0 6Z', 'fill-live');
+        if (st === 'Done') return G.check(10, 7);
+        return O(10, 7, 3, 'stroke-live') + Pt('M10 5.2v1.8l1.3 0.8', 'stroke-live');
       },
       draw(s) {
         const rows = [['Homepage', this.states[s.st]], ['Docs', 'Done'], ['Pricing', 'Draft']];
-        let out = flat(rows.map((r, i) => T(20, 23 + i * 20, r[0], 8.5, i ? '' : 'live') + L(20, 30 + i * 20, 180, 30 + i * 20)).join(''));
+        let out = flat(rows.map((r, i) => T(20, 25 + i * 20, r[0], TY.body, i ? '' : 'live') + L(20, 32 + i * 20, 180, 32 + i * 20)).join(''));
         rows.forEach(([, st], i) => {
-          out += part(122, 13 + i * 20, Z, 54, 14, 2, 7, this.icon(st) + T(14, 10, st, 7, i ? '' : 'live'),
-            { mod: i ? '' : ' live', act: 'tag' + i, down: false });
+          const y = 17 + i * 20;
+          out += flat(row('tag' + i, 122, y, 54, 10, `<g transform="translate(122 ${y - 2})">` + R(0, 2, 54, 10, 5, i ? 'detail' : 'stroke-live') +
+            this.icon(st) + T(17, 9.6, st, TY.small, i ? '' : 'live') + '</g>', { r: 5 }));
         });
-        return out + part(20, 86, Z, 70, 20, 6, 4, T(12, 13, 'Set status', 8, 'live'),
+        return out + part(20, 86, Z, 64, 18, 5, 4, T(8, 12, 'Set status', TY.body, 'live'),
           { act: 'set', down: s.pressed === 'set', ring: s.kb });
       },
       act(s, a) {
@@ -2413,18 +2480,19 @@
       count: s => s.paras.reduce((a, b) => a + b, 0) + s.paras.length - 1,
       rows: s => s.paras.flatMap(p => Array.from({ length: Math.max(1, Math.ceil(p / 30)) }, (_, k) => Math.min(30, p - k * 30))),
       draw(s) {
-        const n = this.count(s), rows = this.rows(s), shown = rows.slice(-5), over = n - 140;
-        const d = Math.max(3, shown.length) * 9 + 8;
-        const body = shown.map((len, i) => len > 0 ? L(8, 8 + i * 9, 8 + len / 30 * 136, 8 + i * 9, 'stroke-live') : '').join('');
-        const end = shown[shown.length - 1], cy = 4 + (shown.length - 1) * 9;
-        const caret = s.active || s.kb ? L(10 + end / 30 * 136, cy, 10 + end / 30 * 136, cy + 7, 'stroke-live') : '';
+        const n = this.count(s), rows = this.rows(s), shown = rows.slice(-5), over = n - 140, on = s.active || s.kb;
+        const d = Math.max(3, shown.length) * 10 + 8;
+        const body = shown.map((len, i) => len > 0 ? L(8, 9 + i * 10, 8 + len / 30 * 136, 9 + i * 10, 'stroke-live') : '').join('');
+        const end = shown[shown.length - 1], cx = 10 + end / 30 * 136, cy = 5 + (shown.length - 1) * 10;
+        const caret = on ? L(cx, cy, cx, cy + 7, 'stroke-live') : '';
+        const hint = !n && !on ? T(8, 12, 'What’s it about?', TY.body) : '';
         const bar = rows.length > 5 ? R(152, 3 + (rows.length - 5) / rows.length * (d - 6), 3, (d - 6) * 5 / rows.length, 1.5, 'fill-live') : '';
         const meta = over > 0
-          ? O(23, 87, 4, 'stroke-live') + L(23, 85, 23, 87.5, 'stroke-live') + T(31, 90, `${over} over limit, kept`, 8, 'live')
-          : n >= 100 ? T(20, 90, `${n} / 140`, 8, 'live') : '';
-        return flat(T(20, 14, 'Description', 8) + meta) +
-          part(20, 20, Z, 160, d, 3, 4, body + caret + bar, { mod: s.active || s.kb ? ' live' : '', act: 'field', ring: s.kb }) +
-          part(140, 86, Z, 40, 16, 4, 3, T(9, 11, 'Clear', 7.5), { act: 'clear', down: s.pressed === 'clear' });
+          ? O(24, 101, 4, 'stroke-live') + L(24, 98.8, 24, 101.6, 'stroke-live') + O(24, 103.4, 0.3, 'stroke-live') + T(32, 104, `${over} over limit, kept`, TY.body, 'live')
+          : n >= 100 ? T(20, 104, `${n} / 140`, TY.body, 'live') : '';
+        return flat(T(20, 23, 'Description', TY.body) + meta) +
+          part(20, 34, Z, 160, d, 3, 4, body + caret + hint + bar, { mod: on ? ' live' : '', act: 'field', ring: s.kb }) +
+          part(140, 12, Z, 40, 16, 5, 3, T(8, 11, 'Clear', TY.body, 'live'), { act: 'clear', down: s.pressed === 'clear' });
       },
       act(s, a) {
         if (a === 'field') { s.active = true; s.paras[s.paras.length - 1] += 26; }
@@ -2460,15 +2528,15 @@
       },
       draw(s) {
         const rest = 5 - s.done;
-        let out = flat(Array.from({ length: rest }, (_, i) => R(20, 12 + i * 11, 8, 8, 2) + L(36, 16 + i * 11, i % 2 ? 140 : 176, 16 + i * 11)).join('') + (rest ? '' : T(20, 30, 'Inbox empty', 8)));
-        out += part(20, 82, Z, 58, 20, 6, 4, T(10, 13, 'Archive', 8, rest ? 'live' : ''), { act: 'archive', down: s.pressed === 'archive', ring: s.kb && !s.paused });
+        let out = flat(Array.from({ length: rest }, (_, i) => R(20, 42 + i * 12, 8, 8, 2) + L(36, 46 + i * 12, i % 2 ? 140 : 180, 46 + i * 12)).join('') + (rest ? '' : T(20, 49, 'Inbox empty', TY.body)));
+        out += part(20, 14, Z, 50, 18, 5, 4, T(8, 12, 'Archive', TY.body, rest ? 'live' : ''), { act: 'archive', down: s.pressed === 'archive', ring: s.kb && !s.paused });
         if (!s.left) return out;
-        out += flat(R(86, 74, 100, 32, 4, 'dashed'));
-        out += part(86, 74, Z + 20, 100, 32, 4, 4, (s.paused ? R(6, 6, 2.5, 8, 1, 'fill-live') + R(10.5, 6, 2.5, 8, 1, 'fill-live') : check(6, 11, 0.8)) + T(18, 13, `${s.batch} archived`, 8, 'live') +
-          R(6, 23, 60, 3, 1.5) + R(6, 23, s.left * 6, 3, 1.5, 'fill-live'),
+        out += flat(R(88, 70, 96, 36, 5, 'dashed'));
+        out += part(88, 70, Z + 24, 96, 36, 3, 5, (s.paused ? R(8, 6, 2.5, 8, 1, 'fill-live') + R(12.5, 6, 2.5, 8, 1, 'fill-live') : G.check(11.5, 10)) + T(20, 13, `${s.batch} archived`, TY.body, 'live') +
+          R(8, 26, 40, 3, 1.5) + R(8, 26, s.left * 4, 3, 1.5, 'fill-live'),
           { mod: s.paused ? ' live' : '', act: 'toast', ring: s.paused });
-        out += part(156, 89, Z + 24, 26, 12, 2, 3, T(4, 8.5, 'Undo', 7, 'live'), { act: 'undo', down: s.pressed === 'undo' });
-        out += part(172, 78, Z + 24, 10, 10, 2, 2, close(2, 2), { act: 'close' });
+        out += part(144, 91, Z + 27, 32, 12, 3, 3, T(6.5, 9, 'Undo', TY.body, 'live'), { act: 'undo', down: s.pressed === 'undo' });
+        out += part(164, 72, Z + 27, 14, 14, 3, 3, G.x(7, 7, 'detail'), { act: 'close', down: s.pressed === 'close' });
         return out;
       },
       act(s, a, redraw) {
@@ -2481,7 +2549,7 @@
         } else if (!s.left) return;
         else if (a === 'toast') { s.paused = !s.paused; if (!s.paused) this.tick(s, redraw); }
         else if (a === 'undo') { s.done -= s.batch; s.left = 0; s.note = `undone · ${s.batch} restored`; s.pressed = a; }
-        else if (a === 'close') { s.left = 0; s.note = 'toast closed'; }
+        else if (a === 'close') { s.left = 0; s.note = 'toast closed'; s.pressed = a; }
         else if (s.paused) { s.paused = false; this.tick(s, redraw); }
       },
       key(s, k, redraw) {
@@ -2505,13 +2573,13 @@
       init: () => ({ on: [false, false], focus: 0, kb: false }),
       draw(s) {
         const [b, i] = s.on;
-        let out = flat(`<g font-weight="${b ? 700 : 400}" font-style="${i ? 'italic' : 'normal'}">${T(36, 80, 'Quarterly plan', 12, b || i ? 'live' : '')}</g>` + lines(36, 94, 130, 2, 8));
+        let out = flat(`<g font-weight="${b ? 700 : 400}" font-style="${i ? 'italic' : 'normal'}">${T(36, 82, 'Quarterly plan', TY.title, b || i ? 'live' : '')}</g>` + lines(36, 94, 128, 2, 8));
         this.keys.forEach(([name, g, wt, st], k) => {
           const on = s.on[k];
-          out += part(60 + k * 46, 18, Z, 34, 30, on ? 2 : 7, 5,
+          out += part(36 + k * 40, 18, Z, 34, 30, on ? 2 : 7, 5,
             (on ? `<rect class="fill-live" width="34" height="30" rx="5"/>` : cap(34, 30, 5)) +
-            `<g font-weight="${wt}" font-style="${st}">${T(13, 20, g, 12, on ? 'on-live' : 'live')}</g>`,
-            { mod: ' live', act: name, down: s.pressed === name, ring: s.kb && s.focus === k });
+            `<g font-weight="${wt}" font-style="${st}">${T(k ? 15.5 : 13.4, 19.2, g, TY.display, on ? 'on-live' : 'live')}</g>`,
+            { mod: on ? ' live' : '', act: name, down: s.pressed === name, ring: s.kb && s.focus === k });
         });
         return out;
       },
@@ -2540,27 +2608,23 @@
       extra: ['Strike', 'Code'],
       init: () => ({ on: {}, focus: 0, menu: false, mi: 0, kb: false }),
       draw(s) {
-        const m = s.on, glyph = ['B', 'I', 'U'];
-        let out = flat(`<g font-weight="${m.Bold ? 700 : 400}" font-style="${m.Italic ? 'italic' : 'normal'}">${T(24, 76, 'Release notes', 11, 'live')}</g>` +
-          (m.Underline ? L(24, 79, 104, 79, 'stroke-live') : '') + (m.Strike ? L(24, 72, 104, 72, 'stroke-live') : '') +
-          (m.Code ? R(19, 64, 90, 17, 3, 'stroke-live') : '') + lines(24, 94, 140, 2, 8));
-        out += part(20, 14, Z, 160, 28, 3, 5, L(118, 6, 118, 22));
+        const m = s.on, glyph = ['B', 'I', 'U'], w = m.Bold ? 80 : 73;
+        let out = flat(`<g font-weight="${m.Bold ? 700 : 400}" font-style="${m.Italic ? 'italic' : 'normal'}">${T(23, 74, 'Release notes', TY.title, 'live')}</g>` +
+          (m.Underline ? L(23, 76.5, 23 + w, 76.5, 'stroke-live') : '') + (m.Strike ? L(23, 70.8, 23 + w, 70.8, 'stroke-live') : '') +
+          (m.Code ? R(18, 63, w + 10, 17, 3, 'stroke-live') : '') + lines(23, 90, 140, 2, 8));
+        out += part(20, 14, Z, 160, 26, 2, 6, L(126, 6, 126, 20));
         glyph.forEach((g, i) => {
           const on = m[this.items[i]], a = this.items[i];
-          out += part(26 + i * 20, 18, Z + 3, 18, 20, on ? 1 : 3, 3,
-            (on ? `<rect class="fill-live" width="18" height="20" rx="3"/>` : '') + T(6, 13.5, g, 9, on ? 'on-live' : 'live'),
-            { act: a, down: s.pressed === a, ring: s.kb && !s.menu && s.focus === i });
+          out += part(23 + i * 22, 17, Z + 2, 18, 20, on ? 2 : 5, 3,
+            (on ? `<rect class="fill-live" width="18" height="20" rx="3"/>` : '') + T(i === 1 ? 7.8 : 6.5, 13, g, TY.body, on ? 'on-live' : 'live'),
+            { mod: on ? ' live' : '', act: a, down: s.pressed === a, ring: s.kb && !s.menu && s.focus === i });
         });
-        out += part(148, 18, Z + 3, 26, 20, 3, 3, O(7, 10, 1.3, 'fill-live') + O(13, 10, 1.3, 'fill-live') + O(19, 10, 1.3, 'fill-live'),
+        out += part(151, 17, Z + 2, 26, 20, s.menu ? 2 : 5, 3, O(8, 10, 1.3, 'fill-live') + O(13, 10, 1.3, 'fill-live') + O(18, 10, 1.3, 'fill-live'),
           { mod: s.menu ? ' live' : '', act: 'More', down: s.pressed === 'More', ring: s.kb && !s.menu && s.focus === 3 });
         if (!s.menu) return out;
-        out += flat(R(126, 46, 60, 32, 4, 'dashed'));
-        out += part(126, 46, Z + 24, 60, 32, 3, 4);
-        this.extra.forEach((t, i) => {
-          out += part(129, 49 + i * 13, Z + 27, 54, 12, 1, 2, T(6, 8.5, t, 7.5, m[t] ? 'live' : '') + (m[t] ? check(40, 6, 0.6) : ''),
-            { act: t, down: s.pressed === t, ring: s.kb && s.mi === i });
-        });
-        return out;
+        const items = this.extra.map((t, i) => row(t, 3, 3 + i * 12, 46, 12, T(8, 12 + i * 12, t, TY.body, m[t] ? 'live' : '') + (m[t] ? G.check(40, 9 + i * 12) : ''),
+          { down: s.pressed === t, ring: s.kb && s.mi === i })).join('');
+        return out + flat(R(128, 64, 52, 30, 5, 'dashed')) + part(128, 64, Z + 24, 52, 30, 3, 5, items);
       },
       act(s, a) {
         if (a === 'More') { s.menu = !s.menu; s.mi = 0; s.focus = 3; }
@@ -2594,19 +2658,19 @@
       tips: ['Copy link', 'Share', 'Delete'],
       init: () => ({ open: -1, wait: -1, focus: 0, kb: false, note: '' }),
       draw(s) {
-        const icons = [R(9, 7, 10, 12, 2) + R(13, 10, 10, 12, 2), Pt('M16 20v-12m-4 4l4 -4l4 4M10 16v5h12v-5'), Pt('M10 10h12M14 10v-2h4v2M11 10l1 11h8l1 -11')];
-        const spot = i => { const w = this.tips[i].length * 4.6 + 14; return [56 + i * 44 - w / 2, w]; };
-        let out = s.wait >= 0 ? flat(R(spot(s.wait)[0], 30, spot(s.wait)[1], 16, 3, 'dashed')) : '';
+        const icons = [R(11.8, 9.3, 6, 7, 1.5) + R(14.2, 11.7, 6, 7, 1.5), Pt('M16 16.5v-7m-2.5 2.5l2.5 -2.5l2.5 2.5M12 15v3.5h8v-3.5'), Pt('M12 11h8M14.5 11v-1.5h3v1.5M12.8 11l0.7 7.5h5l0.7 -7.5')];
+        const spot = i => { const w = Math.round(this.tips[i].length * TY.body * 0.56 + 16); return [60 + i * 40 - w / 2, w]; };
+        let out = s.wait >= 0 ? flat(R(spot(s.wait)[0], 42, spot(s.wait)[1], 16, 3, 'dashed')) : '';
         icons.forEach((ic, i) => {
-          const a = 'b' + i;
-          out += part(40 + i * 44, 62, Z, 32, 28, 8, 5, cap(32, 28, 5) + ic,
-            { mod: s.open === i || s.wait === i ? ' live' : '', act: a, down: s.pressed === a, ring: s.kb && s.focus === i });
+          const a = 'b' + i, on = s.open === i || s.wait === i;
+          out += part(44 + i * 40, 70, Z, 32, 28, 6, 5, cap(32, 28, 5) + ic.replace(/class="detail"/g, `class="${on ? 'stroke-live' : 'detail'}"`),
+            { mod: on ? ' live' : '', act: a, down: s.pressed === a, ring: s.kb && s.focus === i });
         });
         if (s.open < 0) return out;
         const t = this.tips[s.open], [x, w] = spot(s.open);
-        out += flat(R(x, 30, w, 16, 3, 'dashed'));
-        out += part(x, 30, Z + 22, w, 16, 2, 3, `<rect class="fill-live" width="${w}" height="16" rx="3"/>` +
-          Pt(`M${w / 2 - 4} 16l4 5l4 -5Z`, 'fill-live') + T(7, 11, t, 8, 'on-live'));
+        out += flat(R(x, 42, w, 16, 3, 'dashed'));
+        out += part(x, 42, Z + 24, w, 16, 3, 3, `<rect class="fill-live" width="${w}" height="16" rx="3"/>` +
+          Pt(`M${w / 2 - 4} 16l4 5l4 -5Z`, 'fill-live') + T(8, 11, t, TY.body, 'on-live'));
         return out;
       },
       act(s, a, redraw) {
@@ -2643,17 +2707,17 @@
         return this.nodes.map((_, i) => i).filter(shown);
       },
       draw(s) {
-        const v = this.vis(s);
+        const v = this.vis(s), d = v.length * 12 + 12;
         let rows = '';
         v.forEach((i, r) => {
-          const [name, lvl, p] = this.nodes[i], x = 4 + (lvl - 1) * 14, y = 4 + r * 13, on = s.sel === i, f = this.folder(i), a = 'n' + i;
-          const glyph = f ? (s.open[i] ? Pt('M3 5l3 3l3 -3') : Pt('M4 3.5l3 3l-3 3')) + R(13, 3.5, 9, 6, 1) : R(14, 2.5, 7, 8, 1);
-          if (p >= 0) rows += L(x - 8, y, x - 8, y + 12);
-          rows += `<g class="hit${s.pressed === a ? ' down' : ''}" data-act="${a}" transform="translate(${x} ${y})"><rect width="${160 - x}" height="12" fill="transparent"/>` +
-            (on ? R(0, 0, 160 - x, 12, 2, 'stroke-live') : '') + (on && s.kb ? R(-2, -2, 164 - x, 16, 3, 'dashed') : '') +
-            glyph + T(27, 9, name, 7.5, on ? 'live' : '') + '</g>';
+          const [name, lvl, p] = this.nodes[i], x = 6 + (lvl - 1) * 12, y = 6 + r * 12, on = s.sel === i, f = this.folder(i), a = 'n' + i, c = on ? 'stroke-live' : 'detail';
+          const tx = x + 7, ty = y + 6;
+          const glyph = f ? G.chev(tx, ty, s.open[i] ? 'down' : 'right', c) + Pt(`M${x + 14.5} ${y + 3}h3l1 1.2h4v5.6h-8Z`, c) : R(x + 15, y + 2, 7, 8, 1, c);
+          if (p >= 0) rows += L(x - 5, y, x - 5, y + 12);
+          rows += row(a, x, y, 128 - x, 12, (on ? R(x, y, 128 - x, 12, 2, 'stroke-live') : '') + glyph + T(x + 26, y + 9, name, TY.body, on ? 'live' : ''),
+            { down: s.pressed === a, ring: on && s.kb });
         });
-        return part(20, 10, Z, 168, 98, 3, 4, rows);
+        return part(32, Math.round(60 - d / 2), Z, 136, d, 2, 6, rows);
       },
       act(s, a) {
         if (!a.startsWith('n')) return;
@@ -2686,13 +2750,13 @@
       label: 'A page with a hidden skip link, a figure with a hidden unit and an icon-only Delete button with a hidden name. Up and Down move focus as Tab would, so the skip link appears on focus; click Reader to outline what only a screen reader hears.',
       init: () => ({ focus: -1, reader: false, kb: false, note: '' }),
       draw(s) {
-        const hid = (x, y, w, t) => s.reader ? R(x, y, w, 12, 2, 'dashed') + T(x + 5, y + 8.5, t, 7) : R(x, y + 6, 1, 1, 0, 'stroke-live');
-        let out = flat(T(20, 44, 'Revenue', 8.5) + T(20, 60, '1,240', 12, 'live') + hid(62, 50, 64, 'in thousands') +
-          hid(54, 85, 62, 'Delete draft') + (s.focus === 0 ? '' : hid(20, 12, 76, 'Skip to content')));
-        if (s.focus === 0) out += part(20, 12, Z, 84, 16, 4, 3, T(8, 11, 'Skip to content', 7.5, 'live'), { mod: ' live', act: 'skip', down: s.pressed === 'skip', ring: true });
-        out += part(20, 80, Z, 26, 22, 6, 4, Pt('M7 9h12M11 9v-2h4v2M8 9l1 9h8l1 -9', s.focus === 1 ? 'stroke-live' : 'detail'),
+        const hid = (x, y, w, d, t) => s.reader ? R(x, y, w, d, 3, 'dashed') + T(x + 8, y + d / 2 + 2.6, t, TY.small) : R(x, y + d / 2, 1, 1, 0, 'stroke-live');
+        let out = flat(T(20, 46, 'Revenue', TY.body) + T(20, 64, '1,240', TY.display, 'live') + hid(60, 54, 66, 14, 'in thousands') +
+          hid(54, 85, 66, 14, 'Delete draft') + (s.focus === 0 ? '' : hid(20, 14, 88, 18, 'Skip to content')));
+        if (s.focus === 0) out += part(20, 14, Z, 88, 18, 5, 3, T(8, 12, 'Skip to content', TY.body, 'live'), { mod: ' live', act: 'skip', down: s.pressed === 'skip', ring: true });
+        out += part(20, 81, Z, 26, 22, 5, 4, Pt('M9 8h8M11.5 8v-1.5h3v1.5M9.8 8l0.7 7.5h5l0.7 -7.5', s.focus === 1 ? 'stroke-live' : 'detail'),
           { mod: s.focus === 1 ? ' live' : '', act: 'del', down: s.pressed === 'del', ring: s.kb && s.focus === 1 });
-        out += part(134, 80, Z, 46, 22, s.reader ? 2 : 6, 4, T(10, 14, 'Reader', 8, 'live'), { mod: s.reader ? ' live' : '', act: 'reader', down: s.pressed === 'reader' });
+        out += part(134, 81, Z, 46, 22, s.reader ? 2 : 5, 4, T(8, 14, 'Reader', TY.body, 'live'), { mod: s.reader ? ' live' : '', act: 'reader', down: s.pressed === 'reader' });
         return out;
       },
       act(s, a) {
