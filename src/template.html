@@ -16,7 +16,7 @@
 <link rel="alternate" type="text/markdown" href="/design-system-bible.md" title="The Design System Bible as Markdown">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@500..700&family=Instrument+Sans:ital,wght@0,400..600;1,400..500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@500..700&family=Geist:wght@400..600&display=swap">
 <style>
 /* Soft black and white: warm grays, light rules, small radii. */
 :root {
@@ -33,7 +33,7 @@
   --r-md: 8px;
   --r-lg: 14px;
   --display: "Syne", "Helvetica Neue", Arial, sans-serif;
-  --sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Geist", "Helvetica Neue", Arial, sans-serif;
   --code: ui-monospace, "SF Mono", Menlo, monospace;
   --measure: 700px;
   --head: 56px;
@@ -99,7 +99,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .toc li.on a { color: var(--ink); font-weight: 600; }
 .toc li.on .n::before { content: "■ "; color: var(--accent); }
 .toc ol.letters { columns: auto; display: flex; flex-wrap: wrap; gap: 2px 14px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
-.toc ol.letters a { font-family: var(--display); font-weight: 600; font-size: 18px; padding: 2px 0; }
+.toc ol.letters a { font-family: var(--sans); font-weight: 500; font-size: 18px; padding: 2px 0; }
 
 main { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 120px; }
 .page { max-width: var(--measure); margin: 0 auto; }
@@ -249,7 +249,7 @@ figure.diagram span { color: var(--ink-2); }
 .contents .rn { font-family: var(--sans); font-size: 13px; color: var(--ink-3); padding-top: 5px; }
 .contents li.sub .rn { grid-column: 1; }
 .contents li.sub > a, .contents li.sub > .what, .contents li.sub > ol { grid-column: 3; }
-.contents a.name { font-family: var(--display); font-weight: 600; font-size: 22px; letter-spacing: -0.01em; text-decoration: none; line-height: 1.3; }
+.contents a.name { font-family: var(--sans); font-weight: 500; font-size: 22px; letter-spacing: -0.02em; text-decoration: none; line-height: 1.3; }
 .contents a.name:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--accent); }
 .contents li.here .rn::before { content: "■ "; color: var(--accent); }
 .contents li.here a.name::after { content: "you are here"; margin-left: 12px; font-family: var(--sans); font-weight: 400; font-size: 12.5px; color: var(--ink-3); }
@@ -258,7 +258,7 @@ figure.diagram span { color: var(--ink-2); }
 .contents ol li { break-inside: avoid; padding: 3px 0; }
 .contents ol a { text-decoration: none; color: var(--ink-2); }
 .contents ol a:hover { text-decoration: underline; color: var(--ink); }
-.contents ol.letters { columns: auto; display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--display); font-weight: 600; font-size: 18px; }
+.contents ol.letters { columns: auto; display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--sans); font-weight: 500; font-size: 18px; }
 
 
 /* Command menu: search, jump and run commands from one dialog */
@@ -1824,7 +1824,7 @@ function draw() {
   ctx.fillStyle = colors.ink;
   for (const { n, a, rank } of cands) {
     const big = (n === hover || n === selected) && k < 1, ls = big ? 1 / k : ns, size = (12 + n.r / 4) * ls;
-    ctx.font = `${n.g > 0.5 ? 600 : 400} ${size}px "Instrument Sans", Arial, sans-serif`;
+    ctx.font = `${n.g > 0.5 ? 600 : 400} ${size}px Geist, Arial, sans-serif`;
     const w = ctx.measureText(n.label).width, h = size * 1.2;
     const x = n.x, y = n.y + grown(n) + 5 * ls + (still ? 0 : 6 * n.g / k), box = [x - w / 2, y, x + w / 2, y + h];
     if (hits(box, placed) || (rank > 1 && hits(box, dots, n))) continue;
@@ -2095,6 +2095,7 @@ function initGraph() {
   $('#zoom-out').addEventListener('click', () => zoomBy(1 / 1.4));
   $('#zoom-fit').addEventListener('click', () => fitView(450));
 
+  if (document.fonts) document.fonts.ready.then(() => draw());
   try { if (localStorage.getItem('dsb.graphHint')) graphNote.classList.add('done'); } catch (e) {}
   graphNote.textContent = coarse.matches
     ? 'Tap a dot to zoom in on it, tap again to read. Pinch to zoom.'
