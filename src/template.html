@@ -471,6 +471,11 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
   .hx, .hint { display: none; }
   .copy-code { opacity: 1; }
 }
+@media (pointer: coarse) {
+  .results a { height: 44px; font-size: 15.5px; }
+  .toc li a { padding: 10px 0; }
+}
+
 @media (prefers-reduced-motion: reduce) { .linenav i, .linenav span { transition: none; } .flash { animation: none; } .ask::after { animation: none; } }
 
 /* Constellation preloader, adapted from Dot's (bydot.co/component/constellation-preloader). */
