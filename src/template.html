@@ -185,7 +185,6 @@ article h2, article h3 { position: relative; }
 article h2:hover .hx, article h3:hover .hx, .hx:focus-within { opacity: 1; }
 .hx button, .copy-code { padding: 2px 6px; font-size: 11px; color: var(--ink-3); border: 1px solid var(--rule); background: var(--paper); border-radius: var(--r-sm); }
 .hx button:hover, .copy-code:hover { color: var(--ink); border-color: var(--ink); }
-@media (hover: none) { .hx { opacity: 0.6; } }
 pre { position: relative; }
 .copy-code { position: absolute; top: 8px; right: 8px; opacity: 0; }
 pre:hover .copy-code, .copy-code:focus-visible { opacity: 1; }
@@ -467,6 +466,11 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
 }
 @media (prefers-reduced-motion: reduce) { .drawer, .sheet.drawer-wrap { animation: none; transition: none; } }
 
+/* Touch: no hover, so tools that hide until hover stay visible or move to the drawer */
+@media (hover: none) {
+  .hx, .hint { display: none; }
+  .copy-code { opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) { .linenav i, .linenav span { transition: none; } .flash { animation: none; } .ask::after { animation: none; } }
 
 /* Constellation preloader, adapted from Dot's (bydot.co/component/constellation-preloader). */
