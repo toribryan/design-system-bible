@@ -212,6 +212,7 @@
   const plate = box(0, 0, 0, 160, 100, Z, 8) +
     `<g transform="${FRONT(0, 100, Z)}">${ticks(12, 148)}</g><g transform="${SIDE(160, 100, Z)}">${ticks(12, 88)}</g>`;
   const svg = inner => `<svg class="iso" viewBox="-92 -48 236 182" aria-hidden="true">${plate}${inner}</svg>`;
+  window.ISO = { f, P, TOP, FRONT, SIDE, box, R, L, Pt, O, T, lines, chev, check, close, cap };
   window.FIGURES = {
     // Components use their own figure. Parts use theirs, and sections borrow their part's.
     get(kind, name, part) {
