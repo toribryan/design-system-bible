@@ -426,7 +426,7 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
 </head>
 <body>
 <script>
-// One dot bursts into a ring, a thread weaves a star, spokes and leaves reach out and the figure turns one
+// One dot bursts into a ring, a thread weaves a star, spokes reach out and the figure turns one
 // step, then it folds back into one dot that opens up to reveal the page. Plays on every load.
 (() => {
   const N = 12, R = 96, DOT = 5.2, STEP = 1.2, EXIT = 0.9, SPEED = 1.7;
@@ -439,12 +439,10 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
   };
   const OUT = bezier(0.22, 1, 0.36, 1), IN_OUT = bezier(0.76, 0, 0.24, 1), EASE_OUT = bezier(0, 0, 0.58, 1), linear = (t) => t;
   const size = (i) => DOT * [0.8, 0.55, 0.7, 0.5, 0.65, 0.55][i % 6];
-  // The ring is a little uneven and each dot has one or two leaves past it, so it reads like a piece of the graph.
+  // The ring is a little uneven, so it reads like a piece of the graph.
   const JR = [0, 0.08, -0.06, 0.1, -0.04, 0.06, -0.09, 0.03, 0.07, -0.07, 0.05, -0.03], JA = [0, 3, -4, 2, -3, 4, -2, 3, -4, 2, 4, -3];
   const at = (deg, r) => { const a = (deg * Math.PI) / 180; return [Math.cos(a) * r, Math.sin(a) * r]; };
   const polar = (i) => at(-90 + (360 / N) * i + JA[i], R * (1 + JR[i]));
-  const leaves = Array.from({ length: N }, (_, i) => (i % 3 === 0 ? [-9, 11] : [i % 2 ? 7 : -6])
-    .map((d, k) => ({ i, at: at(-90 + (360 / N) * i + JA[i] + d, R * (1.42 + 0.12 * ((i + k) % 3))) }))).flat();
 
   // The star visits every dot: step by a skip that shares no factor with N
   const gcd = (a, b) => (b ? gcd(b, a % b) : a);
@@ -464,10 +462,8 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
   const turn = make('g', {}, svg);
   const spokes = Array.from({ length: N }, (_, i) => { const [x, y] = polar(i); return make('line', { x2: x, y2: y, pathLength: 1, 'stroke-dashoffset': 1, opacity: 0 }, turn); });
   const chords = order.map(() => make('line', { x1: 0, y1: 0, x2: 0, y2: 0, pathLength: 1, 'stroke-dashoffset': 1, opacity: 0 }, turn));
-  const twigs = leaves.map((l) => { const [x1, y1] = polar(l.i); return make('line', { x1, y1, x2: l.at[0], y2: l.at[1], pathLength: 1, 'stroke-dashoffset': 1, opacity: 0 }, turn); });
   const centre = make('circle', { class: 'hub', r: 0 }, turn);
   const dots = Array.from({ length: N }, () => make('circle', { cx: 0, cy: 0, r: 0 }, turn));
-  const buds = leaves.map((l) => make('circle', { cx: l.at[0], cy: l.at[1], r: 0 }, turn));
   document.body.append(root);
 
   const html = document.documentElement, overflow = html.style.overflow;
@@ -533,16 +529,10 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
         tween(s, { draw: 1 }, { duration: 0.5, ease: OUT, delay: i * 0.02 });
         tween(s, { opacity: 1 }, { duration: 0.15, delay: i * 0.02 });
       });
-      twigs.forEach((t, k) => {
-        tween(t, { draw: 1 }, { duration: 0.4, ease: OUT, delay: 0.15 + k * 0.015 });
-        tween(t, { opacity: 1 }, { duration: 0.15, delay: 0.15 + k * 0.015 });
-        tween(buds[k], { r: 2.2 }, { duration: 0.4, ease: OUT, delay: 0.35 + k * 0.015 });
-      });
       if (!still) tween(turn, { rotate: 360 / N }, { duration: 0.9, ease: IN_OUT, delay: 0.35 });
     }],
     [650, () => {
-      for (const l of [...spokes, ...chords, ...twigs]) tween(l, { draw: 0, opacity: 0 }, { duration: 0.3 });
-      for (const b of buds) tween(b, { cx: 0, cy: 0, r: 0 }, { duration: 0.55, ease: IN_OUT });
+      for (const l of [...spokes, ...chords]) tween(l, { draw: 0, opacity: 0 }, { duration: 0.3 });
       tween(centre, { r: DOT * 1.3 }, { duration: 0.45, ease: OUT });
       placeDots(4, false);
     }],
