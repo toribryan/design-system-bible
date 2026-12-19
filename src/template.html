@@ -418,9 +418,10 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
 /* Constellation preloader, adapted from Dot's (bydot.co/component/constellation-preloader). */
 .preloader { position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: var(--paper); color: var(--ink); user-select: none; -webkit-user-select: none; }
 .preloader svg { position: absolute; left: 50%; top: 50%; width: min(220px, 50vmin); aspect-ratio: 1; transform: translate(-50%, -50%); overflow: visible; }
-.preloader circle { fill: currentColor; }
-.preloader line, .preloader .ripple { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.preloader line { stroke-opacity: 0.8; stroke-dasharray: 1 2; }
+.preloader circle { fill: var(--ink-2); }
+.preloader .hub { fill: var(--ink); }
+.preloader line, .preloader .ripple { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.preloader line { stroke-opacity: 0.35; stroke-dasharray: 1 2; }
 </style>
 </head>
 <body>
@@ -428,7 +429,7 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
 // One dot bursts into a ring, a thread weaves a star, spokes reach out and the figure turns one
 // step, then it folds back into one dot that opens up to reveal the page. Plays on every load.
 (() => {
-  const N = 12, R = 96, DOT = 4.4, STEP = 1.2, EXIT = 0.9, SPEED = 1.7;
+  const N = 12, R = 96, DOT = 5.2, STEP = 1.2, EXIT = 0.9, SPEED = 1.7;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const bezier = (x1, y1, x2, y2) => (t) => {
     const at = (a, b, s) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
@@ -437,6 +438,7 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
     return at(y1, y2, s);
   };
   const OUT = bezier(0.22, 1, 0.36, 1), IN_OUT = bezier(0.76, 0, 0.24, 1), EASE_OUT = bezier(0, 0, 0.58, 1), linear = (t) => t;
+  const size = (i) => DOT * [0.8, 0.55, 0.7, 0.5, 0.65, 0.55][i % 6];
   const polar = (i) => { const a = ((-90 + (360 / N) * i) * Math.PI) / 180; return [Math.cos(a) * R, Math.sin(a) * R]; };
 
   // The star visits every dot: step by a skip that shares no factor with N
@@ -457,7 +459,7 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
   const turn = make('g', {}, svg);
   const spokes = Array.from({ length: N }, (_, i) => { const [x, y] = polar(i); return make('line', { x2: x, y2: y, pathLength: 1, 'stroke-dashoffset': 1, opacity: 0 }, turn); });
   const chords = order.map(() => make('line', { x1: 0, y1: 0, x2: 0, y2: 0, pathLength: 1, 'stroke-dashoffset': 1, opacity: 0 }, turn));
-  const centre = make('circle', { r: 0 }, turn);
+  const centre = make('circle', { class: 'hub', r: 0 }, turn);
   const dots = Array.from({ length: N }, () => make('circle', { cx: 0, cy: 0, r: 0 }, turn));
   document.body.append(root);
 
@@ -499,7 +501,7 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
 
   const move = (i, phase) => (phase === 1 ? { duration: 0.85, ease: OUT, delay: i * 0.025 } : { duration: 0.55, ease: IN_OUT });
   const placeDots = (phase, onRing) => {
-    dots.forEach((d, i) => { const [x, y] = onRing ? polar(i) : [0, 0]; tween(d, { cx: x, cy: y, r: phase === 5 ? 0 : onRing ? DOT : DOT * 1.3 }, move(i, phase)); });
+    dots.forEach((d, i) => { const [x, y] = onRing ? polar(i) : [0, 0]; tween(d, { cx: x, cy: y, r: phase === 5 ? 0 : onRing ? size(i) : DOT * 1.3 }, move(i, phase)); });
     order.forEach((a, k) => {
       const b = order[(k + 1) % N], [x1, y1] = onRing ? polar(a) : [0, 0], [x2, y2] = onRing ? polar(b) : [0, 0];
       tween(chords[k], { x1, y1, x2, y2 }, move(a, phase));
