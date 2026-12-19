@@ -2210,7 +2210,12 @@ function initGraph() {
       if (selected === s.node) openNode(s.node);
       else { select(s.node); focusOn(s.node); }
     }));
-  zoom = d3.zoom().scaleExtent([0.04, 8]).on('zoom', e => { view = e.transform; if (!raf) draw(); });
+  // Touch screens follow a tap with emulated mouse events; the zoom would read that mousedown as a pan and stop the zoom-in.
+  let lastTouch = 0;
+  canvas.addEventListener('touchend', () => { lastTouch = performance.now(); }, { passive: true, capture: true });
+  zoom = d3.zoom().scaleExtent([0.04, 8])
+    .filter(e => (!e.ctrlKey || e.type === 'wheel') && !e.button && !(e.type === 'mousedown' && performance.now() - lastTouch < 800))
+    .on('zoom', e => { view = e.transform; if (!raf) draw(); });
   sel.call(zoom).on('dblclick.zoom', null);
   sel.on('mousemove', e => {
     if (dragging) return;
