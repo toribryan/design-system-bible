@@ -1974,7 +1974,7 @@ function draw() {
   // A label is skipped if it would cover another label or a dot.
   const placed = [], dots = [];
   for (const n of G.nodes) if (shown(n) && fade(n.h) > 0.5) { const r = grown(n); dots.push([n.x - r, n.y - r, n.x + r, n.y + r, n]); }
-  const hits = (box, list, own) => list.some(o => o[4] !== own && box[0] < o[2] + pad && box[2] + pad > o[0] && box[1] < o[3] + pad && box[3] + pad > o[1]);
+  const hits = (box, list, own) => list.some(o => (!own || o[4] !== own) && box[0] < o[2] + pad && box[2] + pad > o[0] && box[1] < o[3] + pad && box[3] + pad > o[1]);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   ctx.fillStyle = colors.ink;
