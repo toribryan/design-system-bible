@@ -16,7 +16,7 @@
 <link rel="alternate" type="text/markdown" href="/design-system-bible.md" title="The Design System Bible as Markdown">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@500..700&family=Instrument+Sans:ital,wght@0,400..600;1,400..500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@500..700&family=Geist:wght@400..600&display=swap">
 <style>
 /* Soft black and white: warm grays, light rules, small radii. */
 :root {
@@ -33,7 +33,7 @@
   --r-md: 8px;
   --r-lg: 14px;
   --display: "Syne", "Helvetica Neue", Arial, sans-serif;
-  --sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Geist", "Helvetica Neue", Arial, sans-serif;
   --code: ui-monospace, "SF Mono", Menlo, monospace;
   --measure: 700px;
   --head: 56px;
@@ -1824,7 +1824,7 @@ function draw() {
   ctx.fillStyle = colors.ink;
   for (const { n, a, rank } of cands) {
     const big = (n === hover || n === selected) && k < 1, ls = big ? 1 / k : ns, size = (12 + n.r / 4) * ls;
-    ctx.font = `${n.g > 0.5 ? 600 : 400} ${size}px "Instrument Sans", Arial, sans-serif`;
+    ctx.font = `${n.g > 0.5 ? 600 : 400} ${size}px Geist, Arial, sans-serif`;
     const w = ctx.measureText(n.label).width, h = size * 1.2;
     const x = n.x, y = n.y + grown(n) + 5 * ls + (still ? 0 : 6 * n.g / k), box = [x - w / 2, y, x + w / 2, y + h];
     if (hits(box, placed) || (rank > 1 && hits(box, dots, n))) continue;
@@ -2095,6 +2095,7 @@ function initGraph() {
   $('#zoom-out').addEventListener('click', () => zoomBy(1 / 1.4));
   $('#zoom-fit').addEventListener('click', () => fitView(450));
 
+  if (document.fonts) document.fonts.ready.then(() => draw());
   try { if (localStorage.getItem('dsb.graphHint')) graphNote.classList.add('done'); } catch (e) {}
   graphNote.textContent = coarse.matches
     ? 'Tap a dot to zoom in on it, tap again to read. Pinch to zoom.'
