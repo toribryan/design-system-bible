@@ -1669,8 +1669,7 @@ function buildGraph() {
   }
 
   for (const n of nodes) {
-    const d = Math.sqrt(n.deg);
-    n.r = n.kind === 'part' ? 7 + d * 0.9 : n.kind === 'section' ? 3 + d * 0.6 : 2.4 + d * 0.55;
+    n.r = Math.max(4, Math.min(2 * Math.sqrt(n.deg + 1), 18));
     if (n.label.length > 34) n.label = n.label.slice(0, 32).trim() + '…';
   }
   const adj = new Map(nodes.map(n => [n.id, new Set([n.id])]));
@@ -1698,7 +1697,7 @@ function sizeCanvas() {
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = matchMedia('(pointer: coarse)');
-let dim = 0, iso = 0, dragging = false, leaveTimer = 0, raf = 0, last = 0;
+let dim = 0, dragging = false, leaveTimer = 0, raf = 0, last = 0;
 
 const shown = n => !hiddenKinds.has(n.kind);
 
@@ -1707,9 +1706,9 @@ function nodeAt(x, y) {
   const [wx, wy] = view.invert([x, y]);
   let best = null, bd = Infinity;
   for (const n of G.nodes) {
-    if (!shown(n) || (selected && !G.adj.get(selected.id).has(n.id))) continue;
+    if (!shown(n)) continue;
     const d = Math.hypot(n.x - wx, n.y - wy);
-    const reach = Math.max(n.r + 4 / view.k, 12 / view.k) + (n === hover ? 8 / view.k : 0);
+    const reach = Math.max(n.r / Math.sqrt(view.k) + 4 / view.k, 12 / view.k) + (n === hover ? 8 / view.k : 0);
     if (d <= reach && d < bd) { bd = d; best = n; }
   }
   return best;
@@ -1725,7 +1724,7 @@ function setHover(n, now) {
 }
 
 // Eases every highlight value toward its target. Rising values settle in about 150ms, falling ones in about 250ms.
-// A selection isolates its node: everything it does not connect to fades out, and hovering no longer moves the focus.
+// The focus is the selection, or the hovered dot when nothing is selected: it and its links stay, and the rest fades back.
 function step(dt) {
   const focus = selected || hover;
   const ease = (v, to) => v + (to - v) * (1 - Math.exp(-dt / (to > v ? 50 : 80)));
@@ -1739,9 +1738,6 @@ function step(dt) {
   const to = focus ? 1 : 0, d = ease(dim, to);
   dim = Math.abs(to - d) < 0.002 ? to : d;
   if (dim !== to) moving = true;
-  const io = selected ? 1 : 0, i = ease(iso, io);
-  iso = Math.abs(io - i) < 0.002 ? io : i;
-  if (iso !== io) moving = true;
   for (const n of G.nodes) { move(n, 'h', near && near.has(n.id) ? 1 : 0); move(n, 'g', n === hover || n === selected ? 1 : 0); }
   for (const l of G.links) move(l, 'h', focus && (l.source === focus || l.target === focus) ? 1 : 0);
   return moving;
@@ -1770,9 +1766,13 @@ function draw() {
   ctx.translate(view.x, view.y);
   ctx.scale(k, k);
 
+  // After Obsidian's graph: lines stay 1px on screen, dots and labels grow with the square root of the zoom,
+  // labels fade in between 0.5x and 1x, and a focus dims everything it does not touch to 0.2.
+  // A focus's own lines stay light gray and its neighbors turn light gray until hovered, so the names carry it.
+  const ns = 1 / Math.sqrt(k), fade = v => 1 - 0.8 * dim * (1 - v);
   ctx.lineWidth = 1 / k;
   ctx.strokeStyle = colors.rule;
-  ctx.globalAlpha = (1 - 0.6 * dim) * (1 - iso);
+  ctx.globalAlpha = fade(0);
   ctx.beginPath();
   const lit = [];
   for (const l of G.links) {
@@ -1782,57 +1782,50 @@ function draw() {
   }
   ctx.stroke();
   for (const l of lit) {
-    ctx.globalAlpha = (1 - 0.6 * dim) * (1 - l.h) * (1 - iso);
+    ctx.globalAlpha = fade(l.h);
     ctx.strokeStyle = colors.rule;
-    ctx.lineWidth = 1 / k;
     ctx.beginPath(); ctx.moveTo(l.source.x, l.source.y); ctx.lineTo(l.target.x, l.target.y); ctx.stroke();
-    ctx.globalAlpha = l.h;
-    ctx.strokeStyle = colors.accent;
-    ctx.lineWidth = 1.3 / k;
-    ctx.stroke();
   }
 
-  const grown = n => n.r * (1 + (still ? 0 : 0.25 * n.g));
+  const grown = n => n.r * ns * (1 + (still ? 0 : 0.15 * n.g));
   for (const n of G.nodes) {
     if (!shown(n)) continue;
-    const rest = n.kind === 'part' ? 1 : n.kind === 'section' ? 0.7 : 0.8;
-    const faint = 0.15 * (1 - iso);
-    ctx.globalAlpha = rest * (1 - dim) + dim * (faint + (1 - faint) * n.h);
-    if (ctx.globalAlpha < 0.01) continue;
-    ctx.fillStyle = n.kind === 'component' ? colors['ink-3'] : colors.ink;
+    const soft = n.g < 0.5 && n.h > 0.5 && dim > 0.5;
+    ctx.globalAlpha = fade(n.h) * (soft ? 0.45 : 1);
+    ctx.fillStyle = n.g > 0.5 ? colors.ink : soft ? colors['ink-3'] : colors['ink-2'];
     ctx.beginPath(); ctx.arc(n.x, n.y, grown(n), 0, Math.PI * 2); ctx.fill();
   }
   if (selected && shown(selected)) {
     ctx.globalAlpha = 1;
     ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = 1.5 / k;
+    ctx.lineWidth = 1.2 / k;
     ctx.beginPath(); ctx.arc(selected.x, selected.y, grown(selected) + 4 / k, 0, Math.PI * 2); ctx.stroke();
   }
 
-  const scale = Math.min(Math.max(k, 0.85), 1.5) / k, pad = 3 * scale;
+  const textAlpha = Math.min(1, Math.max(0, Math.log2(k) + 1)), pad = 4 / k;
   const cands = [];
   for (const n of G.nodes) {
     if (!shown(n)) continue;
-    const part = n.kind === 'part';
-    const rest = part ? 1 : Math.min(1, Math.max(0, (k - (n.kind === 'section' ? 0.9 : 1.4)) / 0.4));
-    const a = rest * (1 - dim) + dim * Math.max(n.h, part ? 0.15 * (1 - iso) : 0);
+    const a = n === hover || n === selected ? 1 : Math.max(textAlpha, dim * n.h) * fade(n.h);
     if (a < 0.03) continue;
-    const rank = n === selected ? 0 : n === hover ? 1 : dim > 0.5 && n.h > 0.5 ? 2 : part ? 3 : n.kind === 'section' ? 4 : 5;
-    cands.push({ n, a, rank });
+    cands.push({ n, a, rank: n === selected ? 0 : n === hover ? 1 : n.h > 0.5 ? 2 : 3 });
   }
   cands.sort((p, q) => p.rank - q.rank || q.n.deg - p.n.deg);
-  const placed = [];
+  // A label is skipped if it would cover another label or a dot.
+  const placed = [], dots = [];
+  for (const n of G.nodes) if (shown(n) && fade(n.h) > 0.5) { const r = grown(n); dots.push([n.x - r, n.y - r, n.x + r, n.y + r, n]); }
+  const hits = (box, list, own) => list.some(o => o[4] !== own && box[0] < o[2] + pad && box[2] + pad > o[0] && box[1] < o[3] + pad && box[3] + pad > o[1]);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  for (const { n, a } of cands) {
-    const part = n.kind === 'part', bold = part || n.g > 0.5, size = (part ? 13 : 11.5) * scale;
-    ctx.font = `${bold ? 600 : 400} ${size}px ${part ? 'Syne' : '"Instrument Sans"'}, Arial, sans-serif`;
-    const w = ctx.measureText(n.label).width, h = size * 1.2, r = grown(n) + (n === selected ? 4 / k : 0), gap = 4 * scale;
-    const x = n.x, y = n.y + r + gap + (still ? 0 : (1 - a) * 3 * scale), box = [x - w / 2, y, x + w / 2, y + h];
-    if (placed.some(o => box[0] < o[2] + pad && box[2] + pad > o[0] && box[1] < o[3] + pad && box[3] + pad > o[1])) continue;
+  ctx.fillStyle = colors.ink;
+  for (const { n, a, rank } of cands) {
+    const big = (n === hover || n === selected) && k < 1, ls = big ? 1 / k : ns, size = (12 + n.r / 4) * ls;
+    ctx.font = `${n.g > 0.5 ? 600 : 400} ${size}px "Instrument Sans", Arial, sans-serif`;
+    const w = ctx.measureText(n.label).width, h = size * 1.2;
+    const x = n.x, y = n.y + grown(n) + 5 * ls + (still ? 0 : 6 * n.g / k), box = [x - w / 2, y, x + w / 2, y + h];
+    if (hits(box, placed) || (rank > 1 && hits(box, dots, n))) continue;
     placed.push(box);
     ctx.globalAlpha = a;
-    ctx.fillStyle = bold ? colors.ink : colors['ink-2'];
     ctx.fillText(n.label, x, y);
   }
   placePop();
@@ -1875,7 +1868,7 @@ function fitView(ms = 0) {
   const r = safeRect(), vis = G.nodes.filter(shown);
   const xs = vis.map(n => n.x), ys = vis.map(n => n.y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const k = Math.min((r.x1 - r.x0) / (x1 - x0 + 80), (r.y1 - r.y0) / (y1 - y0 + 80), 1.2);
+  const k = Math.min((r.x1 - r.x0) / (x1 - x0 + 120), (r.y1 - r.y0) / (y1 - y0 + 120), 1.2);
   moveView(d3.zoomIdentity.translate((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2), ms);
 }
 
@@ -1922,7 +1915,7 @@ function wantPop(n) {
 
 function placePop() {
   if (!popNode) return;
-  const [x, y] = view.apply([popNode.x, popNode.y]), r = popNode.r * view.k + 14, w = pop.offsetWidth, h = pop.offsetHeight;
+  const [x, y] = view.apply([popNode.x, popNode.y]), r = popNode.r * Math.sqrt(view.k) + 14, w = pop.offsetWidth, h = pop.offsetHeight;
   const edge = panel.hidden || W <= 600 ? W - 12 : W - panel.offsetWidth - 28;
   const left = x + r + w <= edge ? x + r : x - r - w;
   const top = Math.min(Math.max(y - h / 2, 12), H - h - 12);
@@ -2021,22 +2014,20 @@ function initGraph() {
   G = buildGraph();
   readColors();
   sim = d3.forceSimulation(G.nodes)
-    .force('link', d3.forceLink(G.links).id(d => d.id)
-      .distance(l => l.kind === 'tree' ? (l.target.kind === 'part' ? 140 : 72) : 110)
-      .strength(l => l.kind === 'tree' ? 0.6 : 0.03))
-    .force('charge', d3.forceManyBody().strength(d => d.kind === 'part' ? -480 : -120).distanceMax(600))
-    .force('collide', d3.forceCollide(d => d.r + (d.kind === 'component' ? 6 : 10)))
-    .force('x', d3.forceX().strength(0.03))
-    .force('y', d3.forceY().strength(0.03))
+    .force('link', d3.forceLink(G.links).id(d => d.id).distance(250))
+    .force('charge', d3.forceManyBody().strength(-1000).distanceMin(30))
+    .force('collide', d3.forceCollide(60).strength(0.5))
+    .force('x', d3.forceX().strength(0.14))
+    .force('y', d3.forceY().strength(0.14))
     .stop();
-  for (let i = 0; i < 260; i++) sim.tick();
+  for (let i = 0; i < 300; i++) sim.tick();
   sim.on('tick', () => { if (!raf) draw(); });
 
   const sel = d3.select(canvas);
   sel.call(d3.drag().container(canvas)
     .subject(e => { const n = nodeAt(e.x, e.y); return n && { node: n, x: view.applyX(n.x), y: view.applyY(n.y) }; })
     .on('start', e => {
-      if (!e.active) sim.alphaTarget(0.2).restart();
+      if (!e.active) sim.alphaTarget(0.3).restart();
       dragging = true;
       e.subject.moved = false;
       e.subject.node.fx = e.subject.node.x; e.subject.node.fy = e.subject.node.y;
@@ -2055,7 +2046,7 @@ function initGraph() {
       if (selected === s.node) openNode(s.node);
       else { select(s.node); focusOn(s.node); }
     }));
-  zoom = d3.zoom().scaleExtent([0.15, 5]).on('zoom', e => { view = e.transform; if (!raf) draw(); });
+  zoom = d3.zoom().scaleExtent([0.04, 8]).on('zoom', e => { view = e.transform; if (!raf) draw(); });
   sel.call(zoom).on('dblclick.zoom', null);
   sel.on('mousemove', e => {
     if (dragging) return;
