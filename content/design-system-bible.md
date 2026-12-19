@@ -875,6 +875,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** single-open vs. multiple-open; bordered vs. flush; collapsed, expanded, hover, focus, disabled.
 - **Accessibility:** each header is a `button` inside a heading element, with `aria-expanded` and `aria-controls`. Enter/Space toggles; Up/Down/Home/End between headers is optional. See [APG Accordion](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/).
 - **Pitfalls:** making the whole panel area clickable; animating height so slowly it feels broken; nesting accordions inside accordions; collapsing everything by default when one section is what everyone needs.
+- **Writing it:** headers that predict what's inside, with the keyword first ("Refunds and returns", not "What happens if I want to send something back?"). Sentence case, no "Click to expand".
+- **Test it:** a title long enough to wrap two lines (the chevron stays top-aligned); a translated title 40% longer; a panel holding a table or form; ten items with three open; open and closed states side by side in dark mode, where a tint may vanish.
+- **Related:** [Disclosure](#component-a-z.disclosure) for a single show/hide; [Tabs](#component-a-z.tabs) when sections are peers and only one is read at a time.
+
+**Field notes**
+
+- Chevron placement is a meaning choice. A trailing chevron reads as "more here"; a leading chevron that turns from right to down reads as an outline or tree and gives the titles one clean left edge. Pick one for the whole system.
+- Rotate the same chevron rather than swapping icons. 180° (down to up) says open and closed; 90° (right to down) says parent and child, which suits nested content better.
+- Inset the panel so its text lines up with the title text, not the chevron. Then title and content read as one column.
+- The chevron is too small to scan in a long list, so change something else on open too: title weight, a background tint, or the divider.
+- Flush accordions need a divider above the first item and below the last, or the stack looks unfinished where it meets the page.
+- The hover tint and hit area span the full row, not just the words.
+- In Figma, make the item one component with an `Expanded` boolean and the panel as a slot inside auto layout, so collapsing an item reflows the whole stack.
+- **Across systems:** GOV.UK adds a "Show all sections" toggle and remembers open sections for the session. Carbon lets the chevron sit at the start or end. Polaris ships only a low-level Collapsible and leaves the stack to you.
 
 * **Composition:** Root → Item → Header → Trigger, plus Content. The header is a real heading so its level can be set per page.
 
@@ -914,6 +928,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** info, success, warning, danger (sometimes neutral); dismissible or not; with or without title.
 - **Accessibility:** if it appears dynamically and is urgent, use `role="alert"` (assertive) or `role="status"` (polite). Static alerts present on load need no live role. Carry status in the icon and text, not color alone. See [APG Alert](https://www.w3.org/WAI/ARIA/apg/patterns/alert/).
 - **Pitfalls:** stacking several alerts so none stand out; using `role="alert"` for everything so screen readers interrupt constantly; vague text ("Something went wrong") with no next step.
+- **Writing it:** lead with the outcome in the title ("Payment failed", "Changes not saved") and put the cause and the fix in the body ("Your card was declined. Try another card or contact your bank."). Skip the title when the body is one short sentence, and name actions with a verb ("Update card"), never "Click here".
+- **Test it:** a German title that wraps to two lines beside the icon and the dismiss button; every tone on a dark surface and inside a tinted card; two alerts stacked in the same form; the alert at 320px with an action button; a one-line alert and a title-plus-body alert side by side.
+- **Related:** [Banner](#component-a-z.banner) for messages about the whole app; [Toast](#component-a-z.toast) for brief feedback after an action; [Empty state](#component-a-z.empty-state) when there's no content to show.
+
+**Field notes**
+
+- Align the icon to the first line of text, not the vertical center of the box. When the body wraps to three lines, a centered icon floats in the middle and reads as decoration.
+- Subtle alerts are the default for a reason. A tinted background around 8 to 12% of the tone color, with a darker text and icon, stays readable; a solid red block competes with the page's primary button.
+- Use a 1px border or a 3 to 4px left accent bar in the tone color so the alert still separates from the page in dark mode, where tinted backgrounds lose contrast against dark surfaces.
+- Text inside a tinted alert should stay the regular foreground color; only the icon and border carry the tone. Colored body text at small sizes usually fails contrast, especially yellow and green.
+- Warning yellow is the hardest tone. Use a dark amber for the icon and a pale cream background, never yellow text, and check it on both themes.
+- Put inline actions as small secondary or text buttons below the body, left aligned with the text column, not the icon. One action is ideal, two is the limit.
+- In Figma, tone and variant (subtle, solid, outline) are variants; title, actions and dismiss are booleans; title and body are text properties and the icon is an instance swap. Auto layout with fill width, so the alert stretches to its container.
+- **Across systems:** systems split in-page messages from page-level ones under different names. Atlassian has Section message for inline and Banner for the top of the screen, GOV.UK has Notification banner plus a separate Warning text, and Polaris uses its Banner for both. When names collide across systems, define yours by placement, not by color.
 
 * **Composition:** Root with Title, Description and Actions parts, so actions can be any buttons.
 
@@ -946,6 +974,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** sizes (often 4–6), shape, with status dot (online, away), avatar group with an overflow "+3".
 - **Accessibility:** give the image alt text with the name, or empty alt when the name is shown next to it. Status dots need a text equivalent.
 - **Pitfalls:** initials colors that fail contrast; broken-image flashes before the fallback loads; avatar groups where the overflow count isn't reachable by keyboard.
+- **Writing it:** initials come from the first and last name, two letters max ("AL" for Ada Lovelace), and one letter for single names or organizations. The overflow chip reads "+3", and its tooltip or popover lists the hidden names in full.
+- **Test it:** every size with a photo, initials and the fallback icon side by side; a light photo and a dark photo on both a light and dark surface; a group of 2 and a group of 12 with overflow; a status dot on the smallest size; names with one character, emoji, or non-Latin scripts for the initials.
+- **Related:** [Icon](#component-a-z.icon) for objects rather than people; [Badge](#component-a-z.badge) for the count or dot attached to the avatar; [Tag](#component-a-z.tag) when a person is a removable selection.
+
+**Field notes**
+
+- Use a common size scale like 16, 24, 32, 40, 48, 64. Below 24px initials stop being legible, so switch to one letter or the generic icon there.
+- Add a 1px inner border at around 10% black (or 10% white in dark mode). A white photo on a white page otherwise has no edge.
+- Pick initials backgrounds from a fixed set of 6 to 8 colors, hashed from the user id so a person keeps their color everywhere. Check each one passes contrast with its initials in both themes.
+- Size the status dot to about 25 to 30% of the avatar's diameter and cut a 2px ring in the page background color around it, so it reads against any photo.
+- In a group, overlap by about 25% of the diameter and give each avatar a 2px ring in the surface color. Stack the first item on top so the leftmost face is fully visible.
+- Circles mean people, rounded squares mean things (teams, organizations, bots, projects). Holding that rule lets people tell a user from a workspace at a glance in mixed lists.
+- In Figma, size and shape are variants; content type (image, initials, icon) is a variant or instance swap; status is a boolean with a nested dot instance. Use an image fill on the frame, and give the group component a slot so designers can add any number of avatars.
+- **Across systems:** Atlassian gives Avatar a circle for people and a square for containers such as projects. Fluent treats presence as its own badge that sits on the avatar. The shared lesson is to keep identity and status as separate pieces you can combine.
 
 * **Composition:** Root → Image + Fallback, so the fallback shows while loading or on error. AvatarGroup wraps any number of avatars.
 
@@ -982,6 +1024,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** tones (neutral, info, success, warning, danger), solid vs. subtle, dot vs. count, max count ("99+").
 - **Accessibility:** a count on an icon needs the meaning in the accessible name ("Notifications, 3 unread"), not just "3". Dots need visually hidden text.
 - **Pitfalls:** badges everywhere so nothing stands out; confusing Badge with Tag; color-only meaning.
+- **Writing it:** counts cap at the system's max ("99+") and status labels stay one or two words in sentence case ("New", "Beta", "Past due"). Don't add units inside the badge; the context already says what's being counted.
+- **Test it:** counts of 1, 9, 10, 99 and 999 on the same icon; the badge on the smallest icon button and on an avatar; every tone on dark mode and on a brand-colored header; a nav list where every item has a badge; a German status label like "Überfällig" in a narrow table cell.
+- **Related:** [Tag](#component-a-z.tag) for removable or interactive labels; [Chip](#component-a-z.chip) for filters and selections; [Avatar](#component-a-z.avatar) when the badge marks a person's status.
+
+**Field notes**
+
+- A count badge should be a pill with a minimum width equal to its height, so "1" is a circle and "12" stretches. A 16px height with 4px horizontal padding fits two digits at 11 or 12px type.
+- Use tabular figures in counts so the badge doesn't jitter in width as the number ticks from 11 to 10.
+- Anchor the badge so its center sits on the corner of the icon's bounding box, not the button's. On a 40px button with a 20px icon, pinning to the button corner leaves it floating in space.
+- A dot is 6 to 8px. Cut a 2px ring in the surface color around dots and counts so they separate from the icon underneath.
+- Reserve solid red for counts that need attention (unread, errors). Neutral counts, like items in a folder, should be subtle gray so the red ones still mean something.
+- Status badges in tables read better as subtle (tinted background, dark text) than solid. A column of solid green and red pills is louder than the data.
+- In Figma, tone, variant (solid, subtle) and type (dot, count, label) are variants; the number or label is a text property. Use auto layout with hug width and a min width so counts grow without breaking the shape.
+- **Across systems:** the name means different things. Material 3's badge is a small dot or count on an icon, Polaris's Badge is a status label like "Fulfilled", and Atlassian splits the two into Badge for counts and Lozenge for status. Decide which one your Badge is and name the other something else.
 
 * **Composition:** usually anchored to another element; Badge.Anchor positions it at the corner.
 
@@ -1014,6 +1070,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** info, warning, danger, promotional; persistent vs. dismissible (and whether dismissal is remembered).
 - **Accessibility:** place it early in the DOM so it's read first; use `role="status"` or `role="alert"` only if it appears after load. The dismiss button needs a label.
 - **Pitfalls:** banner stacks that push content down; dismissals that reappear on every page; marketing banners styled like warnings.
+- **Writing it:** one sentence that says what's happening and when ("Scheduled maintenance Sunday 02:00 to 04:00 UTC."), with a time zone on any time. The action is a short link to the fix or the details ("Verify email", "See status"), never a second sentence of explanation.
+- **Test it:** the longest message translated into German at 320px with the action and dismiss; two banners stacked above the header; every tone in dark mode next to the header color; a banner on a page with a sticky header while scrolling; a promo banner beside a warning to check they look different.
+- **Related:** [Alert](#component-a-z.alert) for messages about one part of the page; [Toast](#component-a-z.toast) for temporary feedback; [Header](#component-a-z.header) for the persistent bar it sits above.
+
+**Field notes**
+
+- Keep it to a single line on desktop, around 40 to 48px tall. A banner that grows to three lines is pushing a paragraph that belongs on a page it links to.
+- Center the content on wide marketing pages, but left align it with the app's content column in a product. Centered text in an app looks like an ad.
+- Pick whether the banner scrolls away or sticks with the header, and keep that consistent. Sticky banners plus a sticky header can eat 120px of a laptop screen.
+- Show one banner at a time and queue the rest by priority. If two must show, collapse them into "2 notices" with a way to expand.
+- Promotional banners should use a brand or neutral color, never a warning tone. Once people learn yellow means "sales pitch", they skip the real warnings.
+- On mobile, let the message wrap to two lines and move the action below it, or drop the icon. The dismiss button stays at least 44px wide even when the bar is short.
+- In Figma, tone is a variant; icon, action and dismiss are booleans; message and action label are text properties. Set the frame to fill width so it stretches across any page frame.
+- **Across systems:** Atlassian keeps Banner for the top of the screen and uses Section message for inline. GOV.UK's Notification banner sits at the top of the main content, and Polaris uses one Banner for both page-level and in-card messages. Systems that separate placements by name get fewer banners used for local errors.
 
 * **Composition:** a single component whose children are the message, with an Action part; the app shell places it above the header.
 
@@ -1044,6 +1114,19 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** truncated middle (with an overflow menu) for deep trails; with or without the current page shown.
 - **Accessibility:** a `nav` with `aria-label="Breadcrumb"` containing an ordered list; the current item has `aria-current="page"`. Separators are decorative (CSS or `aria-hidden`). See [APG Breadcrumb](https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/).
 - **Pitfalls:** showing history instead of hierarchy; tiny tap targets on mobile; separators read aloud as "slash slash".
+- **Writing it:** each item uses the destination page's title, shortened only if it's a well-known short form ("Settings", not "Account settings and preferences"). The current page matches the H1 so people see where they've landed.
+- **Test it:** a six-level trail at 320px; one very long product name in the middle that needs truncating; a German trail on a narrow sidebar layout; the breadcrumb in dark mode above a page title; a trail of two items to see if it's still worth showing.
+- **Related:** [Navigation](#component-a-z.navigation) for moving between top-level sections; [Link](#component-a-z.link) for one-off links in text; [Tabs](#component-a-z.tabs) for switching views within the same page.
+
+**Field notes**
+
+- Use a quiet separator like a chevron or slash at the secondary text color, with 4 to 8px of space each side. A bold arrow makes the trail look like a process flow.
+- Set the breadcrumb one step smaller than body text (often 13 or 14px) in a muted color, and the current page in the default text color. It's a wayfinding aid, so it shouldn't compete with the H1 below it.
+- Place it directly above the page title, left aligned with it, with 8 to 12px between them. Floating it in the header separates it from the page it describes.
+- Truncate long items with an ellipsis at around 160 to 200px and show the full title on hover. Never truncate the first item; it's the anchor people orient from.
+- On mobile, many products collapse the trail to just the parent ("< Projects") as a back link. That's usually more useful than a squeezed trail.
+- In Figma, build the item as one component with a state variant (link, current) and a text property, then compose the trail with auto layout and a slot. Avoid a variant per item count; you'll end up with 8 variants that still don't fit.
+- **Across systems:** GOV.UK breadcrumbs have an option to collapse to the first and last items on mobile. Polaris dropped breadcrumbs from its page header in favor of a single back arrow, and Apple platforms mostly use back navigation, with the macOS path control as the closest match. Use breadcrumbs only when the hierarchy is deep and people arrive mid-tree.
 
 * **Composition:** Root (nav + ol) → Item → Link, with `render`/`asChild` so the router's link can be used.
 
@@ -1076,6 +1159,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** emphasis (primary, secondary, tertiary/ghost, link-style), tone (default, danger), sizes, icon positions, full-width. States: default, hover, focus-visible, active, disabled, loading, and toggled (see Toggle button).
 - **Accessibility:** use a native `button` (`type="button"` unless it submits). Enter and Space activate. Loading should keep the button's width and announce progress; prefer `aria-disabled` with an explanation over a silent `disabled` when people need to learn why. See [APG Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/).
 - **Pitfalls:** more than one primary per view; vague labels ("OK", "Submit"); `div` buttons; disabled buttons with no reason given; hit areas under 24px.
+- **Writing it:** verb plus object ("Create project", "Send invite"), sentence case, two or three words. The confirm button repeats the verb in the dialog title, so "Delete file?" gets "Delete", never "Yes" or "OK".
+- **Test it:** the longest label translated into German; the smallest size with an icon on each side; every variant on a dark and on a brand-colored surface; loading beside a normal button so the width holds; a row of three buttons to check one clear primary.
+- **Related:** [Link](#component-a-z.link) for navigation; [Icon button](#component-a-z.icon-button) when there's no visible label; [Toggle button](#component-a-z.toggle-button) for on and off; [Button group](#component-a-z.button-group) for related actions.
+
+**Field notes**
+
+- Optical padding: a side with an icon looks heavier, so trim it by 2 to 4px (16px on the label side, 12px on the icon side). Equal padding looks lopsided.
+- Size the icon to the text, not the box. A 16px icon beside 14px text, centered on the text's x-height, sits right; centering on the box often looks low.
+- Match button heights to input heights at every size (32, 40, 48 is common) so a button and a field line up in a form row or toolbar without nudging.
+- Give buttons a minimum width (around 64 to 80px). Without it "OK" shrinks into something that looks like a chip.
+- Build hover and pressed as a state layer, a translucent overlay of the label color (Material uses 8% and 10%), instead of hand-picking colors for each variant. Every tone and theme gets consistent states for free.
+- Save the red filled button for the final confirm. A red Delete on every row shouts; use a neutral button or red text in a menu until the moment of commitment.
+- Button order is a platform convention. macOS, iOS and most web systems put the primary action on the right; Windows puts it on the left. On mobile, stacked buttons put the primary on top, or at the bottom within thumb reach on full-width sheets.
+- In Figma, the label is a text property, icons are instance swaps behind booleans, and only variant, size and state are variants. Auto layout hugs the content with a minimum width set.
+- **Across systems:** most mature systems keep emphasis and meaning on separate axes. Carbon has primary, secondary, tertiary, ghost and danger; Polaris uses `variant` plus `tone="critical"`; Material 3 has five emphasis levels (filled, tonal, elevated, outlined, text). Fewer levels is easier to govern.
 
 * **Composition:** a single element; icons go in props, not free-form children, so spacing stays consistent.
 
@@ -1111,6 +1209,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** attached vs. spaced, horizontal vs. vertical, split button.
 - **Accessibility:** a plain group can use `role="group"` with a label. If it behaves like a toolbar (arrow keys move between buttons), use the Toolbar pattern instead.
 - **Pitfalls:** button order that changes between dialogs (pick one convention for primary placement and keep it); too many buttons instead of an overflow menu.
+- **Writing it:** labels in a group share a grammar, all verbs or all nouns ("Save", "Save as draft"), and the menu items of a split button are variations of the main action's verb. Avoid "More" as a split trigger label; use the chevron with an accessible name.
+- **Test it:** three buttons translated into German at 320px to see where it wraps or stacks; the attached style in dark mode and on a colored toolbar; a split button with a ten-item menu; one disabled button in the middle of an attached group; the smallest size next to an input of the same size.
+- **Related:** [Segmented control](#component-a-z.segmented-control) when one option is selected; [Toolbar](#component-a-z.toolbar) for a larger set of tools; [Toggle button](#component-a-z.toggle-button) for on and off states.
+
+**Field notes**
+
+- Spaced groups use 8px between buttons at medium size and 12px at large. Less than 8px and the buttons start to read as one control; more than 16px and they stop reading as a group.
+- In an attached group, the outer corners keep the radius and the inner ones go to zero. Overlap borders by 1px so seams don't double up into 2px lines.
+- On hover or focus in an attached group, raise that button above its neighbors so its border and focus ring draw fully on all four sides.
+- The split button's chevron segment is square (width equals height) with a 1px divider. Don't add the divider in a solid button using the page background; use a slightly darker shade of the fill so it holds in dark mode.
+- Give a group one primary at most. Save plus Cancel is primary plus secondary, never two primaries.
+- At narrow widths, stack the group vertically at full width, with the primary on top (or at the bottom in sheets where thumbs reach). Don't let buttons wrap to a second line of uneven widths.
+- In Figma, use auto layout with spacing as the attached/spaced switch, and a slot for the buttons so designers drop in any Button instance. Make attached position (first, middle, last, only) a variant on the Button itself so corners stay correct.
+- **Across systems:** Carbon's button set puts paired buttons edge to edge, and in modals they span the full footer. Spectrum's ButtonGroup switches to vertical when buttons don't fit, and Material 3's newer button groups include a connected style. All three agree the group should decide layout and spacing, not each button.
 
 * **Composition:** wraps Buttons; a split button is a Button plus a Dropdown menu trigger inside an attached group.
 
@@ -1149,6 +1261,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** single date, range, multiple dates; one or two months; day states: today, selected, in range, range start/end, disabled, outside month, focused.
 - **Accessibility:** a `grid` with arrow keys moving by day, Page Up/Down by month, Home/End to week start/end. Each day's accessible name is the full date. Announce month changes. See [APG Date picker dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/).
 - **Pitfalls:** week start fixed to Sunday regardless of locale; disabled days with no explanation; tiny cells on mobile.
+- **Writing it:** the heading shows the month and year in full ("March 2027"), weekday labels use the locale's short or single-letter forms ("Mo", "Tu" or "M", "T"), and unavailable days explain why in a tooltip or footer note ("Fully booked"). Footer buttons say "Today" and "Clear".
+- **Test it:** a month that spans six weeks beside one that spans four, to check the height doesn't jump; range selection across two months; a German or Finnish month name in the header at the smallest size; dark mode with today, selected, in-range and disabled all visible at once; the calendar at 320px with 44px cells.
+- **Related:** [Date picker](#component-a-z.date-picker) for a field that opens a calendar; [Input](#component-a-z.input) when typing the date is faster; [Table](#component-a-z.table) for schedules with real data in each cell.
+
+**Field notes**
+
+- Always render six rows. Months take four, five or six weeks, and a grid that changes height makes the footer jump as people page through months.
+- Day cells at 36 to 40px on desktop and 44px or larger on touch. Keep the selected circle smaller than the cell so a range strip can run behind it.
+- Today gets a ring or a dot under the number, never a fill. Fill is reserved for selection, and when today is selected the two treatments must still combine visibly.
+- In a range, the start and end are filled circles and the days between sit on a tinted strip 20 to 30% of the accent. Square off the strip where it meets the start and end, and cap it at week edges so it doesn't wrap visually.
+- Outside-month days in a muted color help with range selection across months. Hide them entirely in multi-month views, or they appear twice.
+- Disabled days need more than lowered opacity on a light theme; strike through or remove the hover state too, or people think they're just faint.
+- In Figma, build the day cell as a component with a state variant (default, today, selected, range start, middle, end, disabled, outside), then a grid of cells in auto layout. Build one month frame and duplicate it; don't make a variant per month.
+- **Across systems:** Material 3 offers docked and modal date pickers with a text input mode, and Apple's date picker has compact, inline and wheels styles. Both treat the grid as one of several ways in, which is a reminder that a calendar alone is rarely the fastest entry method.
 
 * **Composition:** Root → Header (Prev, Heading, Next) + Grid → Cell. Cells accept a render function so apps can add prices or dots.
 
@@ -1183,6 +1309,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** elevated, outlined, filled; static vs. clickable (whole card is a link); horizontal vs. vertical; selected, hover, focus.
 - **Accessibility:** for a clickable card, make the title the real link and stretch its hit area with CSS, so screen readers don't read the whole card as one link. Avoid nested interactive elements inside a fully clickable card.
 - **Pitfalls:** cards inside cards; inconsistent heights in a grid; multiple competing click targets; heading levels that skip.
+- **Writing it:** the card title is the item's name, not a description of it ("Checkout redesign", not "Project: Checkout redesign"), with metadata in a smaller line ("Updated 2 days ago"). Card actions name what they do to this item ("Open", "Duplicate"); don't repeat the title in every button.
+- **Test it:** a grid with one title running three lines and one with no image; a card with every optional part filled beside one with only a title; elevated and outlined cards in dark mode; the grid at 320px dropping to one column; selected, hover and default cards side by side.
+- **Related:** [List](#component-a-z.list) for dense items that scan in a column; [Table](#component-a-z.table) for comparing attributes; [Dialog](#component-a-z.dialog) when the card's details need focus.
+
+**Field notes**
+
+- Use either a border or a shadow, rarely both. In dark mode, shadows vanish, so elevated cards need a lighter surface color (one step up the neutral ramp) to stay separate.
+- Inner radius rule: if the card has 12px radius and 4px padding around its media, the media gets 8px. When the image is edge to edge, it takes the card's radius on the top corners only.
+- Padding of 16px on mobile and 20 to 24px on desktop is typical. Keep the gap between cards in a grid equal to or smaller than the card's padding, or the content looks loose inside the cards.
+- In grids, clamp titles to two lines and descriptions to two or three, then pin the footer to the bottom. That keeps every card the same height without fixed heights.
+- Hover on a clickable card should be subtle: the border darkens or the shadow lifts slightly, with 150 to 200ms easing. Scaling the card up looks dated and causes neighbors to overlap.
+- A selected card needs a 2px accent border plus a check or similar marker, not just a color change, since border colors are hard to see across a busy grid.
+- In Figma, build Card as a frame with slots for header, body and media, plus a variant for style and orientation. Avoid a variant per content layout; slots let product teams fill in content without detaching.
+- **Across systems:** Material 3 has elevated, filled and outlined cards. Carbon uses Tiles instead, with clickable, selectable and expandable types, and Apple's guidelines don't define a card component at all. Treat card as a surface style and let the content decide the layout.
 
 * **Composition:** Root → Media, Header (Title, Description), Body, Footer. A clickable card uses a stretched link on the title.
 
@@ -1219,6 +1359,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** single vs. multi-item, looping or not, auto-rotating or manual.
 - **Accessibility:** never auto-rotate without a pause control (and stop on hover and focus). Slides are labeled "3 of 8"; the viewport is a region with a label. See [APG Carousel](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/).
 - **Pitfalls:** auto-rotation; swipe-only navigation; indicator dots too small to tap.
+- **Writing it:** the position reads "3 of 8", not "Slide 3", and each image gets real alt text instead of "Product image 1". Captions are a short phrase under the slide, never text burned into the image, since it can't be translated or resized.
+- **Test it:** a carousel with 2 items and one with 30, to see if the dots still work; portrait and landscape images mixed in one set; the controls on a very light and a very dark image; the layout at 320px with a peek of the next slide; captions in German that wrap to two lines.
+- **Related:** [Card](#component-a-z.card) for the items inside a multi-item carousel; [Tabs](#component-a-z.tabs) when the panels have names; [Pagination](#component-a-z.pagination) for paging through long sets.
+
+**Field notes**
+
+- Show a peek of the next slide (around 10 to 20% of its width) on mobile. It tells people the row scrolls without any arrows.
+- Indicator dots stop working past about 7 to 8 items. Switch to a "3 / 12" counter or a thumbnail strip there.
+- Make dots visually 6 to 8px but give each a 24px or larger hit area. Show the active dot by width (a 16 to 24px pill) as well as color.
+- Put previous and next buttons on a solid or translucent circle with a shadow, so they read on any image. Bare chevrons disappear on busy photos.
+- Slide transitions of 300 to 400ms with an ease-out feel right. Faster feels like a jump cut, slower makes people wait between swipes.
+- Lock the slide aspect ratio (1:1, 4:3, 16:9) for the whole set. Mixed heights make the controls and everything below jump on each slide.
+- In Figma, build Slide as a slot, the viewport as a horizontal auto layout with clip content, and Indicators as a component with a count variant and an active-position property. Prototype with scroll overflow instead of a variant per slide.
+- **Across systems:** Material 3 defines several carousel layouts, such as multi-browse, hero and full-screen, with items that resize as they scroll. Many government and enterprise systems, GOV.UK included, ship no carousel at all. That gap is itself guidance: if the content matters, lay it out.
 
 * **Composition:** Root → Viewport → Slide; Prev, Next, Indicators and PlayPause are separate parts you place where you want.
 
@@ -1254,6 +1408,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** unchecked, checked, indeterminate (for "select all" with partial selection), disabled, invalid, focus.
 - **Accessibility:** native `input type="checkbox"` with a `label`. Groups use `fieldset` and `legend`. Space toggles. The label is part of the hit area. See [APG Checkbox](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/).
 - **Pitfalls:** labels that aren't clickable; negative wording ("Don't send me emails"); indeterminate used as a third user-selectable state.
+- **Writing it:** labels state the positive choice ("Send me product updates"), never the negative ("Don't send me emails"), and the legend asks the question for the group ("Notify me about"). For legal opt-ins, link the terms inside the label ("I agree to the Terms of service") rather than in a separate line.
+- **Test it:** a label in German that wraps to three lines next to the box; checked, unchecked, indeterminate, disabled and invalid in one column in both themes; a list of 30 options vs. 2; a checkbox inside a selected table row with a tinted background; the smallest size at 320px.
+- **Related:** [Radio group](#component-a-z.radio-group) for picking one option; [Switch](#component-a-z.switch) for settings that apply at once; [Chip](#component-a-z.chip) for compact multi-select filters.
+
+**Field notes**
+
+- A 16 to 20px box with a 2 to 4px radius is the norm. Keep the radius small: past about 5px it starts reading as a radio button.
+- Align the box to the first line of the label, centered on the cap height or x-height, so a label that wraps keeps the box at the top.
+- Use 8px between the box and label, and 8 to 12px between options in a vertical group. Tighter than 8px and multi-line labels blend together.
+- The unchecked border needs 3:1 contrast with the background. The common light gray border fails, which makes empty boxes invisible on tinted surfaces.
+- The check mark should be a stroked path of about 1.5 to 2px at 16px, not an icon font glyph. Draw it on with a short 100 to 150ms stroke animation, and skip the bounce.
+- Lay out options vertically, one per line. Horizontal rows of checkboxes make it hard to tell which box belongs to which label.
+- In Figma, build the box as one component with variants for state (unchecked, checked, indeterminate) and interaction (default, hover, focus, disabled, invalid), and the labeled checkbox as a wrapper with label text and a description boolean. Use a slot in the group for the options.
+- **Across systems:** GOV.UK uses large 40px boxes for easy targeting, and Apple's iOS has no checkbox at all, using switches and list checkmarks instead, while macOS keeps them. Size and even existence depend on the platform, so design checkboxes for the context people use them in.
 
 * **Composition:** single checkboxes take `label` as a prop; CheckboxGroup wraps checkboxes and owns the value array.
 
@@ -1287,6 +1455,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** filter (toggle), input (removable), choice (single select), suggestion; selected, hover, focus, disabled.
 - **Accessibility:** filter chips are toggle buttons (`aria-pressed`); removable chips need a remove button labeled "Remove \[value\]"; a set of chips that act as one control should support arrow keys. Backspace in a chip input removes the last chip.
 - **Pitfalls:** Chip, Tag and Badge used interchangeably across one product; remove "x" too small; no way to clear all.
+- **Writing it:** one or two words, sentence case, the value itself ("Open", "Under $50", "ada@example.com"), never a sentence. Filter chips name the filter and its value when the value alone is unclear ("Status: Open"), and a "Clear all" link sits after the last chip, not inside it.
+- **Test it:** a long email address and a German filter label inside a narrow chip row; zero, one and twenty applied chips, including how they wrap or scroll; selected and unselected chips side by side on a dark surface; the small size with a leading avatar and a remove button together; a row of chips at 320px wide.
+- **Related:** [Tag](#component-a-z.tag) for read-only labels; [Badge](#component-a-z.badge) for counts and status dots; [Segmented control](#component-a-z.segmented-control) when exactly one of a few views is always on.
+
+**Field notes**
+
+- Fully rounded corners read as removable or selectable; a 4 to 6px radius reads as a static label. Give Chip and Tag different shapes so people can tell them apart before they hover.
+- Show selection with a leading checkmark plus a tinted fill, not color alone. Let the check push the label over by a fixed 18 to 20px so the chip grows predictably, and keep the row's other chips from reflowing.
+- The remove "x" is drawn at 12 to 16px but needs a hit area of at least 24px. Let the hit area bleed into the chip's end padding, and trim that padding to 4 to 8px so the icon doesn't float.
+- Keep chips 24 to 32px tall with 8px gaps. Taller than 32px and a row of filter chips starts to compete with the buttons beside it.
+- Cap the label width (around 200px) and truncate with an ellipsis in the middle for emails and file names, where the end is the part people recognize.
+- On mobile, a single scrolling row of filter chips beats wrapping onto three lines. Let the last chip clip at the edge so the row visibly continues.
+- In Figma, the label is a text property, the leading icon or avatar is an instance swap behind a boolean, remove is a boolean, and only type, size and state are variants. Auto layout hugs with a max width so long labels truncate instead of stretching.
+- **Across systems:** Material 3 has four chip types (assist, filter, input, suggestion), all 32dp tall. Carbon and Atlassian fold the removable case into Tag, and Atlassian keeps read-only status in a separate Lozenge. Whatever you call it, draw the line between "I can act on this" and "this only describes" and keep it consistent.
 
 * **Composition:** ChipGroup → Chip, so the group owns selection and keyboard behavior.
 
@@ -1323,6 +1505,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** swatches only, full picker, inline vs. popover.
 - **Accessibility:** every 2D area and slider must have a keyboard path (arrow keys) and a text input fallback. Swatches need names, not just colors.
 - **Pitfalls:** no typed input; no recent colors; letting users pick text colors with no contrast warning.
+- **Writing it:** swatch names are plain color words people would say ("Sky", "Moss", "Brick red"), not token names like "blue-500". Label the trigger by what it colors ("Label color", "Chart series 2"), and write contrast warnings as a fact plus a fix: "Low contrast on white. Pick a darker shade."
+- **Test it:** a pure white and a pure black swatch on both light and dark surfaces; a semi-transparent color over the checkerboard at 10% and 90% alpha; the popover at 320px wide and near the bottom edge of the screen; a long localized label beside the trigger swatch; a palette of 40 swatches next to one of 6.
+- **Related:** [Popover](#component-a-z.popover) for the surface it opens in; [Slider](#component-a-z.slider) for the hue and alpha tracks; [Radio group](#component-a-z.radio-group) when a few named colors are really just options.
+
+**Field notes**
+
+- Give every swatch a 1px inside border at about 10 to 15% opacity of the text color. Without it, white disappears on a light surface and black on a dark one.
+- Show the selected swatch with a 2px ring and a 2px gap in the surface color between ring and swatch. A ring touching the swatch blends into similar colors.
+- Draw the area and slider thumbs as a white ring with a thin dark outer stroke or shadow. A single-color thumb vanishes somewhere on the spectrum, guaranteed.
+- Put a checkerboard behind anything with alpha, including the trigger swatch, and split the trigger diagonally (opaque half, transparent half) so people can see both at once.
+- Swatches of 24 to 32px in a grid of 8 to 10 per row keep a palette scannable; above about 20 presets, group them by hue in rows instead of one long strip.
+- Match the trigger swatch to the input height and pair it with the typed value ("#3A6B35"). The swatch alone tells nobody the exact color.
+- In Figma, color isn't a component property, so build the swatch with one named fill layer people override, plus a selected boolean and a size variant. Bind preset swatches to color variables so the picker updates when the palette does.
+- **Across systems:** Spectrum splits the picker into separate parts (color area, wheel, slider, field, swatch picker) that teams compose. Polaris ships one ColorPicker built on hue, saturation and brightness. Material 3 has no picker at all. Most product UIs only need swatches plus a hex field, and the composable approach makes that easy to ship.
 
 * **Composition:** Root → Trigger + Content containing Area, HueSlider, AlphaSlider, Input and Swatches; teams drop the parts they don't need.
 
@@ -1359,6 +1555,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** single vs. multi-select (with chips), free text vs. restricted, async results; open, closed, loading, no results, invalid.
 - **Accessibility:** input has `role="combobox"`, `aria-expanded`, `aria-controls`, and `aria-activedescendant` pointing to the highlighted option. Down arrow opens and moves; Enter selects; Escape closes then clears. Announce result counts. See [APG Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/).
 - **Pitfalls:** one of the hardest widgets to get right, so build on a proven primitive. Common bugs: focus moving into the list, Enter submitting the form, no "no results" message.
+- **Writing it:** the label names the thing being chosen ("Country", "Assignee"); the placeholder hints at the action ("Start typing a name"), never the only instruction. The empty result says what was searched and what to try: "No people match “jor”. Check the spelling or invite them."
+- **Test it:** a long option name and its German translation in a popup no wider than the input; zero results, one result and 500 results; the multi-select version with ten chips at 320px wide; the popup opening near the bottom of the screen with the keyboard up on a phone; loading and invalid states side by side.
+- **Related:** [Select](#component-a-z.select) for short lists without typing; [Search](#component-a-z.search) when the result is a page, not a value; [Command palette](#component-a-z.command-palette) for running actions.
+
+**Field notes**
+
+- The trailing icon sets expectations: a chevron says "pick from a list", a magnifier says "search anything". Use the chevron for restricted lists and drop it for free text.
+- Bold the part of each option that matches the typed text. It shows why a result is there, and people read the match faster than the full row.
+- Cap the popup at 6 to 8 rows and size it so the last visible row is cut in half. A clean cutoff hides the fact that the list scrolls.
+- Make the popup at least as wide as the input, and let it grow for long options rather than wrapping them onto two lines.
+- In multi-select, chips inside the input should wrap to two lines at most, then collapse to "+4". Beyond that the field keeps growing and pushes the form around.
+- Show loading inside the popup, as a spinner row or skeleton rows, and keep the previous results visible until new ones arrive so the list doesn't flash empty.
+- On phones, open the combobox as a full-screen sheet with the input pinned at the top. A popup under the field gets covered by the keyboard.
+- In Figma, build the input and the popup as separate components, with the popup's options in a slot. An open variant that bakes in five fake options gets detached the first time someone needs eight.
+- **Across systems:** Carbon separates ComboBox and FilterableMultiSelect; Polaris offers both a Combobox and an opinionated Autocomplete. GOV.UK Frontend ships no autocomplete component and leaves it to a separate library. The more cautious the system, the more it pushes teams toward a plain select or text field first.
 
 * **Composition:** Root → Label + Input + Trigger + Popup → List → Group / Item, plus Empty and Loading. Items take a render function for rich rows.
 
@@ -1399,6 +1610,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** global vs. contextual; nested commands; recent items.
 - **Accessibility:** a dialog containing a combobox and listbox. Focus goes to the input; arrows move; Enter runs; Escape closes and returns focus. Show the shortcut in the UI.
 - **Pitfalls:** shortcuts that clash with browser or screen reader keys; fuzzy search that hides exact matches; no discoverability.
+- **Writing it:** commands are verb first in sentence case ("Create issue", "Go to settings", "Toggle dark mode"), so the list scans by action. The placeholder says what's searchable ("Search actions and pages"), and group headings are short nouns ("Navigation", "Projects").
+- **Test it:** a long command name with a three-key shortcut beside it, then the German translation; the empty query showing recents, a query with no results, and one with 200; the palette at 320px wide on a phone; dark mode with the scrim over a busy page; nested pages three levels deep.
+- **Related:** [Combobox](#component-a-z.combobox) when the result is a form value; [Dialog](#component-a-z.dialog) for the surface it lives in; [Kbd](#component-a-z.kbd) for the shortcut hints.
+
+**Field notes**
+
+- Anchor it near the top, about 15 to 20% down the viewport, not vertically centered. Results grow downward, and a centered palette makes the input jump as the list resizes.
+- Width around 560 to 640px with 8 to 10 visible rows of 40 to 44px. Wider than that and the eye travels too far from the label to its shortcut.
+- Before anything is typed, show recent and suggested items. An empty palette teaches nothing.
+- Right-align shortcuts in muted Kbd style, and keep a 16px icon on every row or none. A few rows with icons make the rest look broken.
+- Highlight the active row with a solid fill, not just a border. People keep their eyes on the input, so the active state has to register in peripheral vision.
+- Open fast, around 100 to 150ms or with no animation. It's a tool for people in a hurry, and a slow entrance makes every use feel heavier.
+- Show nested pages as a breadcrumb chip at the start of the input, so people see where they are and Backspace has an obvious target.
+- In Figma, build the row as one component with icon (instance swap behind a boolean), label (text) and shortcut (boolean plus text), and give the palette shell a slot for groups. Prototype the empty, results and no-results states as three variants of the shell.
+- **Across systems:** Material 3, Carbon and Polaris don't ship one. The pattern comes from products: macOS Spotlight, the VS Code command palette, Slack's quick switcher, Linear and Raycast. Copy their behavior more than any system's styling.
 
 * **Composition:** Dialog wrapping Input → List → Group → Item, plus Empty. Pages for nested commands push onto a stack.
 
@@ -1439,6 +1665,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** same as Dropdown menu; disabled items.
 - **Accessibility:** follows the menu pattern; open via Shift+F10 or the Menu key too. See [APG Menu](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/).
 - **Pitfalls:** hijacking the browser's right-click where people expect copy/paste; no touch equivalent.
+- **Writing it:** short verbs in sentence case ("Rename", "Duplicate", "Move to…"), with an ellipsis only when the item opens something that asks for more input. Destructive items say exactly what goes ("Delete file"), and the same action uses the same word here as in the overflow menu.
+- **Test it:** the menu opened at each corner of the screen so it flips; German labels with shortcut hints at full width; 3 items next to 15 with a submenu; disabled and destructive items in one menu in dark mode; long-press on a phone at 320px wide.
+- **Related:** [Dropdown menu](#component-a-z.dropdown-menu) for the visible-button version; [Menu bar](#component-a-z.menu-bar) for app-wide commands; [Toolbar](#component-a-z.toolbar) for actions people use all the time.
+
+**Field notes**
+
+- Open with the menu's top-left corner at the pointer, offset by 2 to 4px so the cursor doesn't sit on the first item. Flip left or up near edges instead of shifting the menu away from where people clicked.
+- Context menus can be denser than dropdowns: 28 to 32px rows on desktop. Touch versions need 44 to 48px.
+- Order by frequency, then group with separators: edit actions, organize actions, then destructive last in its own group. Aim for under 10 to 12 items; past that, move groups into one level of submenus.
+- Show unavailable actions as disabled instead of hiding them. The menu keeps the same shape every time, and people learn positions as much as labels.
+- Submenus need a short open delay (around 200 to 300ms) and a forgiving diagonal path so moving the pointer toward the submenu doesn't close it on the way.
+- Shortcut hints are muted and right-aligned with platform symbols (⌘ on Apple, Ctrl elsewhere). A mismatched symbol set looks like a ported app.
+- In Figma, the menu item has variants for state and tone, the icon is an instance swap behind a boolean, the shortcut is a text property behind a boolean, and a submenu chevron is its own boolean. The menu frame holds items in a slot so teams don't detach to add a row.
+- **Across systems:** Apple pairs iOS long-press menus with a lifted preview of the item, while Android usually treats long-press as entering selection mode. Windows 11 puts a row of icon-only common commands (cut, copy, rename, share, delete) at the top of its context menu. Match the platform people are on, since this is muscle memory.
 
 * **Composition:** Root → Trigger (wraps the target area) + Content → Item, Separator, Sub. Share the item list with the overflow menu so both stay in sync.
 
@@ -1477,6 +1717,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** density (compact, default, comfortable), sticky header and first column, expandable rows, resizable and reorderable columns, inline editing; row hover, selected, focused.
 - **Accessibility:** a native `table` with `th` and `scope` for read-only data. Use the `grid` pattern only if cells are interactive and you implement arrow-key navigation. Sortable headers are buttons with `aria-sort`. Announce bulk-selection counts. See [APG Grid](https://www.w3.org/WAI/ARIA/apg/patterns/grid/).
 - **Pitfalls:** horizontal scroll with no sticky identifiers; numbers left-aligned (right-align numbers, use tabular figures); row-click and checkbox-click doing different things with no cue; losing selection across pages.
+- **Writing it:** column headers are short nouns in sentence case with units in the header, not every cell ("Amount (USD)", "Size (MB)"). Bulk actions name the count and the verb ("Archive 12 orders"), and empty cells show an en-width dash or "None", never a blank that looks like a loading error.
+- **Test it:** the longest customer name and German headers in a 120px column; 0, 1 and 10,000 rows, plus a filter with no matches; compact and comfortable density side by side; the table at 320px wide with the first column pinned; selected, hovered and focused rows next to each other in dark mode.
+- **Related:** [Table](#component-a-z.table) for read-only content; [List](#component-a-z.list) when rows have only a few attributes; [Pagination](#component-a-z.pagination) for paging the rows.
+
+**Field notes**
+
+- Align headers with their data: right-aligned number columns get right-aligned headers, and the sort arrow sits before the label there so the label's right edge stays on the column line.
+- Use horizontal rules only. Vertical lines add noise; alignment already makes the columns. Zebra striping helps only on very wide tables where the eye loses its row.
+- Row heights of 32, 40 and 48px for compact, default and comfortable cover most products. Keep cell padding at 12 to 16px horizontally even when compact, because density comes from height.
+- Hover is a faint tint (around 4%), selected a stronger brand tint plus the checked box. If hover and selected look alike, people can't tell what they've picked.
+- When rows are selected, replace the toolbar with a bulk action bar showing the count and the actions. Keeping both visible doubles the controls fighting for attention.
+- Truncate cells with an ellipsis and set minimum column widths. Give the identifying column the most room and pin it, so horizontal scrolling never loses track of which row is which.
+- In Figma, build tables column first: each column is a vertical auto layout of cells, so resizing a column is one frame. Make the cell one component with type variants (text, number, status, actions) and the header cell a separate component with sort as a variant.
+- **Across systems:** Carbon offers five row heights from 24 to 64px and swaps the toolbar for a batch action bar on selection. Polaris splits IndexTable (selectable lists of resources) from DataTable (read-only numbers). Material 3 dropped the data table spec that Material 2 had. The split in Polaris is the useful lesson: selecting records and reading numbers are different jobs.
 
 * **Composition:** most systems pair a headless table engine (e.g. TanStack Table) with styled parts: Toolbar, Table, Header, Row, Cell, Pagination. Columns are defined as data, and the parts handle rendering.
 
@@ -1523,6 +1777,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** single date, date range (often two inputs plus a two-month calendar), with time, presets ("Last 7 days").
 - **Accessibility:** typing must always work; the calendar is an addition. Show the expected format in the hint. The popover is a dialog that returns focus to the button. See [APG Date picker dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/).
 - **Pitfalls:** ambiguous formats (03/04 is March or April depending on locale); blocking typed input; time zones ignored.
+- **Writing it:** the label says which date ("Start date", "Date of birth"), and the hint shows the format with an example ("For example, 27 3 2026" or "MM/DD/YYYY"). Errors say the rule, not "Invalid date": "End date must be after the start date."
+- **Test it:** the format hint and month names in German and in a right-to-left language; a range spanning two months next to a single-day range; the calendar at 320px wide; today, selected, range and disabled days together in dark mode; a month that needs six rows next to one that needs four.
+- **Related:** [Calendar](#component-a-z.calendar) for the grid on its own; [Input](#component-a-z.input) for known dates typed as text; [Popover](#component-a-z.popover) for the surface the calendar opens in.
+
+**Field notes**
+
+- Size the field to the format, about 10 to 12 characters wide, not the full form width. A full-width date field looks like it wants a sentence.
+- Day cells need 40px at minimum on desktop and 44 to 48px on touch. Show today with a ring or dot and selected with a solid fill, so today and selected stay distinct when they're the same day.
+- Draw ranges as a continuous tinted band with solid, rounded start and end caps. Separate circles for each day make a range look like a set of unrelated picks.
+- Keep the grid at six rows every month so the popover doesn't change height as people page through months. Show days outside the month in a muted tone or leave them blank.
+- The first day of the week is a locale setting (Monday in most of Europe, Sunday in the US). Don't design for one and hardcode it.
+- For ranges, two months side by side on desktop, with presets in a column on the left; on phones, one vertically scrolling month list in a full-screen sheet.
+- Disabled dates stay visible in a lower contrast or struck through, so people see why they can't pick them instead of thinking the calendar is broken.
+- In Figma, the day cell is one component with a state variant (default, today, selected, range start, middle, end, disabled, outside month), and the month is a 7-column wrapping auto layout. Keep the field and the calendar as separate components, like the code.
+- **Across systems:** GOV.UK uses three separate day, month and year fields with no calendar for dates people already know. Material 3 has docked and modal pickers plus a modal text-input mode. iOS offers compact, inline calendar and wheel styles. The common thread: the calendar helps with dates people need to look up, and typing wins for dates they know.
 
 * **Composition:** a DateField (typed segments) + a Popover holding a Calendar. Because the parts are separate, a team can ship the field without the calendar.
 
@@ -1559,6 +1828,22 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** sizes, alert dialog (requires a response, no dismiss by clicking outside), full-screen on mobile, scrolling body with sticky header and footer.
 - **Accessibility:** `role="dialog"` (or `alertdialog`) with `aria-modal`, labeled by its title. Focus moves inside on open, is trapped while open, and returns to the trigger on close. Escape closes. The background is inert. See [APG Dialog (modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
 - **Pitfalls:** dialogs on top of dialogs; confirm dialogs for reversible actions (use undo); buttons labeled Yes/No; losing the user's input when the scrim is clicked.
+- **Writing it:** the title says what's being decided ("Delete “Q3 roadmap”?"), the body says what happens and whether it can be undone, and the buttons repeat the verb. Skip "Are you sure?"; it adds a word and no information.
+- **Test it:** a two-line title beside the X; a body long enough to scroll, with sticky header and footer; the confirm at 320px wide with buttons stacked; translated button labels that no longer fit side by side; the scrim over both a busy light page and a dark one.
+- **Related:** [Drawer](#component-a-z.drawer) for longer side tasks; [Popover](#component-a-z.popover) for non-modal detail; [Toast](#component-a-z.toast) with undo instead of a confirm.
+
+**Field notes**
+
+- Size to the content, not the screen. Three widths cover nearly everything: about 400px for confirms, 560px for short forms, 800px for anything bigger. A confirm in a wide dialog stretches its sentence across the page.
+- Primary action on the right is the web and Apple convention; Windows puts it on the left. In a destructive confirm, the danger button is primary but keyboard focus starts on Cancel.
+- The scrim separates, it doesn't hide. Around 40 to 60% black is typical. Dark mode needs a stronger scrim, and shadows barely show there, so lift the dialog with a lighter surface instead.
+- Let header and footer stick while the body scrolls, and show their dividers only once content scrolls under them. Permanent dividers make a short dialog look boxed in.
+- Decide close controls per type. Task dialogs get an X top right plus Cancel; alert dialogs get no X, because the person has to choose.
+- Left-align titles and body in task dialogs. Centered layouts with an icon suit only short alerts, iOS style. Mixing both in one product looks accidental.
+- On phones, short choices become a bottom sheet and forms become full screen, so the keyboard has room.
+- Enter with a short fade and scale from about 96%, 150 to 200ms; exit faster than it entered.
+- In Figma, build the dialog frame with header, body and footer slots and keep the scrim as its own component. The dialog then drops over any screen in a prototype, and teams fill the body slot instead of detaching.
+- **Across systems:** Apple separates alerts (short, two or three buttons, system styled) from sheets (a task tied to the current window). Material 3 uses basic dialogs and full-screen dialogs for complex tasks on mobile. Splitting by purpose like this is clearer than one Modal with a size prop.
 
 * **Composition:** Root → Trigger + Portal → Overlay + Content → Title, Description, Body, Footer, Close. Title is required because it labels the dialog.
 
@@ -1600,6 +1885,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** expanded, collapsed; inline text link style vs. button style.
 - **Accessibility:** a `button` with `aria-expanded` and `aria-controls`, or the native `details`/`summary` element. See [APG Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/).
 - **Pitfalls:** "Show more" that doesn't change to "Show less"; collapsing content that makes the page jump.
+- **Writing it:** the trigger names what's hidden ("Advanced options", "Show 12 more replies"), and "Show more" becomes "Show less" when open. Avoid "Click here" and "More"; a count tells people whether it's worth opening.
+- **Test it:** a German trigger label that wraps to two lines beside the chevron; a panel with one line of content next to one with a full page; the collapsed truncated text on a dark surface with its fade mask; several disclosures stacked at 320px wide; the open and closed states side by side.
+- **Related:** [Accordion](#component-a-z.accordion) for a group of sections; [Tabs](#component-a-z.tabs) when the sections are peers people switch between; [Tree view](#component-a-z.tree-view) for nested hierarchies.
+
+**Field notes**
+
+- Pick one chevron convention and keep it: right-pointing rotates to down for tree-like and inline disclosures, down rotates to up for section headers. Mixing both in one product makes state hard to read.
+- Leading chevrons suit disclosures that sit inline with content; trailing chevrons suit full-width section headers. Leading chevrons should hang in the margin so the label aligns with the text below.
+- Animate height in 150 to 250ms with an ease-out, and fade the content in slightly after the height starts. Long panels can skip the height animation; a 2,000px slide feels slow at any duration.
+- For truncated text, show 3 to 4 lines with a fade mask over the last line, then the "Show more" link. A hard cut mid-sentence looks like a bug.
+- Make the whole trigger row clickable, not just the chevron, with a hover state that covers the row.
+- When collapsing from a "Show less" at the bottom, keep the trigger in view. Otherwise the page jumps and people lose their place.
+- In Figma, open and closed are a variant, the label is a text property and the panel content is a slot. Don't nest an accordion's worth of disclosures inside one component; teams stack instances instead.
+- **Across systems:** GOV.UK separates Details (one small link-style disclosure for help text) from Accordion (a stack of full-width sections), with different weight for each. Apple uses disclosure triangles on macOS and a chevron button style on iOS. The lesson is that the light inline version and the heavy section version deserve different visual weight.
 
 * **Composition:** Root → Trigger + Panel. Accordion is built from the same primitive.
 
@@ -1629,6 +1928,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** horizontal, vertical, inset, with label.
 - **Accessibility:** decorative dividers are hidden from assistive tech; semantic ones use `hr` or `role="separator"`.
 - **Pitfalls:** dividers used instead of a real heading structure; low-contrast lines that disappear in dark mode.
+- **Writing it:** most dividers carry no text and need no accessible name. A labeled divider uses one short lowercase word ("or"), and it never stands in for a section heading; if the content needs a title, write a heading.
+- **Test it:** the divider on a white, a gray, a dark and a brand-colored surface; a labeled "or" divider with its German translation at 320px wide; a vertical divider in a toolbar at the smallest and largest control size; a list with inset dividers next to one with full-width dividers; a long menu with dividers only between groups.
+- **Related:** [List](#component-a-z.list) for item rows that bring their own separators; [Card](#component-a-z.card) when groups need a container; [Toolbar](#component-a-z.toolbar) for vertical dividers between control groups.
+
+**Field notes**
+
+- Build divider colors as alpha, not solid grays: black at 8 to 12% on light themes, white at 10 to 15% on dark. A solid gray that works on white turns into a bright stripe on a gray panel.
+- 1px is the default. On high-density screens a 0.5px hairline looks crisper in lists (iOS uses it), but don't use hairlines for anything people must see to understand grouping.
+- Space evenly above and below. 8px in menus, 16px in forms, 24 to 32px between page sections. A divider closer to one group reads as belonging to it.
+- Inset list dividers to the start of the text, past icons and avatars (Material insets to the text column, often at 72px). Full-width dividers mark the end of a group.
+- Vertical dividers in toolbars should be about 50 to 60% of the control height and centered. Full height looks like a wall between two separate tools.
+- Before adding a divider, try 8px more space or a background change. If the groups still read as one, then add the line.
+- In Figma, make the divider a fill-width auto layout child with orientation and inset as variants and the color bound to a border variable. Use a 1px rectangle or a stroke on one side, and pick one so instances behave the same.
+- **Across systems:** Material 3 has full-width, inset and middle-inset dividers. In iOS lists, separators are inset to the text and drop away at group edges. The care both put into where a line starts and stops shows that alignment matters more than the line itself.
 
 * **Composition:** a single element; the label variant renders text between two lines.
 
@@ -1656,6 +1969,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** side (left, right, bottom, top), modal (with scrim, focus trapped) vs. non-modal (page stays interactive), resizable, snap points for bottom sheets.
 - **Accessibility:** modal drawers follow the Dialog rules. Non-modal drawers are a labeled region; focus moves in on open and back on close.
 - **Pitfalls:** drawers that cover the content they relate to; no way to close on mobile without the X; no deep-link support.
+- **Writing it:** the title names the object or task ("Order #1042", "Filters"), not the component ("Details panel"). Footer buttons follow the Dialog rules: the verb repeated ("Apply filters"), with Cancel or Close as the secondary.
+- **Test it:** a title long enough to wrap beside the close button, then in German; a body that scrolls with sticky header and footer; the drawer at 320px wide where it becomes full screen or a bottom sheet; the scrim over light and dark pages; the drawer open next to the row it describes at the narrowest desktop width.
+- **Related:** [Dialog](#component-a-z.dialog) for short tasks that need full attention; [Popover](#component-a-z.popover) for small detail anchored to a control; [Navigation](#component-a-z.navigation) for persistent side navigation.
+
+**Field notes**
+
+- Side drawers fit common widths of 320, 400 and 560 to 640px. Anything wider covers the content it relates to, and is usually a page in disguise.
+- Right edge for details and tasks about the current item, left edge for navigation. People read a right drawer as "about this thing" and a left drawer as "where can I go".
+- On wide screens, a non-modal drawer can push the page narrower instead of overlaying it, so the related row stays visible. Overlay only when there's not enough room.
+- Shadow only on the inner edge, and drop the scrim for non-modal drawers. In dark mode, use a lighter surface for the panel since shadows barely show.
+- Enter with a slide of 250 to 300ms on a decelerating curve and exit around 200ms. Drawers travel further than dialogs, so they need a little more time.
+- Bottom sheets get a drag handle of about 32 by 4px, a top corner radius of 16 to 28px, and snap points at roughly half and full height. A sheet without a handle looks fixed.
+- In Figma, reuse the Dialog's header, body and footer slots, with side as a variant and the panel at full viewport height with the body set to fill. Teams then learn one structure for both.
+- **Across systems:** Material 3 splits the idea into navigation drawers, side sheets and bottom sheets, each in standard and modal forms. Fluent 2 has overlay and inline drawers, matching the modal and push split. Apple's iOS sheets use detents (medium and large) instead of free dragging, which keeps the layout predictable.
 
 * **Composition:** the same parts as Dialog (Trigger, Content, Header, Title, Body, Footer, Close), so teams learn one shape for both.
 
@@ -1690,6 +2017,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** item states: hover, focus, disabled, checked; destructive item tone.
 - **Accessibility:** trigger has `aria-haspopup="menu"` and `aria-expanded`. Arrow keys move, type-ahead jumps, Enter activates, Escape closes and returns focus. Items are `menuitem`, `menuitemcheckbox` or `menuitemradio`. See [APG Menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/).
 - **Pitfalls:** using the menu role for navigation links (screen readers switch modes); hiding the primary action in a menu; menus clipped by scroll containers.
+- **Writing it:** start items with a verb in sentence case ("Rename", "Duplicate", "Move to folder"). Add an ellipsis only when the item opens a dialog that asks for more input ("Export…"), and put the destructive item last, behind a separator, with the same verb the confirm dialog will use.
+- **Test it:** the longest item label in German at the menu's maximum width; the menu opened from a trigger at the right edge of a 320px screen; a two-item menu next to a twenty-item menu with a submenu; the menu surface in dark mode against a dark page; checkable, icon and plain items mixed in one menu so the label column still lines up.
+- **Related:** [Select](#component-a-z.select) for choosing a form value; [Context menu](#component-a-z.context-menu) for the same actions on right-click; [Popover](#component-a-z.popover) for content that isn't a list of actions.
+
+**Field notes**
+
+- Give the menu a minimum width of about 180px and a maximum around 320px. Match the trigger's width only when the trigger itself is wide, like an account switcher.
+- Item height is 32px in dense desktop UI and 40 to 48px on touch. Inset the items 4px from the menu edge and round the highlight with the menu radius minus that inset, so the corners stay concentric.
+- If any item has an icon or a checkmark, reserve that column for every item. Labels that jump left and right are the most common sign of a hand-built menu.
+- Shortcuts sit right-aligned in the secondary text color with at least 24px between them and the label. Drop them entirely on touch layouts.
+- Shadows disappear in dark mode. Raise the menu with a lighter surface tone plus a 1px border instead of a heavier shadow.
+- Open quickly (100 to 150ms, a slight scale from about 0.96 anchored at the trigger) and close faster or instantly. macOS menus appear with no animation at all and fade only on close, which is why they feel fast.
+- Submenus need a short open delay (around 100 to 200ms) and a forgiving path, so a diagonal mouse move toward the submenu doesn't close it by crossing a neighbor.
+- In Figma, build the Item as its own component with type (default, checkbox, radio, submenu) and state as variants, the label as a text property, and icon and shortcut as booleans with an instance swap. The menu is an auto layout frame with a slot for items so nobody detaches to add one.
+- **Across systems:** Apple HIG separates pull-down buttons (a menu of actions) from pop-up buttons (choosing one option), and Carbon draws the same line with Overflow menu for actions and Dropdown for selection. Material 3 uses one Menus component for both jobs. Systems that split them by name make the action-versus-value decision for the team.
 
 * **Composition:** Root → Trigger + Content → Item, Group, Label, Separator, CheckboxItem, RadioGroup → RadioItem, Sub → SubTrigger + SubContent.
 
@@ -1733,6 +2075,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** first use (nothing created yet), no results (search or filters), cleared (inbox zero), no permission, error.
 - **Accessibility:** the message is real text, not baked into an image. Focus doesn't jump to it unexpectedly.
 - **Pitfalls:** one generic "No data" message for every case; no way forward; no-results states that don't show which filters are active.
+- **Writing it:** the headline names what's missing in plain words ("No invoices yet"), the sentence says what will appear here or why it's empty, and the button is the verb ("Create invoice"). For no results, echo the query or filters ("No results for “invioce”"), and keep jokes out of error and no-access states.
+- **Test it:** the inline size inside a 240px card next to the page size on a full screen; a German headline wrapping to three lines; the illustration on dark mode and on a tinted surface; a no-results state with six active filters; a dashboard with four empty widgets at once.
+- **Related:** [Skeleton](#component-a-z.skeleton) while content is still loading; [Alert](#component-a-z.alert) when something failed and needs attention; [Data table](#component-a-z.data-table) for keeping the toolbar visible around an empty table.
+
+**Field notes**
+
+- Place it slightly above true center, around 40% from the top of the empty area. Exact center reads low, and on tall pages it can land below the fold.
+- Keep the text column to about 40 to 50 characters (roughly 320 to 400px) and center-align it. A one-line description spanning a 1200px table looks like an error message.
+- Scale the visual to the container: a 32 to 48px icon inline, a 120 to 200px illustration on a full page. Keep the illustration muted so the button stays the focal point.
+- Draw illustrations on a transparent background with colors taken from tokens. A baked-in white square is the first thing that breaks in dark mode.
+- For first use, a ghosted preview of the filled state (two or three faded sample rows or cards) teaches more than a generic illustration, because it shows what the page will become.
+- No-results states should be lightweight: text and a "Clear filters" button, no illustration. Save the illustrated version for first use, where it sets tone once.
+- Keep the table header, toolbar and filters in place around an empty table. Replacing the whole view makes the layout jump and hides the controls that would fix the problem.
+- In Figma, use variants for kind and size, an instance swap for the illustration, booleans for the description and actions, and a slot for the action buttons so each screen can supply its own.
+- **Across systems:** Polaris and Atlassian ship an Empty state component with an image, heading and actions. Carbon treats empty states as a documented pattern with guidance per scenario, and Material 3 has no component for it. When it's only a pattern, teams drift into a different layout on every screen, which is a good argument for at least a small component.
 
 * **Composition:** props for the text and an Actions slot for buttons, so each view supplies its own next step.
 
@@ -1765,6 +2122,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** single vs. multiple, button-only vs. dropzone, image previews; idle, drag-over, uploading, success, error per file.
 - **Accessibility:** a real `input type="file"` behind a visible button; drag-and-drop is an extra, never the only way. Announce progress and errors.
 - **Pitfalls:** rejecting a file only after upload; errors with no reason ("Upload failed"); no way to cancel.
+- **Writing it:** dropzone copy reads "Drag files here or browse" with "browse" as the button, and the hint names types and size in people's terms ("PDF or PNG, up to 10 MB"), never MIME types. Errors name the file and the reason: "scan.png is 14 MB. The limit is 10 MB."
+- **Test it:** a 60-character filename at 320px; thirty files in the list; the drag-over state in dark mode; uploading, error and success rows side by side; the dropzone inside a narrow sidebar next to a full-width form.
+- **Related:** [Progress](#component-a-z.progress) for the per-file bar; [Form field](#component-a-z.form-field) for the label, hint and error around it; [Button](#component-a-z.button) for the button-only variant.
+
+**Field notes**
+
+- Truncate long filenames in the middle and keep the extension visible ("quarterly-rep…final.pdf"). End truncation hides the one part people check.
+- Dashed borders read as "drop here." On drag-over, switch the border to solid in the brand color and tint the background at about 4 to 8%. A color change alone is easy to miss.
+- On touch devices, drop the "drag" wording and show a single "Choose file" button. Drag and drop is a desktop pattern, and on phones the photo library and camera are the real sources.
+- Give the dropzone a minimum height of around 120 to 160px in a form. A page-sized dropzone pushes the rest of the form below the fold for a one-file field.
+- Show progress as a thin bar under the filename with the size alongside ("4.2 of 10 MB"). On success, swap the bar for a small check and then settle into a quiet row; a green banner per file gets noisy fast.
+- Image previews work best as square thumbnails of 40 to 48px with the image cropped to fill, so mixed aspect ratios still line up.
+- Keep the remove action visible on every row while uploading, and let it cancel. Hiding it until success leaves people stuck with a wrong file.
+- In Figma, make the Dropzone and the FileItem separate components. The dropzone gets state variants (idle, drag-over, disabled, error); the item gets status variants (uploading, success, error) with the filename and size as text properties and the thumbnail behind a boolean.
+- **Across systems:** Carbon's File uploader offers both a button version and a drag-and-drop container, Polaris has a Drop zone component built around the drop area, and Material 3 has no file upload component. GOV.UK builds on the browser's own file input and keeps it close to native. The spread shows this is mostly a pattern decision about how much of the native control to replace.
 
 * **Composition:** Root → Dropzone (with Trigger inside) + List → FileItem (name, size, progress, error, actions). The app owns the upload transport; the component shows state.
 
@@ -1802,6 +2174,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** label on top (most readable) vs. inline; default, focus, filled, invalid, disabled, read-only.
 - **Accessibility:** label tied to the control (`for`/`id`), hint and error linked with `aria-describedby`, `aria-invalid` on errors, required state exposed. Errors appear next to the field and in a summary for long forms.
 - **Pitfalls:** placeholder used as the label (it disappears); errors shown only by red border; validating while the user is still typing the first time.
+- **Writing it:** labels are short nouns in sentence case with no colon ("Work email", "Date of birth"). Hints explain format before people type ("For example, 27 3 1990"), and errors say how to fix it: "Enter an email address in the format name@example.com", not "Invalid input".
+- **Test it:** a German label wrapping to two lines in a two-column row; hint, error and character count showing at once; the error color on a dark surface; disabled and read-only side by side; a long form at 320px with labels on top.
+- **Related:** [Input](#component-a-z.input) for the control itself; [Textarea](#component-a-z.textarea) for long answers; [Radio group](#component-a-z.radio-group) where the label becomes a legend for a group.
+
+**Field notes**
+
+- Spacing sets the grouping: 4 to 8px from label to control, 4 to 6px from control to message, and 16 to 24px between fields. When the gap between fields is close to the gap inside one, people can't tell which label belongs to which box.
+- Put the hint between the label and the control. Below the control it gets read after typing and gets pushed around when an error appears.
+- An error needs more than red. Use an icon, the message text, and a border that goes from 1px to 2px, so the state reads in grayscale and for color-blind users.
+- Labels use the body size at medium weight in the primary text color. Light gray labels look refined in a mockup and fail the moment the form is long.
+- Size the control to the expected answer: a postcode field around 8 to 10 characters wide, email full width. Width is a hint about what to type.
+- Top-aligned labels are the fastest to complete and survive translation and narrow screens. Save left-aligned labels for dense settings pages on desktop, with the label column sized to the longest translated label.
+- Decide once whether the layout shifts when an error appears or reserves space for it. Reserving blank space under every field wastes a lot of height, so most systems accept the shift and keep it instant.
+- In Figma, the Field is a wrapper component with booleans for hint, error, optional marker and count, text properties for each message, and the control as a slot or instance swap so the same wrapper holds an input, select or textarea.
+- **Across systems:** GOV.UK places the hint between label and input, puts the error message above the input, and marks the whole field with a red left border. Material 3 bundles the label inside the text field (it floats up on focus) with supporting text below, and Carbon replaces the helper text with the error text when a field is invalid. Where the error lives changes how much the layout moves, so pick deliberately.
 
 * **Composition:** Field → Label, Control, Description, Error. The field generates ids and wires `aria-describedby` and `aria-invalid` into whatever control sits inside it.
 
@@ -1840,6 +2227,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** fixed vs. scrolling, condensed on scroll, transparent over hero, responsive collapse into a menu.
 - **Accessibility:** use the `header` landmark with a `nav` inside, labeled if there's more than one nav. Provide a "Skip to main content" link before it. Current page link has `aria-current="page"`.
 - **Pitfalls:** sticky headers that eat mobile screen height; icon-only actions without labels; too many items at once.
+- **Writing it:** nav labels are one or two words, nouns in sentence case ("Projects", "Billing"), and match the title of the page they open. The account menu shows the person's name or avatar rather than "My account", and the skip link reads "Skip to main content".
+- **Test it:** seven nav items in German at 1024px; 320px with the logo, the menu button and one action; the transparent variant over a light hero and a dark hero; a "99+" notification badge with an avatar that failed to load; logged-out and logged-in headers side by side.
+- **Related:** [Navigation](#component-a-z.navigation) for the nav patterns inside it; [Breadcrumb](#component-a-z.breadcrumb) for showing location below it; [Toolbar](#component-a-z.toolbar) for page-level actions that don't belong in a global bar.
+
+**Field notes**
+
+- Common heights are 56 to 64px on desktop and 48 to 56px on mobile. Material's small top app bar is 64dp and the iOS navigation bar is 44pt, so a web header taller than 72px is spending space it doesn't need.
+- Show the divider or shadow only once content scrolls underneath. A permanent line under a header sitting on an empty page adds noise; Apple's bars switch appearance at the scroll edge for this reason.
+- Hide on scroll down and reveal on scroll up (with a threshold of a few dozen pixels) to give mobile screens their height back. Animate at 200 to 250ms; anything slower feels like it's chasing the content.
+- Size the logo by optical weight. A wordmark around 20 to 24px tall and a square mark around 28 to 32px look the same size in a 64px bar, and both should center on the bar, not on their bounding boxes.
+- A transparent header over imagery needs a gradient scrim behind it, or the white logo disappears on the first bright photo.
+- Show the current page with a 2 to 3px bar on the bottom edge of the header or a filled pill. Switching the label to bold makes the neighbors shift unless the bold width is reserved.
+- Brand on the left, global actions on the right with the account menu last. Keep at most three or four icon actions; past that, people stop recognizing them.
+- In Figma, build it as an auto layout frame with left, center and right slots, and make breakpoint a variant (desktop, tablet, mobile) instead of resizing one frame and hoping it collapses.
+- **Across systems:** on native platforms the top bar is per screen. Apple's navigation bar carries the page title and back button, and global sections live in the tab bar; Material 3's top app bar holds the screen title and contextual actions. GOV.UK keeps its header to the logo and service name and moved navigation into a separate Service navigation component. Web products tend to overload the header because they lack a tab bar, which is worth questioning.
 
 * **Composition:** a layout shell with slots: Brand, Nav, Search, Actions, Account, MobileMenu. Products fill the slots; the system owns spacing and responsive collapse.
 
@@ -1878,6 +2280,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** sizes, outline vs. filled (filled often means "selected"), color follows the text color by default.
 - **Accessibility:** decorative icons are `aria-hidden`. An icon that stands alone and carries meaning needs an accessible name, usually supplied by its parent control (see Icon button). If it conveys meaning, it needs 3:1 non-text contrast.
 - **Pitfalls:** mixing icon sets; using one icon for different meanings; icon fonts (they break with custom fonts and dyslexia tools; use SVG).
+- **Writing it:** the accessible label names the meaning, not the picture: "Warning", not "Triangle", and "Delete", not "Trash can". Name icons in the library by what they show ("trash", "bell") so one glyph can serve several meanings, and let the label carry the meaning in context.
+- **Test it:** every icon at 16px and 24px side by side to check stroke weight matches; the set on dark mode and on a brand-colored surface; an icon beside a German label that wraps to two lines; a dense table with an icon in every row; outlined and filled versions next to each other in a nav.
+- **Related:** [Icon button](#component-a-z.icon-button) when the icon is the whole control; [Badge](#component-a-z.badge) for status that needs text; [Avatar](#component-a-z.avatar) for people and entities.
+
+**Field notes**
+
+- Draw on a 24px canvas with 2px of padding, so the live area is 20px. Use keyline shapes (a 20px circle, an 18px square, wider and taller rectangles) so round and square icons look equal in size; a circle drawn the same size as a square looks smaller.
+- Draw a separate 16px set instead of scaling the 24px one down. Scaled strokes land on half pixels and blur, and details like the teeth of a gear clog into a blob.
+- Pick one stroke weight for the whole set (1.5px at 24 is the current default, 2px reads bolder) and keep corners and terminals consistent. Mixed weights are more noticeable than mixed styles.
+- Align icons with text on the cap height or x-height, not the line box. A 16px icon beside 14px text, centered on the line height, usually sits 1px low.
+- Use outlined by default and filled for the selected state, as iOS tab bars do. Fill carries "on" better than a color change alone.
+- Icons inherit the text color. Reserve semantic colors (red, amber, green) for status icons, and keep decorative icons in the secondary text color so they don't compete with the label.
+- Leave 8px between an icon and its label at 16px, 4 to 6px at 12px. Tighter than that and the icon reads as a letter.
+- In Figma, make each icon its own component with a single flattened vector layer whose fill is bound to a color variable, named with a consistent slash path ("icon/24/bell"). Components that accept icons expose an instance swap property with preferred values pointing at the set.
+- **Across systems:** Apple's SF Symbols come in nine weights and three scales designed to match San Francisco text weights, so icons follow the type. Material Symbols is a variable font with fill, weight, grade and optical size axes, and Carbon ships icons drawn at 16, 20, 24 and 32px. The systems that look most coherent tie icon weight to text weight instead of treating icons as separate artwork.
 
 * **Composition:** leaf; other components take icons as props or slots (`iconStart`, `icon`). One component per icon tree-shakes better than one `Icon name="…"`.
 
@@ -1906,6 +2323,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** ghost, outlined, filled; sizes; toggle (pressed) state.
 - **Accessibility:** must have an accessible name via `aria-label` or visually hidden text. A tooltip helps sighted users but doesn't replace the label. Keep the hit area at least 24px, or 44px on touch.
 - **Pitfalls:** missing labels (the most common accessibility bug in design systems); icon-only primary actions; tiny hit areas.
+- **Writing it:** the label is a verb plus object specific to its context ("Delete comment", "Close dialog", "More actions for Q3 report"), and the tooltip shows the same words. For a toggle, the label stays the same in both states ("Bold"); the pressed look carries the state.
+- **Test it:** a row of six icon buttons, checking whether each reads without its tooltip; the smallest size on a touch layout; the ghost variant on dark and brand-colored surfaces; hover, pressed, focus and disabled side by side; a German tooltip near the screen edge.
+- **Related:** [Button](#component-a-z.button) when there's room for a label; [Toggle button](#component-a-z.toggle-button) for on and off; [Toolbar](#component-a-z.toolbar) for groups of icon buttons.
+
+**Field notes**
+
+- Keep the icon at about 50 to 60% of the box: a 16px icon in a 28px button, 20px in 36px, 24px in 44px. Bigger icons crowd the hover background and look like a different weight from the text buttons beside them.
+- The visual box can be smaller than the hit area. A 24px ghost button in a dense table can still have a 32 to 44px invisible target, as long as neighbors don't overlap.
+- At the edge of a card or panel, align the icon, not the box, with the content edge. Otherwise a close button looks indented by its padding.
+- Ghost buttons have no resting affordance, so they only work where context says "these are controls" (toolbars, headers, row actions). Standing alone in content, use the outlined or secondary variant.
+- Show the pressed state with a filled icon on a tinted background. A color shift on an outlined icon is too subtle to read as "on".
+- Space adjacent icon buttons 4 to 8px apart so their hover backgrounds don't touch and merge into one shape.
+- Circles suit floating and media controls; rounded squares that match the button radius suit toolbars and forms. Pick one per context and don't mix them in a row.
+- In Figma, the icon is an instance swap, size and variant are variants, state is a variant, and the toggle state is a boolean. Show the tooltip as a separate component in the spec rather than baking it into the button.
+- **Across systems:** Material 3 has a dedicated icon button with standard, filled, tonal and outlined styles and a toggle mode. Polaris has no separate component; you pass an icon to Button and give it an accessibility label. Apple puts icon-only buttons in bars and toolbars with no visible container at all, relying on placement for affordance.
 
 * **Composition:** Button + Icon + Tooltip, composed internally so no one can ship an unlabeled icon button. Making `label` required lets the API do the accessibility work.
 
@@ -1936,6 +2368,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** sizes, types (`email`, `tel`, `url`, `password` with show/hide); default, hover, focus, filled, disabled, read-only, invalid.
 - **Accessibility:** visible label tied to the input; correct `type`, `inputmode` and `autocomplete` so mobile keyboards and autofill work. Don't block paste.
 - **Pitfalls:** placeholder as label; field width that doesn't hint at expected length; masks that fight the user's typing.
+- **Writing it:** leave the placeholder empty by default. If you use one, make it an example ("name@company.com"), never an instruction or the label, and put units in a suffix ("kg", "USD") instead of the label text.
+- **Test it:** a value longer than the field; prefix, suffix and clear button together at the smallest size; disabled, read-only and invalid side by side in dark mode; the field at 320px; a German placeholder that gets cut off.
+- **Related:** [Textarea](#component-a-z.textarea) for multi-line text; [Number input](#component-a-z.number-input) for stepped numbers; [Search](#component-a-z.search) for query fields.
+
+**Field notes**
+
+- Use at least 16px text in inputs on mobile. iOS zooms the page into any field with smaller text, which feels broken.
+- The field border needs about 3:1 against the background. The light gray used for dividers almost never passes, and fields that fade into the page look like plain text.
+- Show focus with a 2px ring outside the border in the focus color. Darkening the border by one shade is too subtle to find in a long form.
+- Read-only and disabled should look different. Read-only keeps full-contrast text and drops the box or background; disabled lowers contrast. Mixing them up makes people try to edit data they can only copy.
+- Boxed fields beat underline-only fields. NN/g found underline-only fields are harder to recognize as fields, which is why most systems moved away from them.
+- Prefix and suffix text sits inside the box in the secondary color with 8px to the value. Use a separate tinted addon segment only when the unit changes meaning, like a currency picker.
+- Match input heights to button heights at every size (32, 40, 48 is common) so a field and its button line up in a row.
+- In Figma, value and placeholder are text properties with a boolean to show the value, prefix and suffix are booleans with instance swaps, and state is a variant. Size is a variant only if heights actually change.
+- **Across systems:** Material 3 offers filled and outlined text fields with a label that floats inside the box. Carbon's default field is a gray fill with a bottom border, and GOV.UK uses a thick black border with fixed width classes so the box hints at the expected length. Each choice trades density for how obviously the box reads as a field.
 
 * **Composition:** InputGroup wraps Input with addons (icons, units, buttons); Field supplies the label and messages.
 
@@ -1976,6 +2423,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** OS-aware labels (⌘ on Mac, Ctrl elsewhere).
 - **Accessibility:** use the `kbd` element; symbols like ⌘ need text equivalents for screen readers ("Command").
 - **Pitfalls:** showing Mac symbols to Windows users.
+- **Writing it:** on Mac, use symbols in Apple's order, Control, Option, Shift, Command ("⌃⌥⇧⌘"), with no plus signs. On Windows and Linux, spell modifiers out and join with plus ("Ctrl+Shift+P"); name keys in title case ("Enter", "Esc", "Tab").
+- **Test it:** inside a dark tooltip; inside a highlighted menu item; the longest Windows combo ("Ctrl+Alt+Shift+Del") beside the Mac version; the small size in a dense 32px menu row; inline in a paragraph to check it sits on the baseline.
+- **Related:** [Tooltip](#component-a-z.tooltip) for showing a shortcut on hover; [Command palette](#component-a-z.command-palette) for listing shortcuts beside commands; [Dropdown menu](#component-a-z.dropdown-menu) for shortcuts on menu items.
+
+**Field notes**
+
+- Make single-character keys square: the minimum width equals the height (around 20px for small, 24px for medium) so "K" and "/" don't look like thin slivers next to "Esc".
+- Use a type size about two steps below the surrounding text (11 to 12px beside 14px) and the UI font, not monospace. Symbols like ⌘ and ⇧ often render badly in monospace fonts.
+- In menus, drop the key cap and show shortcuts as plain secondary text, as macOS and Windows menus do. Key caps belong in help text, tooltips and onboarding, where the shortcut is the point.
+- A 1px border with a slightly heavier bottom edge (or a 1px inset shadow) suggests a physical key. Skip the 3D effect in dense UI; it adds visual weight fast.
+- On inverted surfaces like tooltips, use a translucent white background around 10 to 15% instead of the light-theme gray, which reads as a hole.
+- In a highlighted menu row, let the key inherit the row's text color. A fixed gray shortcut on a blue selection looks pasted on.
+- Space keys in a combo 2 to 4px apart. On Mac, the symbols can share one cap ("⌘K"); on Windows, show each key or the full "Ctrl+K" text, consistently.
+- In Figma, build one Key component with the label as a text property and a style variant (cap, plain), then build combos as auto layout rows of keys. Platform belongs in the text, not as a variant.
+- **Across systems:** most large systems don't ship a standalone Kbd; shortcut display lives inside their menu and tooltip specs, following the host platform. GitHub's Primer is an exception with a KeybindingHint component that formats keys per platform. The underlying rule everywhere is the OS convention, so copy Apple's and Microsoft's menu formats rather than inventing one.
 
 * **Composition:** leaf; used inside Tooltip, Dropdown menu items and Command palette items.
 
@@ -2003,6 +2465,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** inline (in prose, always underlined) vs. standalone; subtle vs. default; visited, hover, focus, active.
 - **Accessibility:** a real `a href`. Link text makes sense out of context (not "click here"). Links opening a new tab say so. Inline links must be distinguishable by more than color (underline). See [APG Link](https://www.w3.org/WAI/ARIA/apg/patterns/link/).
 - **Pitfalls:** removing underlines in body text; links styled as buttons, and buttons styled as links, with no rule behind it.
+- **Writing it:** link text names the destination and matches the title of the page it opens ("Billing settings"), front-loaded and usually two to five words. Never "click here"; for standalone links, extend "Learn more" to "Learn more about billing".
+- **Test it:** an inline link wrapping across two lines; links on a dark surface and on a blue brand surface; visited and unvisited links in a list of search results; the external icon at the end of a line; a dense paragraph with five links.
+- **Related:** [Button](#component-a-z.button) for actions on the current page; [Breadcrumb](#component-a-z.breadcrumb) for a trail of links to parent pages; [Navigation](#component-a-z.navigation) for primary site links.
+
+**Field notes**
+
+- Use a 1px underline offset a little below the baseline (around 0.15 to 0.2em) so it clears descenders. A lighter underline color, around 40% of the link color, keeps paragraphs calm; go to full color or 2px on hover.
+- Hover can remove or thicken an underline that's already there. Adding an underline only on hover means inline links look like plain text at rest.
+- Keep the external icon attached to the last word so it never wraps onto a line alone, and size it at about 0.75em.
+- Visited colors earn their place in content-heavy sites like docs and search results, where people retrace steps. In app UI, skip them.
+- Don't bold inline links. Bold plus color plus underline is three signals where one or two do the job, and bold competes with emphasis in the prose.
+- Pick a link color for each surface. The blue that works on white often fails on dark mode and on brand-colored banners, so define a lighter on-dark link token.
+- Standalone links in lists, cards and footers can drop the underline because the layout already says they're clickable. Add an arrow or chevron only for "go somewhere" calls to action, not every link.
+- In Figma, inline links are a text style applied to a run of text with a hyperlink, since components can't sit inside a text layer. Only the standalone link is a component, with the label as a text property and an icon behind a boolean.
+- **Across systems:** GOV.UK underlines every link, uses a distinct visited color, and thickens the underline on hover. Carbon separates inline links (underlined) from standalone links, and Polaris's Link has options to remove the underline and to inherit the surrounding text color. The shared lesson is that the underline decision belongs to the context, so make it a variant instead of a one-off override.
 
 * **Composition:** leaf. The router integration is the main design decision: a `render` prop, or a system-level provider that tells Link which router component to use.
 
@@ -2031,6 +2508,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** static, interactive (each row a link or button), selectable; dense vs. comfortable; item hover, selected, focus.
 - **Accessibility:** use `ul`/`ol` so screen readers announce the count. Interactive rows contain one primary link or button. Selectable lists become Listbox.
 - **Pitfalls:** whole-row click plus separate buttons with no visible difference; truncating the text people need.
+- **Writing it:** lead the primary text with the word people scan for (a name, a subject, a setting), and let the secondary text add one fact, not a sentence. Keep trailing meta in one format down the whole list: "2h", "Yesterday", "Mar 4", never "2 hours ago" next to "03/04/2026".
+- **Test it:** a title long enough to wrap in German beside a trailing tag and chevron; one item, zero items and 500 items; rows with and without avatars or secondary text mixed together; the compact density at 320px; hover and selected rows on a dark surface.
+- **Related:** [Data table](#component-a-z.data-table) when people compare attributes across rows; [Listbox](#component-a-z.listbox) when rows are options to select; [Card](#component-a-z.card) for visual browsing.
+
+**Field notes**
+
+- Reserve the leading column even when an item has no icon or avatar. If one row lacks it and its title slides left, the whole list looks broken.
+- Inset the dividers to start at the text edge, not the container edge, when rows have a leading avatar or icon. iOS does this by default, and it groups each avatar with its own row instead of slicing between them.
+- Material 3's row heights are a good baseline: 56, 72 and 88dp for one, two and three lines. Dense desktop lists can drop to 32 to 40px for one line, but keep the secondary line's type at least 12px.
+- A trailing chevron promises "this goes somewhere." Use it only on rows that navigate. Rows that open a menu get a more icon, and rows that toggle get a switch or checkbox.
+- When space runs out, truncate the secondary text before the title, and let a name wrap to two lines rather than cut "Margaret Hamilton-Wri…".
+- Selected rows need more than bold text. Use a tinted background plus a leading bar or a checkmark, so the state survives a grayscale screenshot and dark mode.
+- Decide between full-bleed hover (Material, most web tables) and inset rounded hover (macOS and many modern sidebars, 4 to 8px from the edges) once for the whole system, and use the same radius everywhere it appears.
+- In Figma, make one List item component with instance-swap slots for the start and end elements behind booleans, title and description as text properties, and only density and state as variants. Put the divider on the item as a boolean so the last row can drop it.
+- **Across systems:** Apple's inset grouped style puts rows in rounded sections on a gray background, while Material 3 keeps lists full-bleed with fixed one, two and three-line heights. Polaris builds bulk selection into its resource list because merchants act on many items at once, and Carbon offers a contained list for short lists inside panels. The split tells you a list's look depends more on the platform than on its content.
 
 * **Composition:** List → Item → Start (icon, avatar, checkbox), Content (Title, Description), End (meta, action). Slots keep alignment consistent across rows.
 
@@ -2065,6 +2557,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** single vs. multi-select; option hover, focused, selected, disabled.
 - **Accessibility:** `role="listbox"` with `option` children and `aria-selected`. Arrow keys move, type-ahead jumps, Space toggles in multi-select. See [APG Listbox](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/).
 - **Pitfalls:** putting links or buttons inside options; no visible focus separate from selection.
+- **Writing it:** front-load the word that tells options apart, and move a shared prefix into a group label: "Review" and "Handoff" under "Design", not "Design review" and "Design handoff". Group labels are short nouns ("Recently used", "Team"), and a multi-select trigger or header shows the count, "3 selected", not a comma list that overflows.
+- **Test it:** a long German option label, wrapping versus truncating; 2 options and 200 options with groups; selected, highlighted and disabled options side by side; the selected tint in dark mode against the highlight tint; an inline listbox at 320px.
+- **Related:** [Select](#component-a-z.select) for a closed trigger that opens a listbox; [Combobox](#component-a-z.combobox) when people type to filter; [Radio group](#component-a-z.radio-group) for a few options shown in a form.
+
+**Field notes**
+
+- Highlight and selection must look different. Highlight is a background fill that follows the pointer or keyboard; selection is a checkmark (or a checkbox in multi-select). If both are tints, people can't tell which option they picked.
+- Reserve the checkmark column on every option, selected or not, so labels don't shift when selection changes. macOS puts it leading; many web systems put it trailing. Pick one and apply it in every popup.
+- Show the mode before interaction: checkboxes for multi-select, a plain check for single. Seeing checkboxes tells people they can pick more than one.
+- Options are 32 to 36px tall on desktop and 44 to 48px on touch. Inset the highlight 4px from the container with a radius equal to the container radius minus that padding, so the corners stay concentric.
+- Cap the height at 6 to 8 options and let the last visible option be cut in half. A clean cut at a full row hides the fact that the list scrolls.
+- Group labels are smaller, muted and never highlight on hover. Use group labels or dividers between groups, rarely both, or the popup turns into stripes.
+- In Figma, build the Option component with state (default, highlighted, selected, disabled) as its only variant, the label as a text property, and leading and trailing content as instance swaps behind booleans. Give the container a fixed max height with clip content on so the scroll cut-off is visible in mocks.
+- **Across systems:** Spectrum ships ListBox as its own component and reuses it inside Picker and ComboBox, which is the cleanest model. Material 3 has no standalone listbox and handles the job with menus. Apple separates pop-up buttons (choose a value) from pull-down buttons (run a command), a distinction worth copying even if the parts are shared.
 
 * **Composition:** Listbox → Section (with title) → Option. The same parts are reused inside Select and Combobox popups.
 
@@ -2102,6 +2608,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** open, closed; items checked, disabled.
 - **Accessibility:** `role="menubar"`; Left/Right move between menus, Down opens, and once one menu is open, moving across opens the neighbor. See [APG Menubar](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/).
 - **Pitfalls:** using menubar semantics for a marketing site's nav, which confuses screen reader users who expect app behavior.
+- **Writing it:** top-level menus are single nouns in the conventional order ("File", "Edit", "View", then app-specific menus, then "Help"). Items are verb-first, and an item that needs more input before it acts ends with an ellipsis, "Export…" but "Save".
+- **Test it:** item labels translated into German in the longest menu, with shortcuts still on one line; a menu of 20 items with a submenu opened near the right and bottom edges; the bar on dark and on colored app chrome; a narrow window where the top-level menus run out of room; checked, disabled and submenu items side by side.
+- **Related:** [Dropdown menu](#component-a-z.dropdown-menu) for a single menu; [Toolbar](#component-a-z.toolbar) for frequent commands as buttons; [Navigation](#component-a-z.navigation) for moving between pages.
+
+**Field notes**
+
+- Keep the bar short, around 24 to 32px, with text-only triggers. No chevrons, no icons; the row itself says "these are menus."
+- The open trigger gets a pressed fill that visually joins the menu below it, so it's clear which menu is open when two are close together.
+- Disable unavailable items instead of hiding them. Apple's guidance says so, and it lets people learn where a command lives before they can use it.
+- Right-align the shortcut column and mute it. Show shortcuts in platform notation: symbols on Mac (⇧⌘S), words on Windows (Ctrl+Shift+S). Mixing the two in one product looks careless.
+- Reserve one leading column across the whole menu for checks and icons, even if only two items use it, so every label starts at the same x.
+- Separators group commands into blocks of about 3 to 7. A menu with no separators reads as a wall; one with a separator every two items reads as noise.
+- In a browser, the browser already owns the top of the window. Web apps like Google Docs place the menu bar under the document title as part of the app header, which keeps it from competing with the browser's chrome.
+- In Figma, make the bar an auto layout row of trigger instances with the label as a text property and state as a variant, and reuse the Dropdown menu panel for the open state. Menu items carry type (default, checkbox, submenu) and state as variants, with the shortcut as a text property behind a boolean.
+- **Across systems:** macOS has one global menu bar at the top of the screen, while Windows puts the menu bar inside each window, and Microsoft's own Office apps replaced it with the ribbon. Material 3 doesn't define a menu bar at all. That tells you it's a desktop-app pattern, worth building only for tool-heavy products.
 
 * **Composition:** Menubar → Menu → Trigger + Content → Items. It's a Dropdown menu repeated inside a roving-focus bar, so every Dropdown menu part and prop applies.
 
@@ -2138,6 +2659,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** top nav (few sections), sidebar (many sections, nested), collapsible rail (icons only), mobile bottom tab bar (3–5 items), hamburger drawer; item states: hover, active/current, focus, expanded.
 - **Accessibility:** a `nav` landmark, labeled when there's more than one; links with `aria-current="page"`; nested groups as disclosures, not menus; collapsed rails still need accessible names. See [APG Disclosure navigation example](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/).
 - **Pitfalls:** hiding everything behind a hamburger on desktop; icon-only rails with no tooltips; no clear sign of the current location.
+- **Writing it:** destinations are one or two-word nouns ("Orders", "Customers", "Settings"), never verbs, and each label matches the page title it opens. Drop "My" prefixes unless the product also has a shared version of the same thing.
+- **Test it:** the longest label in German at the sidebar's fixed width; the collapsed rail, checking every icon is distinguishable without its label; 3 destinations versus 30 with nesting; the active item on a dark and on a brand-colored sidebar; a bottom tab bar at 320px with five translated labels.
+- **Related:** [Tabs](#component-a-z.tabs) for views within one page; [Breadcrumb](#component-a-z.breadcrumb) for location in a hierarchy; [Menu bar](#component-a-z.menu-bar) for commands, not destinations.
+
+**Field notes**
+
+- Common sizes: a sidebar of 240 to 280px expanded, a rail of 56 to 72px collapsed, and items 32 to 36px tall on desktop. Wider than 280px and the nav starts competing with content.
+- Make the active state carry at least two signals: a background fill plus a weight change, or a filled icon where the rest are outlined. Color alone disappears on a colored sidebar.
+- Indent nested items so their text lines up with the parent's label text, not its icon (the icon width plus the gap). Stop at two levels in a sidebar; a third level belongs in page tabs.
+- A collapsed rail needs a tooltip on every item, and groups should open as a flyout instead of expanding inside a 64px column.
+- Count badges sit trailing, use tabular figures and cap at "99+". In the collapsed rail they become a dot on the icon.
+- Bottom tab bars hold 3 to 5 destinations with a label under every icon. Labels that appear only on the active tab make people guess.
+- Plan the breakpoints together: sidebar on large screens, rail on medium, bottom bar or drawer on small. Material 3 maps these to its window size classes (compact under 600dp, medium to 840dp, expanded above).
+- In Figma, build Nav item with state and level as variants, the label as a text property and the icon as an instance swap, so filled and outlined icons can swap with state. Make collapsed a variant of the whole nav, not of each item, so the rail stays consistent.
+- **Across systems:** Material 3 assigns the navigation bar, rail and drawer to window sizes, while Apple uses a tab bar on iPhone and a sidebar on iPad and Mac. Polaris and Atlassian both center their admin apps on a left sidebar with sections. The common lesson is that navigation is one information architecture rendered in several shapes, so design the tree first.
 
 * **Composition:** SideNav → Section (with heading) → Item, and Group (a disclosure) → Item for nesting. Data-driven items keep the nav in sync with routes.
 
@@ -2175,6 +2711,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** with or without steppers; min, max and step; at min or max (button disabled), invalid.
 - **Accessibility:** `role="spinbutton"` (native `input type="number"` has quirks, so many systems use a text input with `inputmode`). Up/Down change the value by one step, Page Up/Down by a larger step, and Home/End jump to min/max. See [APG Spinbutton](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/).
 - **Pitfalls:** the scroll wheel changing values by accident; ignoring locale decimal separators (1,5 vs 1.5).
+- **Writing it:** put the unit in the label or as a suffix ("Weight" with "kg" inside the field), never as placeholder text like "0". Error text states the range: "Enter a number from 1 to 12", not "Invalid value".
+- **Test it:** the max value formatted as German currency ("1.234,56 €") at the field's width; the smallest size, where the steppers squeeze the value; at the minimum with decrement disabled beside a normal field; dark mode; a two-field form row at 320px.
+- **Related:** [Input](#component-a-z.input) for numeric identifiers like ZIP codes; [Slider](#component-a-z.slider) for approximate values in a wide range.
+
+**Field notes**
+
+- Use tabular figures so the value doesn't jitter in width as it steps from 9 to 10 or 111 to 112.
+- Size the field to the expected number of digits plus the unit, about 4 to 8 characters. A full-width field holding "2" looks empty.
+- Choose the stepper layout by context. Split minus and plus on either side suits touch and quantities, with each button at least 40 to 44px. Stacked chevrons on the right suit dense desktop forms, but each half is often a 12 to 16px target.
+- Keep the unit suffix muted and pinned to the right inside the field, so it doesn't move as digits are added.
+- At a bound, disable only the stepper button that can't go further. The field and the other button stay fully active.
+- Press-and-hold should repeat after about 300 to 500ms and then speed up. Without it, going from 1 to 40 means 39 taps.
+- Left-align the value in a form field like any other input. Right-align only in tables, where columns of numbers need to line up by place value.
+- In Figma, make one component with stepper layout (split, stacked, none) and state as variants, and the value and suffix as text properties, the suffix behind a boolean. Match its heights to Input so they line up in a row.
+- **Across systems:** GOV.UK recommends a plain text input with a numeric keyboard over a native number field, because the native control caused usability and accessibility problems. Spectrum's NumberField stacks its buttons on desktop and moves minus and plus to either side on touch. That split is a good rule: precision layouts for pointers, spread-out targets for thumbs.
 
 * **Composition:** Root → Decrement + Input + Increment, usually inside Field.
 
@@ -2210,6 +2761,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** full, compact ("Page 2 of 16"), simple prev/next only, "Load more".
 - **Accessibility:** a `nav` labeled "Pagination"; links or buttons with clear names ("Page 3", "Next page"); current page has `aria-current="page"`. Move focus to the results when the page changes.
 - **Pitfalls:** tiny number targets; disabled Prev on page 1 with no visual cue; page state not in the URL.
+- **Writing it:** label the arrows "Previous" and "Next" in text on desktop, not "«" and "»" alone. Summaries use grouped numbers and the noun ("1,240 orders"), and when the total is unknown, say "Page 3" without "of".
+- **Test it:** page 999 of 1,240 so every number button widens; one page and two pages; the full variant at 320px, where it should switch to compact; the current page on a dark surface; German "Zurück" and "Weiter" with the page-size select in one row.
+- **Related:** [Data table](#component-a-z.data-table) it usually sits under; [Table](#component-a-z.table) for simple, smaller sets; [List](#component-a-z.list) for feeds that suit "Load more".
+
+**Field notes**
+
+- Keep the control a constant width by always rendering the same number of slots (first, ellipsis, three siblings, ellipsis, last is seven). If the slot count changes per page, "Next" jumps under the cursor while people click through.
+- Number buttons are squares of 32 to 40px on desktop and 44px on touch, with a min width so "1" and "128" share a size.
+- Show the current page with a fill or a border plus a weight change. A color change alone is too quiet in a row of numbers.
+- On page 1, keep "Previous" in place at reduced emphasis. Removing it shifts the row, and people lose their rhythm.
+- The ellipsis is plain text, never a button style. If it looks clickable, people will click it.
+- Put the page-size select and summary at the start, page controls at the end, and align both to the table's edges. On long pages, repeat pagination above the results too.
+- On mobile, drop the numbers and keep "Previous", "2 of 16" and "Next" with large targets.
+- In Figma, build a Page item component with type (number, ellipsis, previous, next) and state as variants and the number as a text property, then assemble the full control as auto layout with the fixed slot count.
+- **Across systems:** Carbon's pagination pairs an items-per-page select with a page select menu and arrows instead of numbered links, which scales to thousands of pages. GOV.UK can label Previous and Next with the titles of the neighboring pages for content series. Material 3 ships no pagination component, so its products tend toward scrolling and "Load more".
 
 * **Composition:** a single component for most uses; parts (Prev, Pages, Next, PageSize, Summary) for custom layouts.
 
@@ -2245,6 +2811,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** placement (top, bottom, start, end) with collision handling; click or hover trigger.
 - **Accessibility:** the trigger is a button with `aria-expanded`; the popover is labeled; Escape closes and returns focus; focus moves into it if it has interactive content. The native HTML `popover` attribute handles much of this.
 - **Pitfalls:** hover-only triggers with interactive content (unusable on touch and keyboard); popovers clipped by overflow containers.
+- **Writing it:** the title is a short noun phrase that names the task ("Filter orders", "Share link"), and the primary button is a verb ("Apply", "Copy link"). If changes apply as people make them, leave the button out, since a "Done" that saves nothing only adds a click.
+- **Test it:** content taller than a 768px laptop viewport; the trigger at each edge and corner of the screen so it flips and shifts; the surface in dark mode over a dark page; 320px, where it should become a bottom sheet; the popover over a busy chart or photo.
+- **Related:** [Tooltip](#component-a-z.tooltip) for a line of non-interactive help; [Dialog](#component-a-z.dialog) for tasks that need full attention; [Dropdown menu](#component-a-z.dropdown-menu) for a list of actions.
+
+**Field notes**
+
+- Offset the surface 4 to 8px from the trigger. With an arrow, keep it 8 to 12px wide and pointed at the trigger's center even when the surface shifts along the edge to stay on screen.
+- Give popovers set widths (280, 320, 360px are common) with a max around 400px. Hugging content makes every popover a different size and lets a short title produce a cramped box.
+- Align the start edge with the trigger for text buttons in toolbars, so it reads like a dropdown. Center it under icon buttons, where there's no edge to follow.
+- Shadows vanish on dark surfaces. In dark mode, lift the popover with a lighter surface step and a 1px border instead of a heavier shadow.
+- Animate from the trigger side: fade plus scale from about 0.96, 120 to 150ms in, and a faster 100ms out. A popover that grows from its own center looks detached from what opened it.
+- Use 12 to 16px padding and add a close button only when nothing inside naturally ends the interaction. Clicking outside already closes it.
+- Below about 600px, swap to a bottom sheet. A floating panel with an arrow has nowhere sensible to sit on a phone.
+- In Figma, build the surface with a slot (or instance swap of a placeholder) for content, side as a variant for the arrow position, and the arrow behind a boolean. Keep width fixed in the component and let height hug.
+- **Across systems:** Apple uses popovers with arrows on iPad and Mac and adapts them into sheets on iPhone. Material 3 has no general popover and splits the job between menus and rich tooltips, while Fluent calls it Popover and Atlassian calls it Popup. The names differ, but every system that ships one treats it as a non-modal surface that becomes a sheet on small screens.
 
 * **Composition:** Root → Trigger + Portal → Content → Title, Arrow, Close. Tooltip, Dropdown menu, Select and Date picker use the same positioning primitive.
 
@@ -2283,6 +2864,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** linear vs. circular; determinate vs. indeterminate; in progress, success, error, paused.
 - **Accessibility:** `progressbar` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and a label; announce completion. Static measurements use `meter`. See [APG Meter](https://www.w3.org/WAI/ARIA/apg/patterns/meter/).
 - **Pitfalls:** fake progress that stalls at 99%; no error state; announcing every percent to screen readers.
+- **Writing it:** the label says what's happening ("Uploading 3 files"), and the value is a percentage or a count ("2 of 5"). Time left is rounded and soft, "About 2 minutes left", and on completion the label switches to past tense: "Uploaded".
+- **Test it:** 0%, 1%, 99% and 100%, checking each fill is visible and distinct; the small bar on dark and on brand surfaces; error and paused beside in-progress; a German label plus percentage on one line at 320px; a queue of 10 bars stacked in a list.
+- **Related:** [Spinner](#component-a-z.spinner) for short waits that can't be measured; [Skeleton](#component-a-z.skeleton) while content loads; [Stepper](#component-a-z.stepper) for steps in a process.
+
+**Field notes**
+
+- Show a sliver of fill as soon as work starts, even at 1%. An empty track looks like nothing is happening.
+- Never let the fill go backward, and ease each jump over 200 to 300ms. A study by Chris Harrison and colleagues found bars that speed up toward the end feel faster than linear ones, so if you smooth anything, save the acceleration for the finish.
+- A 4px bar suits most places and 8px suits a page-level task. Rings use a 2 to 4px stroke. Round both ends of the track and fill, or the fill looks chopped off.
+- Indeterminate bars loop at about 1.5 to 2 seconds. Faster reads as frantic, slower reads as stalled.
+- The fill needs 3:1 contrast against the track, and the track needs to be visible against the surface. Pale gray on white often fails on a bright laptop.
+- Hold the success state for about a second before dismissing, so people see it finish. Errors stay until acknowledged and keep the fill where it stopped, in the danger color.
+- Use rings in tight spots like file rows and buttons; use bars wherever there's a label, because text fits beside a bar and has nowhere to go in a 24px ring.
+- In Figma, don't make 0, 25, 50 and 100 variants. Make the fill a child frame that designers resize (or bind its width to a number variable), with shape, size and tone as the only variants.
+- **Across systems:** Material 3's updated linear indicator leaves a gap between fill and track and adds a stop dot at the end. Carbon's progress bar has explicit active, finished and error statuses, which helps product teams stop inventing their own end states. Both point to the same lesson: the end states matter as much as the bar.
 
 * **Composition:** Root → Label + Track → Indicator, plus Value text. Meter is a sibling component for static measurements.
 
@@ -2319,6 +2915,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** vertical vs. horizontal, card-style radios ("tiles"); unselected, selected, focus, disabled, invalid.
 - **Accessibility:** native `input type="radio"` sharing a `name`, inside `fieldset`/`legend`. Tab enters the group once; arrow keys move and select. See [APG Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/).
 - **Pitfalls:** no default when one is clearly sensible (or a default that biases a sensitive choice); using radios, which can't be unselected, for optional questions.
+- **Writing it:** the legend is a short noun or a question ("Billing cycle", "How often should we email you?"). Option labels are parallel and short, descriptions carry the consequence ("$120 per seat, 2 months free"), and optional questions get an explicit "None" or "Not sure" option.
+- **Test it:** two-line German labels with descriptions in a horizontal group; card radios at 320px, stacking to one column; 2 options versus 7; invalid, disabled and selected side by side; the selected dot in dark mode.
+- **Related:** [Checkbox](#component-a-z.checkbox) when several can be chosen; [Select](#component-a-z.select) for long option sets; [Segmented control](#component-a-z.segmented-control) for switching views, not answering a question.
+
+**Field notes**
+
+- Make the circle 16 to 20px with an inner dot around 40 to 50% of its diameter, and give each option a hit area of at least 24px tall, including the label.
+- Align the circle with the first line of a multi-line label, centered on that line's height. Centering it on the whole text block makes it float between lines.
+- Stack options vertically. Go horizontal only for two or three very short options like "Yes" and "No"; a horizontal row of long labels is hard to scan and wraps badly.
+- Space plain options 8 to 12px apart and options with descriptions about 16px, so each description clearly belongs to the label above it.
+- On card radios, mark selection with a 2px border plus a light tint, and keep the radio circle visible in the card. The circle is what says "pick one," which tells radio cards apart from checkbox cards.
+- In dark mode, keep the selected state as a filled circle with the dot in the surface color, the same construction as light mode. Inverting it to a hollow ring makes it look unselected.
+- Disable the whole option, label included. A dimmed circle beside full-contrast text looks like a rendering bug.
+- In Figma, make Radio a component with checked and state as variants, the label and description as text properties, and the description behind a boolean. Build the group as auto layout and the card variant as a separate component that wraps a Radio instance.
+- **Across systems:** GOV.UK uses unusually large radios with large click targets, built for every kind of user on every device. iOS has no radio control at all, so single choice is a list with a checkmark, while macOS still has radio buttons. If your product spans web and iOS, the checkmark list is the pattern that crosses over.
 
 * **Composition:** RadioGroup → Radio. The group owns the value and arrow-key behavior; individual radios never manage state.
 
@@ -2354,6 +2965,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** read-only vs. interactive, half-steps, sizes; hover preview.
 - **Accessibility:** interactive ratings are a radio group ("3 stars" per option); read-only ones have a text equivalent ("4.5 out of 5, 210 reviews").
 - **Pitfalls:** hover-only preview; no way to clear a rating.
+- **Writing it:** read-only ratings show the average to one decimal and the count ("4.5 (210 reviews)"), shortening large counts to "2.1k". Interactive ratings label the ends of the scale ("Poor", "Excellent") and confirm with "Thanks for rating" instead of a silent change.
+- **Test it:** an average of 4.3 rendering a partial star; zero ratings, which should say "No reviews yet" instead of five empty stars; the smallest size inside a dense product card with its count; empty stars in dark mode; a 10-point scale at 320px.
+- **Related:** [Radio group](#component-a-z.radio-group), which an interactive rating is underneath; [Slider](#component-a-z.slider) for a continuous scale.
+
+**Field notes**
+
+- Display and input need different sizes. A read-only rating can be 12 to 16px stars with 2px gaps; an interactive one needs each star to be a 44px touch target, so it's 24 to 32px stars with more space.
+- Empty stars are an outline or a muted fill in the same shape. Swapping to a different glyph for empty makes the row look uneven.
+- Gold or amber is the convention for filled stars. Avoid brand red or green: red reads as an error and green as a pass or fail grade.
+- For read-only, show partial fills by clipping the star at the exact percentage, or round to the nearest half and put the exact number beside it. Never round a 4.3 up to a full 5.
+- Hover preview fills up to the pointer and returns to the saved value on leave. On touch there's no preview, so a tap commits immediately and the confirmation copy matters more.
+- Five stars collect lopsided data: most ratings land at 5 or 1. YouTube dropped five stars for thumbs up and down for this reason, so for quick feedback, a two-option rating is often enough.
+- In Figma, make a Star component with empty, half and full variants, then a Rating component whose value is a variant (0 to 5 in half steps is 11 variants) and size as another. The count is a text property behind a boolean.
+- **Across systems:** most general systems, Material 3 and Carbon among them, don't ship a rating component, so it usually lives in commerce and review products. That absence is a hint: build it only when ratings are central to the product, and keep it simple when you do.
 
 * **Composition:** a single component that renders a radio group internally (interactive) or text plus icons (read-only).
 
@@ -2388,6 +3013,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** global vs. local filter, instant vs. on submit, expanding icon-to-field; empty, typing, loading, results, no results.
 - **Accessibility:** wrap in a `search` landmark (or `role="search"`); `input type="search"` with a label (visually hidden is fine); suggestions follow the Combobox pattern; announce result counts.
 - **Pitfalls:** searching only titles; no-results states that offer no help; losing the query when people go back.
+- **Writing it:** the placeholder names the scope ("Search orders", "Search 2,340 files") and never ends in an ellipsis that reads like it's still loading. No-results copy repeats the query and offers a next step: "No results for “invioce”. Check the spelling or search all workspaces."
+- **Test it:** a 60-character query in the narrowest field; the German placeholder at the smallest size with the clear button showing; the collapsed icon-only version beside the expanded one in a crowded header; zero results, one result and 10,000 results; the field on a dark header and on a brand-colored hero.
+- **Related:** [Combobox](#component-a-z.combobox) when the suggestions are the value; [Command palette](#component-a-z.command-palette) for actions as well as content; [Input](#component-a-z.input) for plain text entry.
+
+**Field notes**
+
+- The magnifying glass sits on the left in left-to-right languages and is decoration, so it gets the muted icon color. Put the clear button on the right and only show it once there's text; a permanent X looks like a close button for the whole bar.
+- Size the field to the queries people type, around 240 to 400px on desktop. A global search stretched across a 1440px header invites long queries the results can't honor, and a 160px one cuts off "Search invoices" in German.
+- Header search and page filters should look different. A pill or filled field reads as global search; a bordered field in the page toolbar reads as "filter this list". When both appear on one screen, people need to tell them apart at a glance.
+- On mobile, tapping search should take over the screen: field pinned at the top, recent searches below, a text "Cancel" on the right (iOS) or a back arrow on the left (Android). Keeping the old page visible under a tiny dropdown fails at 320px.
+- Show a loading state inside the field (a 16px spinner in the clear button's slot) and keep the old results dimmed instead of blanking the list. Blanking on every keystroke makes the page flicker.
+- Highlight the matched characters in suggestions with weight (semibold), not color. Color highlights disappear in dark mode and clash with link styling.
+- In Figma, make one component with a state variant (empty, typing, loading, filled) and size variant, the placeholder and value as text properties, and the scope selector and leading icon as booleans. Build the suggestions panel as a separate component with a slot for rows, so recent, suggested and grouped results reuse it.
+- **Across systems:** Material 3 splits it into a search bar (the resting pill) and a search view (the expanded full-screen or docked state), which is a useful way to design the two moments separately. Apple HIG puts the search field in the navigation bar with an optional scope bar of segments below it. Carbon offers search in several sizes plus an expandable icon variant for toolbars, which shows how much of search design is about where it lives.
 
 * **Composition:** SearchField (Input + icon + clear) is the base; SearchCombobox adds the suggestion popup using the Combobox props; results pages own the rest.
 
@@ -2419,6 +3058,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** single vs. multi-select, icon-only, full width; segment hover, selected, focus, disabled.
 - **Accessibility:** implement as a radio group (single select) or toggle buttons with `aria-pressed` (multi). Icon-only segments need labels.
 - **Pitfalls:** labels that truncate; using it for navigation that changes the URL (that's Tabs).
+- **Writing it:** one or two words per segment, parallel in form ("Day", "Week", "Month" or "List", "Board"), sentence case, no verbs. If labels need more than about 12 characters each, the options don't belong in a segmented control.
+- **Test it:** the longest label set in German at the smallest size; five segments at 320px wide; icon-only beside text-only segments in the same toolbar; the selected segment on a dark surface and on a tinted card; a disabled segment next to the selected one.
+- **Related:** [Tabs](#component-a-z.tabs) for separate content areas; [Radio group](#component-a-z.radio-group) for form answers; [Toggle button](#component-a-z.toggle-button) for a single on/off.
+
+**Field notes**
+
+- Make every segment the same width, set by the longest label. Content-hugging segments make the selected indicator jump in size as it moves, and the control looks uneven.
+- The selected indicator is a raised "thumb" on a recessed track: track one step darker than the surface, thumb one step lighter, with a 1px shadow or border. Inset the thumb 2px from the track so the radii nest (outer radius equals inner radius plus inset).
+- Animate the thumb sliding between segments at 150 to 250ms with an ease-out curve. A cross-fade loses the sense of a single moving selection, which is the whole metaphor.
+- Hide dividers between segments, and hide the divider on both sides of the selected one. Dividers that run into the thumb look like a rendering bug.
+- Keep it under five segments on mobile; at 320px each of five segments gets about 56px, which fits a short word or an icon. Past that, switch to a Select.
+- Match its height to buttons and inputs at the same size so it sits in a toolbar row without nudging.
+- In Figma, build the segment as its own component (state variant, label text property, icon instance swap behind a boolean) and the control as an auto layout frame with fill-container segments. A count variant (2 to 5) on the parent keeps instance overrides cleaner than detaching.
+- **Across systems:** Apple HIG treats segmented controls as a core control and uses them for view switching and filters. Material 3 calls the pattern segmented buttons, supports single and multi select, and marks selection with a checkmark as well as a fill. Carbon calls it a content switcher, which states the intended use in the name: switching views of the same content.
 
 * **Composition:** SegmentedControl → Item. Same shape as RadioGroup, styled as connected buttons.
 
@@ -2453,6 +3106,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** native vs. custom, sizes, with icons in options; placeholder, open, selected, disabled, invalid.
 - **Accessibility:** the native `select` is the most robust, especially on mobile. Custom selects follow the select-only combobox pattern: Space/Enter/Down opens, type-ahead jumps, Escape closes. See [APG Select-only combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/).
 - **Pitfalls:** custom selects with no type-ahead; long lists without search; a placeholder like "Select…" that can be submitted as a value.
+- **Writing it:** the label names the thing ("Role", "Country"), and the placeholder says what to do ("Choose a role"), never a fake option like "--". Option text is short nouns in a predictable order (alphabetical, or by frequency with the order explained), and the trigger shows the selected option exactly as it reads in the list.
+- **Test it:** the longest option translated into German in the narrowest trigger; a list of 3 options and a list of 80; the open popup near the bottom of the viewport and at 320px wide; placeholder, filled, invalid and disabled triggers side by side; the trigger on a dark surface with the popup open over it.
+- **Related:** [Combobox](#component-a-z.combobox) when people need to type; [Radio group](#component-a-z.radio-group) for five or fewer options; [Dropdown menu](#component-a-z.dropdown-menu) for actions instead of values.
+
+**Field notes**
+
+- A select trigger must look like a field, with the input's border, height and padding plus a chevron. Styled as a button, it reads as an action and people skip it in forms.
+- Make the popup at least as wide as the trigger, and let it grow wider for long options instead of truncating. Truncated options are the most common select bug in real products.
+- Cap the popup at about 7 to 9 visible options (roughly 300px), then scroll. Show a partial option at the bottom edge so it's obvious the list scrolls.
+- Mark the selected option with a checkmark in a reserved leading or trailing column, and keep that column empty for unselected rows so labels don't shift.
+- The chevron is about 16px, muted, and stays pointing down. Flipping it when open is fine, but don't animate it longer than 150ms.
+- On mobile, the native picker (iOS wheel or bottom sheet, Android dialog) is usually the better design. A custom desktop popup squeezed into a phone screen is hard to tap and hard to dismiss.
+- In Figma, build the trigger with state variants (placeholder, filled, open, invalid, disabled) and a value text property, and build the menu as a separate component with an option slot or repeated option instances. Keeping trigger and menu apart lets designers show the open state without a giant variant matrix.
+- **Across systems:** GOV.UK tells teams to avoid selects where possible and test radios first, because many users struggle with them. Apple HIG splits the idea into pop-up buttons (choose a value) and pull-down buttons (choose an action) on macOS. Carbon keeps a native Select alongside a custom Dropdown, which reflects the tradeoff between robustness and styling control.
 
 * **Composition:** Root → Label + Trigger (Value + Icon) + Popup → Group → Item (ItemText, ItemIndicator). The popup reuses the Listbox parts.
 
@@ -2492,6 +3159,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** text, circle, rectangle; static vs. animated.
 - **Accessibility:** hide skeleton shapes from assistive tech and mark the region `aria-busy="true"`, with a visually hidden "Loading" message. Respect reduced motion (no shimmer).
 - **Pitfalls:** skeletons that don't match the real layout, causing a layout jump; skeletons that never resolve on error.
+- **Writing it:** skeletons have no text of their own, so the nearby copy does the work: keep real headings and labels visible ("Recent orders") and skeleton only the data. After about 10 seconds, swap to a message with a way out: "Still loading. Refresh or try again later."
+- **Test it:** the skeleton and the loaded screen toggled back and forth to spot any jump; dark mode and a tinted card so the shapes stay visible without glaring; a list skeleton of 3 rows against real data with 0 and 50 rows; 320px wide where real text wraps to two lines; the shimmer on a large table to check it doesn't feel like flashing.
+- **Related:** [Spinner](#component-a-z.spinner) when the layout is unknown; [Progress](#component-a-z.progress) when the duration is measurable; [Empty state](#component-a-z.empty-state) for what shows if the data comes back empty.
+
+**Field notes**
+
+- Draw text skeletons at the cap height of the text they replace (about 8 to 10px tall for 14px text), with line spacing matching the real line height. Bars as tall as the line box look chunky and make the swap jumpy.
+- Vary line lengths (100%, 90%, 60%) and keep the last line shorter. Identical full-width bars read as a wireframe.
+- Use one low-contrast neutral, about 6 to 10% of the text color on the surface. In dark mode, lighten the surface instead of darkening, and turn the shimmer highlight down; bright shimmer on black is the most distracting thing on the page.
+- Run the shimmer as one gradient sweep across the whole region, left to right, about 1.5 to 2 seconds per cycle. Separate shimmers per shape fall out of sync and look busy.
+- Don't skeleton things that are already known: headings, buttons, navigation, filter bars. Only the parts waiting on data should change.
+- Avoid skeletons for loads under about 300ms. A skeleton that appears and vanishes in a blink is worse than a brief blank.
+- In Figma, build a few primitives (text line, circle, rectangle) and then a skeleton variant on each real component, such as a "loading" boolean on the list row or card. A skeleton drawn from the real component's auto layout can't drift from its shape.
+- **Across systems:** Carbon ships skeleton states for many of its components, and Polaris has page-level skeletons (SkeletonPage, SkeletonBodyText, SkeletonDisplayText). Material 3 doesn't define a skeleton component at all and leans on progress indicators. Systems that tie skeletons to real components get layouts that match.
 
 * **Composition:** primitives compose into component-shaped skeletons. The best systems ship skeleton variants of their own components (`<List.Skeleton rows={5} />`) so the shape always matches.
 
@@ -2523,6 +3204,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** single vs. range, continuous vs. stepped, horizontal vs. vertical; thumb hover, focus, dragging, disabled.
 - **Accessibility:** `role="slider"` (or native `input type="range"`) with min, max, value and `aria-valuetext` for readable values ("$40"). Arrow keys step; Page Up/Down jump; Home/End go to the ends. See [APG Slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/).
 - **Pitfalls:** thumbs too small to grab on touch; range thumbs that can cross; no typed entry.
+- **Writing it:** the label names the setting ("Volume", "Price range"), and the value is formatted the way people say it: "$40 to $200", "75%", "3 bedrooms". Min and max labels at the ends say what the extremes mean when the numbers don't ("Quiet", "Loud").
+- **Test it:** the value label at the max ("$10,000+") in German number format; the smallest size on a 320px screen with both range thumbs pushed together; dark mode and a colored surface for the filled range against the track; a stepped slider with 3 marks and one with 20; disabled beside enabled in the same filter panel.
+- **Related:** [Number input](#component-a-z.number-input) for exact values; [Progress](#component-a-z.progress) for a read-only bar; [Rating](#component-a-z.rating) for a few discrete scores.
+
+**Field notes**
+
+- The visible thumb can be 16 to 20px, but the touch target should be 44px or more. Draw the target in your specs so engineering doesn't shrink it to the visual.
+- Keep the track thin (4 to 6px) and make the filled range the accent color with the unfilled track a neutral. A thick track competes with the thumb, and two strong colors hide which side is "on".
+- Show the value in a label above the thumb while dragging on touch, since the finger covers the thumb. On desktop, a static readout beside the slider is calmer than a floating bubble.
+- For ranges, put the selected values in text above the track ("$40 to $200") and consider two small number inputs below. Dragging two thumbs to exact numbers is frustrating.
+- Use marks only when the steps are few (under about 10) and meaningful. Dense ticks look like a ruler and promise more precision than the control has.
+- A vertical slider is rare outside audio and video. On web layouts, it scrolls the page more often than it moves the thumb on touch.
+- In Figma, set the track as an auto layout frame and expose the value as a number in a variant (0, 25, 50, 75, 100 is enough for mockups), with thumb state as a separate nested component. Booleans for marks, labels and the value readout keep the variant count down.
+- **Across systems:** Carbon pairs its slider with a text input by default, which says precise entry should be built in. Apple HIG allows icons at each end of the track (a small and a large speaker for volume) to explain the range without words. Material 3 shows a value indicator label on the thumb while dragging, and on discrete sliders it shows stop indicators.
 
 * **Composition:** Root → Track → Range + Thumb (one per value), plus optional Marks and Output.
 
@@ -2561,6 +3256,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** sizes; inline (inside a button) vs. page-level.
 - **Accessibility:** provide a text label ("Loading results"), announce it once with `role="status"` instead of on a loop; respect reduced motion with a slower or static fallback.
 - **Pitfalls:** full-page spinners for partial updates; spinners that appear for 50ms and flash (delay showing them by \~300ms).
+- **Writing it:** when a label shows, it says what's loading in present tense: "Loading results", "Saving changes". Drop the ellipsis animation and skip "Please wait"; after about 10 seconds, update the text with something useful ("This is taking longer than usual").
+- **Test it:** every size in dark mode and on a brand-colored button; the spinner inside the smallest button beside a non-loading one so the width holds; a page with three spinners at once to see if they should be one; the label in German under a page-level spinner at 320px; the reduced-motion fallback next to the animated one.
+- **Related:** [Skeleton](#component-a-z.skeleton) when the layout is known; [Progress](#component-a-z.progress) when the amount is measurable; [Button](#component-a-z.button) for the loading state on an action.
+
+**Field notes**
+
+- Size spinners to the text they sit with: 16px in buttons and inline text, 24px in cards and panels, 32 to 48px for a whole page region. A 48px spinner in a 200px card feels like an error.
+- Use a ring with a 2px stroke at 16px and about 3 to 4px at 32px or larger, with the arc covering 25 to 75% of the circle. A full circle with a gap reads as a broken icon.
+- One rotation every 0.7 to 1 second on a linear curve. Faster feels anxious; slower feels stuck. Material's indeterminate indicator also grows and shrinks the arc, which reads as busier and suits larger sizes better.
+- Color it with the text or icon color it replaces, not the brand accent. Inside a primary button it inherits the label color; on its own it uses a muted foreground.
+- One spinner per region. Several at once look broken; a single spinner over the area, or a skeleton, says the same thing calmer.
+- In a button, swap the label for the spinner but keep the button's width, or keep the label and replace the leading icon. Collapsing the button to the spinner's width makes the row jump.
+- In Figma, build it as one component with a size variant and a tone variant (default, inverse) and a frame rotated to show the arc. Use a prototype "after delay" loop or a smart-animate rotation only in prototype files, not in the library.
+- **Across systems:** Apple uses an activity indicator of spokes rather than an arc, and Material uses an indeterminate circular progress indicator, so the shape itself signals platform. Carbon separates a page-level Loading from InlineLoading, which also covers the success and error text after the wait ends. That split is worth copying: the inline case almost always needs a finish state.
 
 * **Composition:** leaf; Button uses it internally for `loading`, so teams rarely place it by hand inside controls.
 
@@ -2587,6 +3296,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** horizontal vs. vertical, linear (must go in order) vs. non-linear; step states: upcoming, current, complete, error, disabled.
 - **Accessibility:** an ordered list; the current step has `aria-current="step"`; completed and error states have text, not just icons. Steps that are links behave as links.
 - **Pitfalls:** step labels that are numbers only; letting people jump ahead to steps that depend on earlier ones.
+- **Writing it:** step titles are short nouns for what the step is about ("Account", "Billing", "Review"), parallel and sentence case, under about 15 characters. Show the count in words near the page heading, "Step 2 of 4", and keep titles the same in the stepper and on each step's page.
+- **Test it:** all titles in German at 320px wide; three steps beside seven steps; every state (upcoming, current, complete, error, disabled) in one row; dark mode where the connector line and upcoming circles are lowest contrast; a vertical stepper with long descriptions on one step only.
+- **Related:** [Progress](#component-a-z.progress) for a continuous amount; [Tabs](#component-a-z.tabs) when sections aren't ordered; [Breadcrumb](#component-a-z.breadcrumb) for location in a hierarchy.
+
+**Field notes**
+
+- Use the step number in the circle for upcoming and current, and a checkmark for complete. An error replaces the number with an alert icon and colors the circle, but keep the title visible so people know which step to fix.
+- The current step needs the most emphasis: filled circle, bold title. Complete steps get a quieter fill, upcoming steps an outline and muted text. If complete and current look the same, people lose their place.
+- Connectors fill in as steps complete, and the fill stops at the current step's circle. A connector filled past the current step implies progress that hasn't happened.
+- Horizontal steppers stop fitting below about 600px wide. On mobile, collapse to "Step 2 of 4: Billing" with a thin progress bar, or switch to vertical.
+- Circles of 24 to 32px with 12 to 14px numerals sit comfortably; the label goes below (horizontal) or to the right (vertical). Center labels under circles only when they're short, or the first and last overhang the container.
+- In Figma, build the step as its own component with a status variant and title and description text properties, and the connector as a separate component with filled and empty variants. Assemble the stepper as auto layout with fill-container connectors so the line stretches when you add a step.
+- Watch the name. On Apple platforms, a stepper is the plus and minus control for adjusting a number, so "Stepper" in a shared library confuses iOS designers. Many teams name the progress version "Steps" or "Progress steps".
+- **Across systems:** Carbon calls this a progress indicator and supports horizontal and vertical layouts. GOV.UK advises testing forms without a progress indicator first, since many forms are simple enough that one adds noise, and uses a task list pattern for non-linear work. Material 2 had a stepper, but Material 3 doesn't include one.
 
 * **Composition:** Stepper → Step (Indicator, Title, Description) with Separators between. The form content lives outside; the stepper only shows and controls position.
 
@@ -2621,6 +3344,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** sizes; on, off, focus, disabled, loading (while the setting saves).
 - **Accessibility:** `role="switch"` with `aria-checked`, or a native checkbox with switch styling. The label describes the setting, not the state ("Notifications", not "On"). Space toggles. See [APG Switch](https://www.w3.org/WAI/ARIA/apg/patterns/switch/).
 - **Pitfalls:** switches inside forms that need Save; color as the only on/off cue; labels that change with state.
+- **Writing it:** the label names the setting as a noun phrase that makes sense when on: "Email notifications", "Dark mode", "Auto-save". Avoid questions and negatives ("Disable sync?"), and put consequences in the description: "Sends a summary every Monday."
+- **Test it:** a long label in German that wraps to two lines beside the switch; a settings list with 15 switches to check the rhythm; on, off and disabled-on side by side in dark mode; the small size in a dense table row; the loading state next to a settled one.
+- **Related:** [Checkbox](#component-a-z.checkbox) when the change waits for Save; [Toggle button](#component-a-z.toggle-button) for on and off inside a toolbar; [Segmented control](#component-a-z.segmented-control) when the two states have names.
+
+**Field notes**
+
+- In settings lists, put the label on the left and the switch on the right edge, aligned in one column. On mobile this is a platform convention; on desktop it keeps scanning down one edge. Inline in a form, the switch can go first like a checkbox.
+- Make "on" more than a color change. The thumb position does most of the work, but the on track should also be filled with strong contrast against off. A small check or "I" glyph in the thumb helps for color-blind users.
+- Proportions: track about 1.6 to 1.8 times as wide as it is tall, thumb inset 2px. Apple's switch is about 51 by 31pt; a 36 by 20px web switch is a common small size.
+- Animate the thumb at 150 to 200ms with an ease-out curve. Instant feels broken; slower than 250ms feels laggy for something that should feel physical.
+- Disabled-on must still look on. Fade both states to the same opacity (around 40%) and keep the thumb position; a gray track for disabled-on reads as off.
+- For loading, put a small spinner in the thumb and keep the switch in its new position. Snapping back while saving makes people tap twice.
+- In Figma, use variants for checked (true/false), state and size, with the label and description as text properties and the description behind a boolean. Build the thumb position with auto layout alignment (left or right) so the variants stay in sync.
+- **Across systems:** Apple uses a green on state by default and keeps the switch at the trailing edge of the row. Windows toggle switches show "On" and "Off" text next to the control by default. Material 3 grows the thumb when on and can show an icon in it, so state is carried by size as well as color.
 
 * **Composition:** Root → Thumb, with label as a prop; settings pages compose switches in a List.
 
@@ -2654,6 +3391,20 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** striped, bordered, compact; responsive approaches (horizontal scroll, stacked rows on mobile).
 - **Accessibility:** native `table`, `caption`, `th` with `scope`. Complex headers use `headers`/`id`. Scrollable tables need a focusable, labeled scroll container. See [APG Table](https://www.w3.org/WAI/ARIA/apg/patterns/table/).
 - **Pitfalls:** div-based tables; numbers not right-aligned; missing captions, so screen reader users don't know what the table is about.
+- **Writing it:** column headers are short nouns with units in the header, "Price (USD)", "Size (MB)", so cells stay as plain numbers. Write the caption as a title ("Plan comparison"), and use a placeholder like "None" or "Not available" for empty cells instead of leaving them blank.
+- **Test it:** a German header in the narrowest column; 3 rows and 300 rows with the sticky header; 320px wide with horizontal scroll or stacked rows; compact and comfortable density side by side; striped rows in dark mode where the stripe can vanish or glare.
+- **Related:** [Data table](#component-a-z.data-table) for sorting, selection and actions; [List](#component-a-z.list) for one meaningful column; [Card](#component-a-z.card) for items people compare visually.
+
+**Field notes**
+
+- Align header text the same way as the column's data: right for numbers, left for text. A centered header over right-aligned numbers is the most common table mistake.
+- Use tabular figures for every numeric column and keep the same number of decimal places in a column, so digits line up by place value.
+- Row heights: about 32px compact, 40px default, 48px comfortable. Cell padding of 12 to 16px horizontally; the first and last columns get the same inset as the page content so the table aligns with headings above it.
+- Prefer horizontal rules only. Vertical borders add noise in most tables; use them only for dense financial grids where people trace across many columns.
+- Stripe or rule, not both. Stripes help with wide tables of numbers; in dark mode keep the stripe to about 3 to 5% contrast or it turns into bars.
+- Headers in a medium weight and muted color, one size step down or the same size as cells. Bold, dark headers out-shout the data people came for.
+- In Figma, build cells as components with variants for type (text, numeric, header) and density, and make each column an auto layout frame of cells so resizing a column resizes every row. Building rows first makes column widths drift.
+- **Across systems:** Carbon defines several row heights from extra small to extra large, which shows density as a first-class setting. GOV.UK's table guidance calls for right-aligned numbers and a caption. Material 3 doesn't include a table component at all, so teams on Material usually borrow one from elsewhere.
 
 * **Composition:** a thin styled wrapper over native elements: Table → Caption, Head → Row → HeaderCell, Body → Row → Cell, Foot. Data table builds on these same parts.
 
@@ -2689,6 +3440,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** line vs. contained/pill, horizontal vs. vertical, scrollable with overflow; tab hover, selected, focus, disabled.
 - **Accessibility:** `tablist` with `tab` elements (`aria-selected`, `aria-controls`) and `tabpanel`s. Tab moves into the list once; Left/Right move between tabs; activation is automatic or manual (Enter). See [APG Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/).
 - **Pitfalls:** tabs inside tabs; too many tabs wrapping onto two lines; using the tabs role for links that change the URL.
+- **Writing it:** one or two words, nouns, sentence case ("Overview", "Activity", "Settings"). Keep counts out of the label text: "Activity" with a count of 12 beside it, never "Activity (12)". No verbs, since a tab shows a place and does nothing.
+- **Test it:** every label translated into German at 320px to see where overflow starts; two tabs and eight tabs in the same container; counts at 0, 9 and 999+; the selected tab on dark mode and on a colored page header; a vertical tab list with a label that wraps.
+- **Related:** [Segmented control](#component-a-z.segmented-control) for switching the view of the same content; [Navigation](#component-a-z.navigation) when each tab is really a page; [Stepper](#component-a-z.stepper) when the sections are in order.
+
+**Field notes**
+
+- Keep the font weight the same in selected and unselected tabs. Bolding the selected label makes it wider and the whole row shifts by a few pixels on every click. Use color plus the indicator; if the system insists on bold, reserve the bold width in every tab.
+- The indicator is 2 to 3px and sits on top of the list's 1px divider, overlapping it, never below it with a gap. Width matches the label (plus icon), not the whole tab, once tabs have generous padding.
+- Line up the first tab's label with the content's left edge and let its padding hang into the gutter. Aligning the tab box instead makes the text look indented next to the heading above it.
+- Slide the indicator between tabs in 150 to 250ms with an ease-out curve; crossfade the panel or swap it instantly. Sliding the panel sideways is a mobile convention for swipeable tabs and feels slow on desktop.
+- Past five or six tabs, the problem is the information architecture. Scroll the list with a fade at the edge and keep the selected tab scrolled into view, but never wrap to a second row: two rows of tabs break the link between indicator and panel.
+- Counts use a neutral badge in every tab. A red count on one tab reads as an error, so save tone for real problems.
+- On iOS, a tab bar is app-level navigation at the bottom of the screen. In-page switching on iOS uses a segmented control, so line tabs in an iPhone app look borrowed from Android.
+- In Figma, build one Tab with state as a variant (default, hover, selected, focus, disabled), the label as a text property, and icon and count as booleans. The list is a horizontal auto layout with the divider as a bottom stroke; tabs hug and the list fills.
+- **Across systems:** Material 3 splits primary tabs (top of a screen) from secondary tabs (within content), while Carbon offers line and contained styles, and Apple HIG keeps tab bars for app navigation only. The split tells you the same visual can mean "where am I" or "which part of this thing", and your system should pick one meaning per style.
 
 * **Composition:** Root → List → Tab (+ Indicator) and a Panel per value. For route-based tabs, use a nav of links styled as tabs instead.
 
@@ -2729,6 +3495,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** tones (neutral, info, success, warning, danger, plus decorative category colors), subtle vs. solid, sizes.
 - **Accessibility:** status tags need text that stands alone (not just a color); category colors must meet contrast for their text.
 - **Pitfalls:** dozens of category colors with no meaning; tags that look clickable but aren't.
+- **Writing it:** one or two words, sentence case, adjective or short noun phrase ("Overdue", "In review", "Design"). Pick a fixed status vocabulary and keep the form consistent, so it's "Archived" everywhere, never "Archive" in one place and "Is archived" in another.
+- **Test it:** the longest category name in German inside a narrow card; ten tags on one item to check the "+N more" truncation; every tone in subtle and solid on dark mode; a tag next to a chip and a button to confirm it doesn't look clickable; the small size with an icon.
+- **Related:** [Chip](#component-a-z.chip) when it can be removed or selected; [Badge](#component-a-z.badge) for a count or dot; [Button](#component-a-z.button) when it does something.
+
+**Field notes**
+
+- Size it below the controls around it: 20 to 24px tall, 12px text, 6 to 8px side padding. A tag the height of a button gets mistaken for one.
+- Give tags a different shape from chips and buttons, and no hover state, pointer change or shadow. If buttons are 8px and chips are pills, a 4px radius tag with no cursor response reads as a label at a glance.
+- Subtle tags are a light tint of the hue with dark text of the same hue. In dark mode, use a low-opacity tint of the hue with a lighter text step; an inverted light tag glares on a dark page. Check yellow and orange first; they fail contrast most often in both themes.
+- Save solid tags for the one status that should win the row. A table where every row has a solid tag has no hierarchy left.
+- In dense tables, a neutral tag with a 6 to 8px colored dot is calmer than a full tint and still scans by color.
+- Category colors should be fixed per category ("Design" is plum everywhere) and capped at eight to ten hues. Past that, people stop learning the colors and the palette becomes decoration.
+- Set a max width (around 160 to 200px) with an ellipsis, and make the "+3 more" tag neutral so it doesn't look like a status.
+- In Figma, make tone, variant and size the only variants, the label a text property and the icon an instance swap behind a boolean. For category colors, bind fills to variables and use a mode per color, so one component covers every hue without a variant explosion.
+- **Across systems:** the names don't line up. Atlassian calls the status label a lozenge, Polaris uses Badge for status and Tag for removable items, and Carbon's Tag covers read-only, dismissible and selectable types in one component. Define the component by behavior in your docs, because people arriving from another system will bring the other name.
 
 * **Composition:** leaf; a TagGroup only handles wrapping and "+3 more" truncation. No click or remove props: that's Chip.
 
@@ -2758,6 +3539,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** fixed rows, auto-growing, resizable; default, focus, filled, disabled, read-only, invalid, at character limit.
 - **Accessibility:** a native `textarea` with a label; character limits announced politely (not on every keystroke) and enforced with a message, not by silently cutting text.
 - **Pitfalls:** tiny initial height; hard limits that drop pasted text without telling the user.
+- **Writing it:** the label names the content ("Description", "Message"), and helper text says what a good answer includes ("Include steps to reproduce the problem"). Show the count as "320/500", or as "12 characters left" only near the limit; over the limit, say what to do: "Shorten to 500 characters or fewer".
+- **Test it:** a pasted 2,000-word block to see auto-grow stop and scroll take over; German label and helper text at 320px; helper, count and error showing at once; read-only and disabled side by side; the resize handle and count on dark mode.
+- **Related:** [Input](#component-a-z.input) for a single line; [Form field](#component-a-z.form-field) for the label, help and error wrapper.
+
+**Field notes**
+
+- The starting height is a hint about how much to write. Three rows says "a sentence or two"; six to eight says "a few paragraphs". A one-row textarea gets one-line answers.
+- Match Input's side padding and vertical padding exactly, so the first line of text sits on the same baseline as a neighboring input in a two-column form. Use a 1.5 line height for body text inside it, looser than an input's single line.
+- Cap auto-grow at 8 to 12 rows or about 40% of the viewport, then scroll inside. A field that pushes the submit button off screen on every new line is worse than a fixed height. Chat composers are the exception: they grow upward from a pinned bottom edge.
+- Allow vertical resize only. Horizontal resize breaks the form grid, and the handle is too small to hit on touch, so drop it on mobile.
+- Put the count at the bottom right under the field, on the same line as helper text at the bottom left. Keep it neutral until the limit is passed, then switch to the error color; warning colors at 90% add noise for a limit most people never reach.
+- Let people type past the limit and show how far over they are. Blocking input at the limit cuts off pasted text and leaves them guessing what got lost.
+- Use at least 16px text on mobile. iOS zooms the page when a field with smaller text gets focus, and the layout jumps.
+- In Figma, build it on the same field base as Input, with value and placeholder as text properties and helper text and count as booleans. Don't make row counts into variants; give the field a minimum height and let designers resize the instance.
+- **Across systems:** Material 3 and Polaris treat multi-line as a mode of the text field, while GOV.UK keeps a separate textarea and adds a character count component that lets people go over the limit and tells them by how much. Systems that make the count its own component tend to take limits more seriously in the copy too.
 
 * **Composition:** inside Field like Input; the character count is a Field part so it's linked to the control for screen readers.
 
@@ -2793,6 +3589,21 @@ Each entry ends with how the component is composed, a props table, and a short R
 - **Variants and states:** success, info, warning, error; stacked queue; position (usually bottom or top corner).
 - **Accessibility:** announced via a polite live region (`role="status"`). Don't auto-dismiss toasts that contain actions, or give people enough time (pause on hover and focus) and a keyboard shortcut to reach them. Moving focus to a toast is usually wrong.
 - **Pitfalls:** errors in toasts that disappear before they're read; several toasts stacking at once; toasts covering the mobile nav.
+- **Writing it:** subject plus past-tense verb, no "successfully" ("Message archived", "3 files deleted"). One action, one verb: "Undo", "View", "Retry". A single-sentence title takes no period, and if you need a second sentence to explain, it probably belongs in an Alert.
+- **Test it:** the longest German message with an action at 320px; three stacked toasts with a fourth waiting; a toast over a dark modal and over a busy data table; the mobile layout with a bottom nav and a floating action button present; a message long enough to wrap to two lines beside its action.
+- **Related:** [Alert](#component-a-z.alert) when the message stays in context; [Banner](#component-a-z.banner) for app-wide status that persists; [Dialog](#component-a-z.dialog) when a decision is needed.
+
+**Field notes**
+
+- On desktop, 320 to 400px wide with height hugging the content. On mobile, full width minus 16px margins, sitting above the bottom nav or tab bar, never on top of it.
+- Use an inverse surface (dark toast on a light theme) so it separates from the page without a heavy shadow. In dark mode, a lighter raised gray works better than pure white, which glares.
+- Timing: at least 5 seconds, plus roughly a second for every 15 words, and 10 seconds or more when there's an Undo. Four seconds is too short for anyone reading slowly or looking elsewhere.
+- Enter in 200 to 250ms with a fade and a short slide from the anchored edge; exit faster, around 150ms. When stacked, collapse older toasts behind the newest with a slight scale so the stack takes the space of one.
+- Skip the success checkmark for frequent confirmations. An icon earns its place on warnings and errors, where it changes how fast people read the message.
+- Place toasts away from where people are working. Bottom-start or bottom-center keeps them clear of top-right account menus and of the primary actions in most forms.
+- Don't toast what's already visible. If the archived row disappears from the list, the only job left for the toast is Undo.
+- In Figma, make one component with tone as a variant, the title as a text property, description and action as booleans (the action an instance of Button), and close as a boolean. Fix the width and hug the height, and keep a separate stacked example frame so the overlap gets designed once instead of in every mockup.
+- **Across systems:** Material 3 allows one snackbar at a time with a single action, while Carbon separates toast notifications from inline and actionable ones. Apple HIG has no toast component, and GOV.UK confirms actions with a notification banner on the next page. Systems that care most about everyone seeing a message tend to avoid toasts entirely.
 
 * **Composition:** imperative, because toasts are triggered by events, not rendered in place. One Toaster at the app root renders the Viewport (the live region); each toast is Root → Title, Description, Action, Close.
 
@@ -2836,6 +3647,20 @@ toast({
 - **Variants and states:** unpressed, pressed, hover, focus, disabled.
 - **Accessibility:** `aria-pressed="true|false"`; the label stays the same in both states ("Bold"). Changing the label instead ("Mute"/"Unmute") also works, but never do both. See [APG Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/).
 - **Pitfalls:** pressed state indicated only by a subtle color shift.
+- **Writing it:** the label names the mode or formatting and never changes with state ("Bold", "Show grid", "Mute"). The tooltip repeats it and can add the shortcut, as in "Bold ⌘B".
+- **Test it:** pressed and unpressed side by side in grayscale; the pressed state on dark mode and on a tinted toolbar; a row of six toggles in mixed states; the smallest icon-only size; pressed and disabled together, since "on but locked" is a real case.
+- **Related:** [Switch](#component-a-z.switch) for a setting that applies right away; [Segmented control](#component-a-z.segmented-control) for one choice of several; [Icon button](#component-a-z.icon-button) for a one-off action.
+
+**Field notes**
+
+- Pressed needs a change in fill, not just hue: a tonal background around 16 to 20% plus a stronger icon color. If it's only visible in color, it isn't visible in grayscale or to people with color blindness.
+- Hover and pressed must look different. Hover is a light state layer (around 8%); pressed is a persistent filled container. Hovering a pressed toggle darkens it slightly further so it still responds.
+- Switch outlined icons to filled ones in the pressed state where the icon set has both. The shape change carries the state even when color is weak.
+- Keep the footprint identical in both states. A border that appears only when pressed nudges the neighbors by 1 to 2px; use a transparent border in the unpressed state or an inner stroke.
+- In a toolbar, leave 2 to 4px between toggles so two pressed fills don't merge into one blob, or group them in a container that shows the seams.
+- When a selection is mixed (half the text bold), show the toggle unpressed, as most editors do, so one click applies the format to all of it.
+- In Figma, add pressed as a true/false variant property alongside state, so every hover, focus and disabled state exists for both. Make the icon an instance swap and give designers the filled and outlined versions as preferred instances.
+- **Across systems:** Fluent and React Spectrum each ship a dedicated ToggleButton, Material 3 folds toggling into icon buttons as selected and unselected styles, and macOS has had push-on push-off buttons for decades. The split shows the toggle is really a button state; if your Button can't express it, you'll end up with two components that drift.
 
 * **Composition:** a Button with pressed state; ToggleGroup (in Toolbar) and Segmented control build on it.
 
@@ -2865,6 +3690,20 @@ toast({
 - **Variants and states:** horizontal vs. vertical, floating vs. fixed, responsive overflow.
 - **Accessibility:** `role="toolbar"` with a label. Tab enters and leaves it as one stop; arrow keys move between controls (roving tabindex). See [APG Toolbar](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/).
 - **Pitfalls:** every button a separate tab stop; overflowing actions hidden with no menu.
+- **Writing it:** name the toolbar for what it acts on ("Text formatting", "Table actions"), and give every icon-only control a tooltip with its name ("Insert link"). A bulk action bar leads with the selection count, "3 selected", before the actions.
+- **Test it:** squeeze it to 320px and check which actions fall into overflow first; every toggle pressed at once; a vertical version down the side of a canvas; the floating toolbar over a dark image and over light text; a bulk bar with German labels at 1 and at 500 selected.
+- **Related:** [Button group](#component-a-z.button-group) for a few related actions without roving focus; [Menu bar](#component-a-z.menu-bar) for app-level menus; [Toggle button](#component-a-z.toggle-button) for the pressed controls inside it.
+
+**Field notes**
+
+- Dense editors use 28 to 32px controls with 2 to 4px between them inside a group and 8 to 12px or a separator between groups. Separators are 16 to 20px tall, shorter than the controls, so they divide without boxing.
+- Rank actions before designing the overflow. The least-used go into the "More" menu first, from the end of the bar; the most common formatting stays visible at every width. If an active toggle ends up in overflow, show its state on the More button or inside the menu.
+- Use one icon size across the bar (16 or 20px) and one style, all outlined or all filled. A single mismatched icon in a row of twelve is what people notice.
+- In a bulk action bar, label the one or two main actions ("Delete", "Export") and leave the rest icon-only or in a menu. All-icon bulk bars make people hover everything to find delete.
+- A floating toolbar sits 8px from the selection, flips below it near the top edge, and fades in over 100 to 150ms once. Don't reanimate it on every selection change; move it instantly.
+- Fixed toolbars stick to the top of the content they edit, not the viewport. On mobile, dock editing toolbars directly above the keyboard, where the thumb already is.
+- In Figma, build the toolbar as a horizontal auto layout with each group as its own nested auto layout, and use a slot (or instance swaps) for the controls. Avoid variants for tool combinations; they multiply with every new product.
+- **Across systems:** Fluent ships a Toolbar component with groups and overflow, while Apple HIG treats the macOS window toolbar as something people can customize, and iOS puts toolbars at the bottom of the screen. Desktop users expect to rearrange dense toolbars, mobile users expect a handful of actions near their thumb, so one responsive component rarely serves both.
 
 * **Composition:** Toolbar → Button, ToggleGroup, Separator, Link and Dropdown menu triggers. The toolbar manages roving focus across whatever controls it contains.
 
@@ -2900,6 +3739,21 @@ toast({
 - **Variants and states:** placement; delay before showing (\~300–700ms) and instant switching between neighbors.
 - **Accessibility:** shown on both hover and keyboard focus, dismissible with Escape, and stays open while the pointer moves onto it (WCAG 1.4.13). The text is linked with `aria-describedby` (or is the accessible name for icon buttons). No interactive content inside. See [APG Tooltip](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/).
 - **Pitfalls:** tooltips on disabled buttons (they often can't receive focus); tooltips repeating the visible label; essential info only in a tooltip.
+- **Writing it:** name the action or element in sentence case with no period ("Copy link", "Filter results"), in one line, ideally under five words. Don't repeat a visible label; if the shortcut matters, add it as muted text after the name: "Copy link ⌘C".
+- **Test it:** a German tooltip that hits the max width and wraps; triggers at all four viewport edges to watch placement flip; dark mode, where an inverse tooltip can vanish into the page; a sweep across a row of eight icon buttons; a tooltip over a dense table where it may cover the next row people want to read.
+- **Related:** [Popover](#component-a-z.popover) for interactive or longer content; [Icon button](#component-a-z.icon-button), the main reason tooltips exist; [Kbd](#component-a-z.kbd) for showing the shortcut inside it.
+
+**Field notes**
+
+- 12 to 13px text, 4 to 6px vertical and 8px horizontal padding, max width around 240 to 280px, and a 4 to 8px gap from the trigger. Bigger than that and it starts reading like a popover.
+- Use an inverse surface on light themes. In dark mode, a raised gray a few steps lighter than the page, or a 1px border, keeps it from disappearing into the background.
+- The arrow is optional. At a 4px offset the position is already obvious; add an arrow only when the tooltip sits further away or the trigger is small and crowded.
+- Fade in with a 4px slide from the trigger side over 100 to 150ms; fade out faster or instantly. When moving between neighbors, skip the delay and the animation so it feels like one tooltip moving.
+- Place it where it won't cover the next thing people need. Tooltips for a left sidebar go right; tooltips for a bottom toolbar go above; in tables, prefer the side over covering the row below.
+- Show the shortcut in a subtle key style, lower contrast than the label. Full-weight key caps inside a 12px tooltip crowd the text.
+- On touch there's no hover. Android shows tooltips on long press; iOS mostly has none, so anything only in a tooltip is invisible to iPhone users.
+- In Figma, build one component with the text as a property and placement as a variant that moves the arrow. Hug the width with a max width set, and keep tooltips on an annotation layer above the frame so they don't break auto layout.
+- **Across systems:** Material 3 has plain tooltips and rich tooltips that can hold a title and an action, while Carbon keeps tooltips non-interactive and adds a toggletip, opened by click, for content with links. Both admit the same thing: people want richer hints, and the safe answer is a click trigger for anything richer than a label.
 
 * **Composition:** Root → Trigger + Content (+ Arrow), or a single `<Tooltip content="…">` wrapper for the common case. Icon button composes it internally.
 
@@ -2931,6 +3785,21 @@ toast({
 - **Variants and states:** single vs. multi-select, with checkboxes (with indeterminate parents), lazy-loaded children; expanded, collapsed, selected, focused, loading.
 - **Accessibility:** `tree` and `treeitem` with `aria-expanded`, `aria-level` and selection states. Up/Down move, Right expands or goes to first child, Left collapses or goes to parent, type-ahead jumps. See [APG Tree view](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/).
 - **Pitfalls:** using tree semantics for plain nested navigation links (a list of disclosures is simpler); indentation too small to see the levels.
+- **Writing it:** node labels are item names, never full paths ("Invoices", not "/finance/2026/Invoices"). Give empty and loading children real text, "No files" and "Loading…", and make a failed branch say what to do: "Couldn't load this folder. Retry".
+- **Test it:** ten levels deep inside a 240px sidebar; long German and filename labels truncating; a folder with 1,000 siblings; checkboxes with selected, unselected and indeterminate parents together; indentation guides on dark mode; an empty folder and a loading node side by side.
+- **Related:** [List](#component-a-z.list) for flat items; [Accordion](#component-a-z.accordion) for one or two levels of content; [Navigation](#component-a-z.navigation) for nested site links.
+
+**Field notes**
+
+- Indent each level by the chevron width plus its gap (usually 16 to 24px), so a child's chevron lines up under its parent's icon. Less than 12px and the levels blur together after three deep.
+- Reserve the chevron space on leaf nodes too. Without it, leaves shift left and their labels stop lining up with sibling folders.
+- Point the chevron right when collapsed and rotate it 90 degrees down when open, over 100 to 150ms. Expanding children can appear instantly; animating height on a large branch feels sluggish.
+- Rows are 22 to 28px in dense tools (VS Code is 22px) and around 32px in comfortable layouts. Highlight the full row width on selection and hover, not just the label, so the target is obvious.
+- Indentation guides are 1px lines at low contrast. Brightening the guide for the active node's scope, as VS Code does, helps people see where they are in a long branch.
+- Truncate filenames in the middle so the extension stays visible ("Quarterly-re…port.pdf"). End truncation hides the part that tells files apart.
+- Selected and focused need different looks: a filled row for selected, an outline for focused. When the tree loses focus, mute the selection to gray, as macOS does in Finder, so only one area of the screen looks active.
+- In Figma, build one Tree item with state as a variant, the chevron as a boolean for leaves, the label as a text property and a slot for trailing actions. Handle depth with a level variant (0 to 4) or a spacer instance, and stack items in a vertical auto layout so expanding a node pushes the rest down.
+- **Across systems:** Carbon and Fluent both ship tree view components, while Material 3 has none, and Apple HIG covers outline views on macOS but not on iOS, where deep hierarchies become drill-down lists. Trees are a desktop pattern; on phones, plan a different structure.
 
 * **Composition:** Tree → Item → Chevron, Icon, Label, Actions, plus nested Items. A render function per item keeps data and presentation separate.
 
@@ -2970,6 +3839,20 @@ toast({
 - **Variants and states:** always hidden vs. visible on focus (for skip links).
 - **Accessibility:** this is the accessibility tool; `display: none` and `visibility: hidden` hide content from screen readers too.
 - **Pitfalls:** overusing it to stuff extra words into labels; hidden text that contradicts the visible text.
+- **Writing it:** hidden text should complete the visible text into a phrase that stands alone, and the visible words come first: a row's "Edit" link becomes "Edit billing address", a "3" on a bell becomes "3 unread notifications". Keep it to a few words and never add instructions that sighted users don't get.
+- **Test it:** read every icon-only control and repeated "Edit" or "Remove" on a busy screen and check each has hidden text annotated; the skip link's visible state on a dark header and over a hero image; the skip link at 320px; a chart or status dot annotated with the summary a sighted user gets by looking.
+- **Related:** [Icon button](#component-a-z.icon-button), which needs a hidden label; [Link](#component-a-z.link) for "opens in new tab" text; [Tooltip](#component-a-z.tooltip) when sighted users need the name too.
+
+**Field notes**
+
+- Start from the visible word. If a button shows "Edit", its full name should begin with "Edit", so people using voice control can say what they see and have it work.
+- If you're hiding a heading so a section has a name, look at the layout first. Often a visible heading would help everyone, and the hidden one was covering for weak hierarchy.
+- Design the skip link like a real control: top-left, 8 to 16px from the edges, a solid high-contrast fill, above every sticky header, with its own focus state. It's the first thing keyboard users see, so it shouldn't look like an accident.
+- Repeated actions are the main place hidden text earns its keep. A list of ten "Remove" buttons is fine visually as long as the design spec says what each one removes.
+- Color-only meaning needs words somewhere. A green dot in a status column gets hidden "Online" text if there's no visible label, and the spec should say so.
+- Watch for drift between visible and hidden text. If the button says "Save" and the hidden text says "Submit form", one of them is wrong.
+- In Figma, write hidden text as annotations beside the frame (an accessibility annotation kit works well), never as hidden layers inside the component. Hidden layers get lost on handoff and nobody reviews them.
+- **Across systems:** GOV.UK uses visually hidden text constantly, most visibly in summary lists where each "Change" link carries the name of the row it changes, while React Spectrum ships it as a VisuallyHidden component. Most systems treat it as a utility; the ones that document where to use it get more consistent results than the ones that only ship it.
 
 * **Composition:** leaf utility used inside other components (Icon button labels, Link's "opens in new tab", Table captions).
 
