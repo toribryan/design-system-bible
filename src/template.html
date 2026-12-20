@@ -91,7 +91,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .linenav span { min-width: 0; font-size: 13px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-3); transition: color 0.2s ease-out; }
 .linenav a:hover i, .linenav a[aria-current] i { width: 40px; background: var(--ink); }
 .linenav a:hover span, .linenav a[aria-current] span { color: var(--ink); }
-@media (min-width: 1180px) { .linenav { display: flex; } }
+@media (min-width: 1180px) { .linenav { display: flex; } .head .here { display: none; } }
 .toc { position: fixed; top: calc(env(safe-area-inset-top, 0px) + var(--head)); left: 0; right: 0; z-index: 19; max-height: min(70vh, 640px); overflow-y: auto; background: var(--paper); border-bottom: 1px solid var(--rule); box-shadow: 0 16px 32px -24px rgb(0 0 0 / 0.25); padding: 20px max(16px, env(safe-area-inset-right, 0px)) 28px max(16px, env(safe-area-inset-left, 0px)); }
 .toc-inner { max-width: var(--measure); margin: 0 auto; }
 .toc .top { display: inline-block; margin-bottom: 12px; color: var(--ink-3); text-decoration: none; }
