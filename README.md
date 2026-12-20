@@ -7,6 +7,7 @@ A practical reference for building, running and scaling design systems, publishe
 - `content/design-system-bible.md` is the book. Edit this to change what the site says.
 - `content/chapters.json` lists the parts in order. Each `# ` heading in the markdown becomes a part, so the list has to match the headings; the build stops if the counts differ.
 - `src/template.html` is the page: layout, the command menu, contents, keyboard shortcuts and the graph view.
+- `public/pile.js` is the falling pile on the phone start page. Phones load it with `public/matter.min.js` (Matter.js, the physics) after the page is up; wider screens get the graph and load neither.
 - `npm run build` embeds the markdown and chapter list into the template and writes `dist/index.html`. The page renders the markdown in the browser with marked, and draws the graph with d3.
 
 The build also writes plain Markdown for agents and LLMs: `dist/llms.txt` indexes the book, `dist/md/<slug>.md` holds each part, and `dist/design-system-bible.md` is the whole book.

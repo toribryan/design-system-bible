@@ -168,7 +168,35 @@ body.home #open-graph { display: none; }
   .home-view::after { content: none; }
   .home-intro, .home-paths { position: static; width: auto; }
   .home-intro h1 { margin-bottom: 12px; }
-  .home-paths { margin-top: 48px; }
+  /* The first screen, less enough for the topics to show below it. */
+  .home-hero.has-pile { position: relative; overflow: hidden; margin: -36px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding: 36px max(16px, env(safe-area-inset-right, 0px)) 260px max(16px, env(safe-area-inset-left, 0px)); min-height: calc(100vh - var(--head) - 72px); min-height: calc(100svh - var(--head) - env(safe-area-inset-top, 0px) - 72px); border-bottom: 1px solid var(--rule); }
+  .has-pile .home-intro { position: relative; top: 0; left: 0; z-index: 1; pointer-events: none; }
+  .has-pile .ask { pointer-events: auto; }
+  .home-paths { margin-top: 40px; }
+  .has-pile + .home-paths { margin-top: 28px; }
+  .pile { position: absolute; inset: 0; opacity: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  .pile.on { opacity: 1; }
+  .piece { position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 9px; background: var(--paper); box-shadow: inset 0 0 0 1px #CFCABF; color: var(--ink); font-size: 15px; font-weight: 500; line-height: 1; white-space: nowrap; text-decoration: none; will-change: transform; }
+  .piece svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .piece b { font-weight: inherit; }
+  .piece kbd { font: inherit; font-size: 13px; padding: 4px 6px; border-radius: 5px; background: var(--paper-2); color: var(--ink-2); }
+  .piece.ink { background: var(--ink); color: var(--paper); box-shadow: none; }
+  .piece.mid { background: var(--ink-3); color: var(--paper); box-shadow: none; }
+  .piece.soft { background: var(--rule); box-shadow: none; }
+  .piece.dash { box-shadow: none; border: 1.5px dashed var(--ink-3); color: var(--ink-2); }
+  .piece.pill { border-radius: 19px; }
+  .piece.p-round { width: 38px; padding: 0; justify-content: center; border-radius: 50%; }
+  .piece.p-switch { width: 66px; border-radius: 19px; background: var(--ink); box-shadow: none; }
+  .p-switch i { position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; border-radius: 50%; background: var(--paper); }
+  .p-box { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; background: var(--ink); color: var(--paper); }
+  .p-box svg { width: 13px; height: 13px; stroke-width: 2.2; }
+  .p-radio { width: 18px; height: 18px; border-radius: 50%; border: 5.5px solid var(--ink); }
+  .piece.p-slider { width: 136px; }
+  .p-slider::before { content: ""; flex: 1; height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--ink) 60%, #CFCABF 60%); }
+  .p-slider i { position: absolute; left: 70px; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }
+  .piece.p-tabs { padding: 0 4px; gap: 0; }
+  .p-tabs b, .p-tabs span { display: grid; place-items: center; height: 30px; padding: 0 11px; border-radius: 6px; color: var(--ink-3); }
+  .p-tabs b { background: var(--ink); color: var(--paper); }
   .home-paths li button { align-items: center; min-height: 56px; padding: 12px 0; -webkit-tap-highlight-color: transparent; }
   .home-paths li button:active { color: var(--ink); }
   .home-paths li button::after { content: "→"; opacity: 1; font-size: var(--t-ui); }
@@ -1042,7 +1070,7 @@ function mount(ch) {
   $('#here-part').textContent = `${pad(ch.index)} ${ch.name}`;
   const page = $('#page');
   page.innerHTML = '';
-  if (ch.slug === 'start') { const home = homePage(); page.appendChild(home); if (!phone.matches) showHomeGraph(home); }
+  if (ch.slug === 'start') { const home = homePage(); page.appendChild(home); if (phone.matches) showPile(home); else showHomeGraph(home); }
   else {
     const op = document.createElement('header');
     op.className = 'opener';
@@ -1132,12 +1160,12 @@ function azShow(comp) {
 function homePage() {
   const home = document.createElement('div');
   home.className = 'home-view';
-  home.innerHTML = `<div class="home-intro">
+  home.innerHTML = `<div class="home-hero"><div class="home-intro">
       <p class="eyebrow">The Design System Bible</p>
       <h1>A field guide to design systems.</h1>
       <p class="lede">A connected body of knowledge covering the principles, architecture, practices and decisions behind building design systems.</p>
       <button class="ask" data-open>What do you want to know?<kbd>Press /</kbd></button>
-    </div>
+    </div></div>
     <section class="home-paths" aria-labelledby="paths-title">
       <h2 class="mono" id="paths-title">Explore by topic</h2>
       <ul>${TOPICS.map(([name, about, id, icon]) => `<li><button data-path="${id}" aria-pressed="false"><svg class="topic-ico" viewBox="0 0 16 16" aria-hidden="true">${icon}</svg><span class="topic"><span class="topic-name">${esc(name)}</span><span class="topic-about">${esc(about)}</span></span></button></li>`).join('')}</ul>
@@ -1153,6 +1181,28 @@ function homePage() {
     else { select(n); focusOn(n); }
   }));
   return home;
+}
+
+/* Phones have no room for the graph, so the start page gets a pile of parts to push around instead. */
+let pileReady;
+const addScript = src => new Promise((done, fail) => {
+  const el = document.createElement('script');
+  el.src = src; el.onload = done; el.onerror = fail;
+  document.head.append(el);
+});
+const preloaderGone = () => new Promise(done => {
+  const gone = () => !document.querySelector('.preloader');
+  if (gone()) return done();
+  const watch = new MutationObserver(() => { if (gone()) { watch.disconnect(); done(); } });
+  watch.observe(document.body, { childList: true });
+});
+function showPile(home) {
+  const hero = home.querySelector('.home-hero');
+  hero.classList.add('has-pile');
+  pileReady ??= Promise.all([addScript('/matter.min.js'), addScript('/pile.js')]);
+  pileReady.then(() => {
+    if (hero.isConnected) window.dropPile(hero, { still: matchMedia('(prefers-reduced-motion: reduce)').matches, ready: Promise.all([preloaderGone(), document.fonts.ready]) });
+  }, () => { pileReady = null; hero.classList.remove('has-pile'); });
 }
 
 function go(token, flash, back) {
