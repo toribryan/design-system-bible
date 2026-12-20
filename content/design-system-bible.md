@@ -96,7 +96,7 @@ Tool versions, Figma plan limits and AI workflows go out of date first, so revie
 
 | Date | Change |
 | --- | --- |
-| Dec 20, 2026 | Rewrote the prose in Components and Governance to be shorter and less instructional |
+| Dec 20, 2026 | Rewrote the prose in Components, Component Composition, Component Slots, Governance and Decision Frameworks to be shorter and less instructional |
 | Nov 22, 2026 | Added the Component Slots tab: slot vocabulary, ownership, constraints, accessibility, code, Figma and a slot catalog |
 | Nov 22, 2026 | Added the Component Testing tab: design and engineering testing, accessibility, visual regression, lint rules and lint testing |
 | Oct 22, 2026 | Edited the prose in every tab for clarity; fixed two section references in Governance |
@@ -3882,19 +3882,17 @@ toast({
 
 # Component Composition
 
-Composition lets a design system stay small while products stay flexible. Instead of one component that does everything through props, the system offers parts that fit together. This tab covers designing composable components in code and in Figma, the API patterns behind them, and the traps to avoid. Examples use React; the ideas carry to other frameworks.
+Composition is how a design system stays small while products stay flexible. The system offers parts that fit together, and products arrange them. This tab covers the API patterns behind that, in code and in Figma. The examples use React, but the ideas carry to other frameworks.
 
 ## 1. Configuration vs composition
 
-*[Diagram: configuration to composition · 5 API styles]*
+A configured component is one piece controlled by props. It's easy to use, easy to lint and hard to misuse, but every new need becomes a new prop. A composed component is a set of small parts the consumer assembles. It bends without changes to the system, with more to learn and more ways to put it together wrong.
 
-Configuration means one component controlled by props. It's easy to use, easy to lint and hard to misuse, but every new need becomes a new prop. Composition means small parts the consumer assembles. It's flexible without changes to the system, but there's more to learn and more ways to put things together wrong. Good systems choose deliberately, per component. Simple leaves stay configured; anything with regions or parts becomes composable, with a convenience wrapper for the common case if needed.
-
-A configured component should become composable when its prop list keeps growing with layout props (`imagePosition`, `footerAlign`, `showDivider`), or when teams detach and rebuild it to rearrange parts.
+Most systems mix the two. Simple leaves stay configured, and anything with regions or parts becomes composable, sometimes with a convenience wrapper for the common case. A configured component is ready to change when layout props pile up (`imagePosition`, `footerAlign`, `showDivider`), or when teams detach it to rearrange the parts.
 
 ## 2. The composition API patterns
 
-Six patterns cover almost every composable component. Most systems use several: props for simple leaves, compound components for anything with parts, and an element-control pattern (`render` or `asChild`) so parts can become links or custom components.
+Six patterns cover almost every composable component, and most systems use several of them.
 
 | Pattern | What it looks like | Strengths | Costs | Use for |
 | --- | --- | --- | --- | --- |
@@ -3905,11 +3903,11 @@ Six patterns cover almost every composable component. Most systems use several: 
 | **Element control (`asChild`, `render`)** | `<Dialog.Trigger render={<Button/>}/>` | Swap the element without wrapper divs; keeps behavior and accessibility | Child must forward refs and spread props | Triggers, links styled as buttons, router integration |
 | **Headless hooks** | `const { getInputProps } = useCombobox()` | Total control of markup | Consumers own markup, styling and a11y wiring | Rare custom builds; internal implementation of the system itself |
 
-Start with props. Switch to compound parts as soon as consumers need to reorder, omit or wrap parts, or once a component passes about ten props. Expose headless hooks only if you're prepared to support people building their own markup.
+Props are the usual starting point. Compound parts take over when consumers need to reorder, omit or wrap something, or when a component passes about ten props. Headless hooks come with the most support work, because people build their own markup on them.
 
 ## 3. Compound components in depth
 
-A compound component is a set of parts that share state through context. The root owns state; each part reads what it needs and renders one piece of the UI.
+A compound component is a set of parts that share state through context. The root owns the state, and each part reads what it needs and renders one piece of the UI.
 
 ### Anatomy of a compound API
 
@@ -3927,7 +3925,7 @@ A compound component is a set of parts that share state through context. The roo
 
 ### Naming parts consistently
 
-Use the same part names across the library so learning one component teaches the rest:
+With the same part names across a library, learning one component teaches most of the next.
 
 | Part | Role | Appears in |
 | --- | --- | --- |
@@ -3974,16 +3972,13 @@ export const Tabs = { Root, List, Tab, Panel, Indicator };
 
 ### Rules
 
-- **State lives at the Root;** parts never hold their own copy.
-- **Fail loudly in development** when a part is used outside its root or a required part (like `Dialog.Title`) is missing.
-- **Parts render one element each** and accept native props, `className` and `ref`.
-- **Keep parts optional where you can,** with sensible defaults (an Indicator you can omit, a Portal that defaults on).
-- **Offer a convenience wrapper** for the 80% case only if it's built from the same parts: `<SimpleTabs items={…} />` that renders `Tabs.Root` and friends.
-- **Don't inspect children** (`React.Children.map`, checking `child.type`) to find parts; it breaks with wrappers and fragments. Use context instead.
+State lives at the Root, and parts never keep their own copy. Each part renders one element and accepts native props, `className` and `ref`. Parts are optional where they can be, with sensible defaults, like an Indicator that can be left out or a Portal that's on by default. A part used outside its root, or a missing `Dialog.Title`, throws a clear error in development.
+
+A convenience wrapper for the common case holds up when it's built from the same parts, the way `<SimpleTabs items={…} />` renders `Tabs.Root` and the rest. Finding parts by inspecting children (`React.Children.map`, checking `child.type`) breaks as soon as someone adds a wrapper or a fragment. Context doesn't have that problem.
 
 ## 4. Slots in depth
 
-A slot is a named place in a component where the consumer supplies content. Slots keep the layout, spacing and accessibility wiring in the system while letting the content vary. Component Slots covers naming, constraints, accessibility and Figma slots in more depth.
+A slot is a named place where the consumer supplies content. Layout, spacing and accessibility wiring stay in the system while the content varies. Component Slots covers naming, constraints, accessibility and Figma in more depth.
 
 ### Three ways to express slots in React
 
@@ -4012,15 +4007,13 @@ A slot is a named place in a component where the consumer supplies content. Slot
 
 ### Slot rules
 
-- **Name slots by position or role,** consistently: `start` / `end` (not `left` / `right`, which break in RTL), `title`, `description`, `actions`, `media`.
-- **The component owns the spacing** around slots; slot content brings no outer margin.
-- **Constrain slot content in docs and types** when it matters: "`actions` takes up to two Buttons" or a typed prop (`actions: ReactElement<ButtonProps>[]`).
-- **Mark slots for styling and tests** with `data-slot="actions"` so CSS and tests don't depend on DOM structure.
-- **Mirror slots in Figma** with native slots (generally available since mid-2026), and set their preferred instances to what the docs allow (see section 9).
+Slots are named by position or role: `title`, `description`, `actions`, `media`, and `start` / `end`, since `left` / `right` break in RTL. The component owns the spacing around them, so slot content brings no outer margin. `data-slot="actions"` gives CSS and tests something to hold that doesn't depend on DOM structure.
+
+Where the content matters, the limit shows up in the docs ("`actions` takes up to two Buttons") or in a typed prop (`actions: ReactElement<ButtonProps>[]`). Figma's native slots, generally available since mid-2026, can carry the same limit as preferred instances (section 9).
 
 ## 5. Polymorphism and element control
 
-Parts often need to render as something else: a menu trigger that's your Button, a breadcrumb link that's your router's Link, a heading at the right level. There are three approaches.
+Parts often need to render as something else: a menu trigger that's your Button, a breadcrumb that's your router's Link, a heading at the right level.
 
 | Approach | Example | Pros | Cons |
 | --- | --- | --- | --- |
@@ -4028,16 +4021,11 @@ Parts often need to render as something else: a menu trigger that's your Button,
 | `asChild` (Radix) | `<Dialog.Trigger asChild><Button/></Dialog.Trigger>` | Child stays a normal element; no wrapper | Child must forward ref and spread props; magic merging is implicit |
 | `render` (Base UI) | `<Menu.Trigger render={<Button size="sm"/>} />` | Explicit; also accepts `(props, state) => element` | Slightly more verbose |
 
-By default, use `render` (or `asChild`) for interactive parts, and keep a narrow `as` union for layout and text primitives only (`as?: "h1" | "h2" | "h3" | "p" | "span"`).
+`render` or `asChild` suits interactive parts. `as` works for layout and text primitives with a narrow union (`as?: "h1" | "h2" | "h3" | "p" | "span"`).
 
 ### What merging must do
 
-When a part renders as your element, the system merges its props into the element's props:
-
-- **Event handlers** are chained (both run), with the consumer's first so it can call `preventDefault()`.
-- **`className`** values are concatenated; **`style`** objects are merged.
-- **Refs** are merged so both the part and the consumer get the node.
-- **ARIA and data attributes** from the part win, because they carry the accessibility contract (`aria-expanded`, `data-state`).
+When a part renders as the consumer's element, two sets of props have to become one. Event handlers both run, the consumer's first so it can call `preventDefault()`. `className` values are concatenated and `style` objects merged. Refs are merged so both sides get the node. The part's ARIA and data attributes win, because they carry the accessibility contract (`aria-expanded`, `data-state`).
 
 ```tsx
 // The child must accept and spread props, and accept ref (React 19: ref is a prop)
@@ -4049,11 +4037,11 @@ function Button({ ref, className, ...props }: ButtonProps) {
 // renders: <button class="…" aria-expanded="false" aria-haspopup="dialog" data-state="closed">Filters</button>
 ```
 
-Rendering an interactive part as a non-interactive element (`render={<div/>}`) silently breaks keyboard access, so warn about it in development.
+An interactive part rendered as a non-interactive element (`render={<div/>}`) loses keyboard access without any visible sign, so it's worth a development warning.
 
 ## 6. Headless hooks and prop getters
 
-Most compound components sit on a hook that holds the logic. Some systems expose these hooks so teams can build fully custom markup with the same behavior.
+Most compound components sit on a hook that holds the logic. Some systems expose those hooks so teams can write their own markup with the same behavior.
 
 ```tsx
 function CustomToggle(props: ToggleOptions) {
@@ -4066,14 +4054,13 @@ function CustomToggle(props: ToggleOptions) {
 }
 ```
 
-- **Prop getters** (`getButtonProps(userProps)`) return the merged ARIA attributes, handlers and ids, so the consumer can't forget them.
-- **Expose hooks sparingly.** Every hook is a public API you must keep stable, and the consumers who use them take on their own styling and accessibility testing.
-- **Use them internally** even if you don't expose them: one hook per behavior (`useDisclosure`, `useListNavigation`, `useControllableState`) keeps parts thin and consistent.
-- **Prefer adopting proven hooks** (React Aria's hooks, Base UI's internals) over writing your own for complex widgets.
+Prop getters (`getButtonProps(userProps)`) return the ARIA attributes, handlers and ids already merged, so nobody can forget one.
+
+Every exposed hook is a public API to keep stable, and the teams using it take on their own styling and accessibility testing. Many systems keep them internal, with one per behavior (`useDisclosure`, `useListNavigation`, `useControllableState`). For complex widgets, proven hooks from React Aria or Base UI save a lot of work.
 
 ## 7. Layout composition
 
-Components shouldn't position themselves. The space *between* components belongs to the parent that arranges them, which is why most systems ship a few layout primitives.
+The space between components belongs to the parent that arranges them. That's why most systems ship a few layout primitives.
 
 | Primitive | Does | Key props |
 | --- | --- | --- |
@@ -4098,18 +4085,13 @@ Components shouldn't position themselves. The space *between* components belongs
 
 ### Rules
 
-- **No outer margins on components.** A Button never has `margin-top`; the Stack around it sets the gap.
-- **Gaps come from space tokens only,** passed as token names (`gap="4"`), not pixels.
-- **Inner padding belongs to the component;** outer spacing belongs to the layout.
-- **Prefer CSS `gap`** (flex and grid) over margins between siblings.
-- **Mirror it in Figma:** auto layout frames with gap and padding bound to spacing variables are the Figma equivalent of Stack and Inline.
-- **Don't over-abstract:** if teams already use Tailwind or CSS grid well, a couple of primitives (Stack, Inline) may be all you need.
+A Button never has a `margin-top`. The Stack around it sets the gap, using space tokens by name (`gap="4"`) and CSS `gap` instead of sibling margins. Inner padding is the component's own. In Figma, auto layout frames with gap and padding bound to spacing variables do the same job as Stack and Inline.
+
+Teams already comfortable with Tailwind or CSS grid may only need a couple of primitives.
 
 ## 8. From parts to patterns
 
-*[Diagram: a pattern decomposed · settings dialog]*
-
-Composition stacks up through the layers: tokens feed primitives, primitives feed components, components compose into patterns, and patterns into pages. A pattern like this settings dialog is a recipe, not a new component. It's documented with code and a Figma template and should introduce no new styles. If a pattern needs a style the parts can't produce, that's a missing prop or slot on a part, not a reason to add CSS to the pattern.
+Tokens feed primitives, primitives feed components, components form patterns, and patterns form pages. The settings dialog below is a recipe made of existing parts, documented with code and a Figma template. It adds no styles of its own. When a pattern needs a style its parts can't produce, one of the parts is missing a prop or a slot.
 
 ```tsx
 export function NotificationSettingsDialog({ settings, onToggle, ...props }: Props) {
@@ -4140,7 +4122,7 @@ export function NotificationSettingsDialog({ settings, onToggle, ...props }: Pro
 
 ## 9. Composition in Figma
 
-Figma has its own composition tools, and they should line up with code: the same parts, the same names and the same places where content can change.
+Figma has its own composition tools. They work best lined up with code, with the same parts, the same names and the same places where content can change.
 
 | Code concept | Figma equivalent | Notes |
 | --- | --- | --- |
@@ -4155,44 +4137,29 @@ Figma has its own composition tools, and they should line up with code: the same
 
 ### Build order for a composable Figma component
 
-1. Build the base parts as private components (`_Dialog/Header`, `_Dialog/Footer`).
-2. Assemble the public component from instances of those parts with auto layout.
-3. Turn content regions into slots with preferred instances (Footer accepts Buttons; Body accepts anything).
-4. Add variant and boolean properties that match code props; expose nested properties only where code does.
-5. Map the component and its parts with Code Connect so generated code uses the compound API.
-6. Document the anatomy on the component page with part names identical to code.
+The base parts come first, as private components (`_Dialog/Header`, `_Dialog/Footer`). The public component is assembled from instances of them with auto layout, and its content regions become slots with preferred instances: Buttons in the Footer, anything in the Body. Variant and boolean properties match the code props, and nested properties are exposed only where code exposes them. Code Connect maps the component and its parts, and the component page documents the anatomy with the same names as code.
 
-Watch for three traps: detaching instances to rearrange parts (a sign that a slot is missing), "placeholder swap" hacks now that native slots exist, and exposing every nested property, which makes the properties panel unusable.
+Detached instances usually mean a slot is missing. Placeholder swaps are a leftover from before native slots. Exposing every nested property makes the properties panel unusable.
 
 ## 10. State, styling and accessibility across parts
 
 ### State
 
-- **Root owns state;** expose it controlled and uncontrolled (`value` / `defaultValue` / `onValueChange`, `open` / `defaultOpen` / `onOpenChange`).
-- **Parts announce state as data attributes** (`data-state="open"`, `data-selected`, `data-disabled`) so styling and tests read them without JavaScript.
-- **Split context by update frequency** in large components (state vs. actions, or selector-based stores) so one part's change doesn't re-render every part.
-- **Expose render-prop state where useful:** `render={(props, state) => …}` lets consumers style by state without reaching into internals.
+The Root owns state and offers it controlled and uncontrolled (`value` / `defaultValue` / `onValueChange`, `open` / `defaultOpen` / `onOpenChange`). Parts show state as data attributes (`data-state="open"`, `data-selected`, `data-disabled`), which styling and tests can read without JavaScript. `render={(props, state) => …}` gives consumers the same state when they need it. Large components split context by how often it changes, or use selector-based stores, so one part's update doesn't re-render the rest.
 
 ### Styling
 
-- **Every part takes `className`** and carries a stable `data-slot` (or `data-part`) attribute.
-- **Style parts by their own attributes,** not by DOM structure: `[data-slot="dialog-footer"]`, never `.dialog > div:last-child`.
-- **Theme with CSS variables** that parts read (`--dialog-padding`) so a consumer can adjust a part's spacing without overriding its styles.
-- **Keep the visual contract in the system:** consumers adjust layout around parts, not the parts' internal look.
+Every part takes `className` and carries a stable `data-slot` or `data-part`. Styles target those attributes, as in `[data-slot="dialog-footer"]`, because a selector like `.dialog > div:last-child` breaks when the markup changes. CSS variables such as `--dialog-padding` let a consumer adjust a part's spacing without overriding its styles. Consumers control the layout around parts, and the system keeps the look inside them.
 
 ### Accessibility wiring
 
-Composition splits one widget across several elements, so the system must connect them:
+Composition splits one widget across several elements, and the system has to reconnect them. The Root creates ids with `useId`, and parts read them for `aria-labelledby`, `aria-describedby` and `aria-controls`. Focus trapping, restoring and initial focus belong to the Root or Content. Roles come from the parts, so a custom element passed to `Tabs.Tab` through `render` still receives `role="tab"`.
 
-- **Generated ids** link parts: the Root creates ids with `useId`, and parts read them for `aria-labelledby`, `aria-describedby`, `aria-controls`.
-- **Required parts** carry the accessible name: `Dialog.Title`, `Field.Label`. Warn in development when they're missing, and offer a visually hidden option rather than making them optional.
-- **Focus management** belongs to the Root or Content: trap, restore, initial focus.
-- **Roles come from parts, not consumers:** `Tabs.Tab` sets `role="tab"`; a consumer's custom element passed via `render` receives it.
-- **Order matters for screen readers:** if parts can be reordered visually, check the DOM order still reads sensibly.
+`Dialog.Title` and `Field.Label` carry the accessible name, which makes them required. A visually hidden option and a development warning cover the designs that don't show one. Parts that can be reordered visually also need a DOM order that still reads sensibly.
 
 ## 11. Recipe catalog
 
-These are common compositions built only from system parts. Publish recipes like these in the docs (and as Figma templates) so teams don't each invent their own.
+These are common compositions made only from system parts. Published in the docs and as Figma templates, they save each team from inventing its own.
 
 ### Confirmation dialog
 
@@ -4318,30 +4285,23 @@ These are common compositions built only from system parts. Publish recipes like
 
 ### Documenting composable components
 
-- **Anatomy diagram** with numbered parts whose names match code and Figma.
-- **A parts table:** each part, whether it's required, what it renders, and its props.
-- **Allowed composition:** which parts go inside which, and what slots accept.
-- **Recipes** (section 11) for the common combinations.
-- **Stories per composition,** not just per prop, so visual tests cover real assemblies.
-- **Code Connect** maps for the root and key parts so Figma-to-code output uses the compound API.
+A composable component needs a little more documentation than a configured one. Readers look for an anatomy diagram with the same part names as code and Figma, and a table of the parts: which are required, what each renders, and its props. They also need to know which parts go inside which, and what the slots accept.
+
+Recipes (section 11) show the common combinations. Stories written per composition let visual tests cover real assemblies. Code Connect maps for the root and key parts keep Figma-to-code output on the compound API.
 
 ### Composing for agents
 
-Compound APIs give agents more ways to go wrong (invented parts, parts outside their root, missing titles). Make the correct composition easy to find and hard to miss:
+Compound APIs give agents more ways to go wrong: invented parts, parts outside their root, missing titles. Agents copy whole examples more reliably than they assemble from part tables, so complete examples come first in the docs. Strict types under one namespace (`Dialog.*`) catch invented parts, and clear development errors catch the rest, since agents read and fix errors well.
 
-- **Show complete examples first** in docs and stories; agents copy whole examples more reliably than they assemble from part tables.
-- **Type the parts strictly** and export them from one namespace (`Dialog.*`) so autocomplete and type errors catch invented parts.
-- **Throw clear development errors** for parts used outside their root or missing required parts; agents read and fix errors well.
-- **List allowed children** in each part's JSDoc and in the system's MCP or docs ("`Dialog.Footer` takes Buttons and `Dialog.Close`").
-- **Add recipes to the agent's guidelines** (see the Agentic Design Systems tab) for the compositions teams build most.
+Allowed children can sit in each part's JSDoc and in the system's MCP or docs ("`Dialog.Footer` takes Buttons and `Dialog.Close`"). The compositions teams build most belong in the agent's guidelines (see the Agentic Design Systems tab).
 
 ## 14. Composition map: how each component is built
 
-The 61 components in the A–Z aren't 61 separate builds. They share about eight internal building blocks, they're built from each other (Select uses Popover and Listbox; Icon button uses Button, Icon and Tooltip), and each picks one of the API styles from section 2. This section maps that out component by component, in code and in Figma, so you can see how the composition principles apply in real builds.
+The 61 components in the A–Z aren't 61 separate builds. They share about eight internal building blocks and are often built from each other. Select uses Popover and Listbox, and Icon button uses Button, Icon and Tooltip. Each one follows an API style from section 2.
 
 ### The shared building blocks
 
-These are internal: consumers rarely touch them directly, but every interactive component is assembled from them. Most come from a headless library (Base UI, React Aria, Radix) and are wrapped once by the system.
+Consumers rarely touch these, but every interactive component is assembled from them. Most come from a headless library (Base UI, React Aria, Radix), wrapped once by the system.
 
 | Building block | Owns | Typical source |
 | --- | --- | --- |
@@ -4354,7 +4314,7 @@ These are internal: consumers rarely touch them directly, but every interactive 
 | **Field** | Generated ids; label, description and error wiring; `invalid`, `required`, `disabled` passed to the control | System Field context |
 | **Live region** | Polite or assertive screen reader announcements | A single app-level announcer |
 
-One more utility sits under almost everything: the render/merge helper that lets a part render as another element and merges props, handlers, classNames and refs (section 5).
+A render/merge helper sits under almost everything too. It lets a part render as another element and merges props, handlers, classNames and refs (section 5).
 
 ### Which components use which blocks
 
@@ -4389,11 +4349,11 @@ One more utility sits under almost everything: the render/merge helper that lets
 | Tooltip |  | ● | ● |  |  |  |  |  |
 | Tree view | ● | ● |  |  | ● | ● |  |  |
 
-Fixing a block fixes every row that uses it. A focus-return bug in Layer is one fix for eleven components, and a type-ahead improvement in Collection reaches menus, selects, listboxes and trees at once. That's the strongest argument for building on shared blocks instead of per-component logic.
+Fixing a block fixes every row that uses it. A focus-return bug in Layer is one fix for eleven components, and better type-ahead in Collection reaches menus, selects, listboxes and trees at once.
 
 ### Leaf components: configured with props
 
-These single-element components have no parts and no slots beyond an icon prop. They're the atoms every other build reuses. In Figma they're variant sets with boolean and instance-swap properties.
+These are single elements with no parts, and no slots beyond an icon prop. In Figma they're variant sets with boolean and instance-swap properties.
 
 | Component | API style | Parts / slots | Can render as | Built from | Figma build |
 | --- | --- | --- | --- | --- | --- |
@@ -4414,7 +4374,7 @@ These single-element components have no parts and no slots beyond an icon prop. 
 
 ### Slotted and container components
 
-These components have a fixed layout and named regions. They compose other components into their slots and own the spacing between regions. In Figma, native slots and base components do most of the work here.
+These have a fixed layout and named regions. They hold other components in their slots and own the spacing between regions. In Figma, native slots and base components do most of the work.
 
 | Component | API style | Parts / slots | Can render as | Built from | Figma build |
 | --- | --- | --- | --- | --- | --- |
@@ -4434,7 +4394,7 @@ These components have a fixed layout and named regions. They compose other compo
 
 ### Overlay compounds
 
-Overlays are everything that appears above the page. They share one shape (Root → Trigger + Content) and two building blocks (Positioner for anchored overlays, Layer for anything that traps or dismisses). Learn Popover and you've learned the family. In Figma, overlays are built as an open state shown next to the trigger, with content regions as slots.
+Overlays appear above the page and share one shape (Root → Trigger + Content) and two building blocks: Positioner for anything anchored, and Layer for anything that traps or dismisses. Popover is a good one to learn first, since the others follow it. In Figma, each is built as an open state next to its trigger, with content regions as slots.
 
 | Component | API style | Parts / slots | Can render as | Built from | Figma build |
 | --- | --- | --- | --- | --- | --- |
@@ -4450,7 +4410,7 @@ Overlays are everything that appears above the page. They share one shape (Root 
 
 ### Collection and navigation compounds
 
-These components manage a set of items: selection, keyboard movement between items, and type-ahead. All of them are Collection + Roving focus underneath, which is why their keyboard behavior can be consistent. In Figma they're built from an item base component with state variants, repeated inside a container with a slot.
+These manage a set of items: selection, keyboard movement and type-ahead. All of them are Collection + Roving focus underneath, which keeps their keyboard behavior consistent. In Figma, an item component with state variants repeats inside a container with a slot.
 
 | Component | API style | Parts / slots | Can render as | Built from | Figma build |
 | --- | --- | --- | --- | --- | --- |
@@ -4470,7 +4430,7 @@ These components manage a set of items: selection, keyboard movement between ite
 
 ### Form controls and composite inputs
 
-Every form control plugs into Field, so labels, hints, errors and `invalid` work the same way everywhere. The composite inputs at the bottom of the table are compositions of compositions: Date picker is Field + DateField + Popover + Calendar.
+Every form control plugs into Field, so labels, hints, errors and `invalid` work the same way everywhere. The inputs at the bottom of the table are built from other components. Date picker, for example, is Field + DateField + Popover + Calendar.
 
 | Component | API style | Parts / slots | Can render as | Built from | Figma build |
 | --- | --- | --- | --- | --- | --- |
@@ -4489,21 +4449,19 @@ Every form control plugs into Field, so labels, hints, errors and `invalid` work
 
 ### Compositions of compositions
 
-*[Diagram: date picker decomposed · 4 components, 5 building blocks]*
+The date picker adds almost no logic of its own. Positioning, focus trapping, dismissal, label wiring and keyboard movement come from blocks that other components already use and test. In Figma it's made of Input, Popover and Calendar instances, so a change to the Calendar cell shows up in the date picker automatically.
 
-The date picker shows why the layering pays off. It adds almost no new logic of its own: positioning, focus trapping, dismissal, label wiring and keyboard movement all come from blocks that other components already use and test. The same holds in Figma: it's assembled from Input, Popover and Calendar instances instead of drawn from scratch, so a change to the Calendar cell or the popover surface flows into the Date picker automatically.
-
-When you plan a new component, find its row neighbors in the map first. If it needs a floating list, it's built on Popover and Listbox; if it's a set of mutually exclusive options, it's Collection + Roving focus with radio semantics. New logic should be the exception, and new building blocks rarer still.
+Most new components have neighbors in this map. One with a floating list is built on Popover and Listbox. A set of mutually exclusive options is Collection + Roving focus with radio semantics. New logic is rare, and new building blocks are rarer.
 
 ---
 
 # Component Slots
 
-Slots are where the system meets product content. A slot is a named place in a component where the consumer puts their own content, while the component keeps control of layout, spacing and accessibility wiring. Get slots right and teams rarely need to detach or fork a component; get them wrong and every new need becomes a prop, a fork or a broken layout. Component Composition 4 introduces the three ways to write slots in React. This tab goes further: naming, what a slot owns, constraints, accessibility, Figma, docs and testing, plus a catalog of the slots in the standard components.
+A slot is a named place in a component where the consumer puts their own content, while the component keeps control of layout, spacing and accessibility wiring. With the right slots, teams rarely need to detach or fork. Component Composition 4 introduces the three ways to write them in React. This tab covers naming, ownership, constraints, accessibility, Figma, docs and testing, with a catalog of the slots in the standard components.
 
 ## 1. One word, several meanings
 
-"Slot" means different things in different tools, and teams talk past each other when they don't say which one they mean.
+"Slot" means different things in different tools, and teams talk past each other when nobody says which one they mean.
 
 | Term | Where | What it is |
 | --- | --- | --- |
@@ -4517,11 +4475,11 @@ Slots are where the system meets product content. A slot is a named place in a c
 | **`data-slot`** | shadcn/ui and many systems | A stable attribute that names a part for styling and tests (Component Composition 10) |
 | **Figma slot** | Figma | A native component property for a free-form content area, generally available since June 2026 (Design to Code 2) |
 
-In this tab, "slot" means the concept. When the mechanism matters, the text names it.
+In this tab, "slot" means the concept unless the text names a mechanism.
 
 ## 2. When a region should be a slot
 
-Four tools can fill a region of a component. Pick the narrowest one that covers real use.
+Four tools can fill a region of a component. The narrowest one that covers real use tends to age best.
 
 | Tool | Use when the content is… | Example |
 | --- | --- | --- |
@@ -4530,22 +4488,13 @@ Four tools can fill a region of a component. Pick the narrowest one that covers 
 | **Slot** | Varied, but the region's position and size are fixed | List item `end`: a Tag, a Switch, a timestamp or a menu |
 | **Part** | Optional, repeatable, or needs its own props and wiring | `Dialog.Footer`, `Card.Media`, `Tabs.Tab` |
 
-Signals that a region needs to become a slot:
+The need for a slot usually shows up as prop requests that name content types: `badgeText`, `avatarUrl`, `showTimestamp`, `secondaryAction`. Other signs are high detach rates in Figma, where people put something different in the same spot (Decision Frameworks 5.2), `className` overrides and wrappers that position extra content inside the component, and forks that differ in one region.
 
-- **Prop requests that name content types:** `badgeText`, `avatarUrl`, `showTimestamp`, `secondaryAction`. Each is one case of a slot.
-- **High detach rates in Figma** on one component, where people detach to put something different in the same spot (Decision Frameworks 5.2).
-- **`className` overrides and wrappers** in product code that position extra content inside the component.
-- **Forks** that differ from the original only in one region.
-
-Signals that a slot is the wrong answer:
-
-- The content always has the same shape. A slot adds freedom nobody needs and makes the component harder to lint and document.
-- The region is behavior, not content. A dismiss button with fixed placement and label is a prop (`onDismiss`), not an `actions` slot.
-- Teams use the slot to change the layout of the whole component. That's a sign the component needs parts, or that it's two components.
+Sometimes a slot is the wrong answer. Content that always has the same shape gains nothing from it, and the component gets harder to lint and document. A dismiss button with a fixed place and label is behavior, so it's a prop (`onDismiss`). And when teams use a slot to change the whole layout, the component needs parts, or is really two components.
 
 ## 3. The slot vocabulary
 
-Slot names are an API, and the same name must mean the same thing in every component, in Figma and in the docs. Agree on a small vocabulary early and use only those names.
+Slot names are an API. A small vocabulary, agreed early, lets one name mean the same thing in every component, in Figma and in the docs.
 
 | Name | Holds | Used in |
 | --- | --- | --- |
@@ -4560,16 +4509,15 @@ Slot names are an API, and the same name must mean the same thing in every compo
 | `indicator` | A visual state marker: chevron, check, radio dot | Accordion, Select, Checkbox, Menu item |
 | `empty` / `loading` | What renders when there's no content, or while it loads | Combobox, Data table, List, Select |
 
-Rules for names:
+### Names in practice
 
-- **Logical, never physical.** `start` and `end`, not `left` and `right`, so slots flip in right-to-left layouts.
-- **Role, not content.** `actions`, not `buttons`; `media`, not `image`.
-- **Plural when it holds several.** `actions` holds a group; `indicator` holds one thing.
-- **Same name in every layer.** The prop, the part (`Card.Actions`), the `data-slot` value (`card-actions`), the Figma slot and its layer name, and the docs heading all match.
+Names are logical, so `start` and `end` flip in right-to-left layouts where `left` and `right` can't. They describe a role (`actions`, `media`), because names like `buttons` and `image` go out of date when the content changes. A plural holds a group and a singular holds one thing, as with `actions` and `indicator`.
+
+The same name runs through every layer: the prop, the part (`Card.Actions`), the `data-slot` value (`card-actions`), the Figma slot and its layer, and the docs heading.
 
 ## 4. What the slot owns and what the content owns
 
-The contract of a slot is a division of labor. The component owns the region; the content owns itself.
+The component owns the region, and the content owns itself.
 
 | The slot owns | The content owns |
 | --- | --- |
@@ -4580,12 +4528,9 @@ The contract of a slot is a division of labor. The component owns the region; th
 | Collapsing when empty | Being present or absent |
 | Accessibility wiring between regions (`aria-labelledby`, `aria-describedby`) | Its own name, role and state |
 
-Techniques that keep the contract:
+Spacing comes from the component's `gap`, so slot content has no outer margin. An undefined `end` renders no element at all, since an empty wrapper would leave a hole. Icons use `currentColor` and take a default size from the slot, `[data-slot="button"] > svg { width: 1rem; height: 1rem; }`, with an explicit size class winning over it.
 
-- **Spacing comes from `gap`, never margins.** Content in a slot should have no outer margin; the component's `gap` spaces regions, and an empty region adds no space.
-- **Don't render empty wrappers.** If `end` is undefined, render no `end` element, so `gap` doesn't leave a hole.
-- **Icons inherit.** Icons use `currentColor`, and the slot sets a default size: `[data-slot="button"] > svg { width: 1rem; height: 1rem; }`. Let an explicit size class win.
-- **The container can respond to what's in its slots.** With `:has()`, a header switches to two columns only when it has an action, with no extra prop:
+The container can also respond to what's inside it. With `:has()`, a header switches to two columns only when it has an action:
 
 ```css
 [data-slot="card-header"]:has([data-slot="card-action"]) {
@@ -4593,11 +4538,11 @@ Techniques that keep the contract:
 }
 ```
 
-- **Pass props down by context, not by cloning.** A parent can tell a Button in its `actions` slot to be small, or a Heading in its `title` slot to take an ID, through context the child reads. React Aria Components does this with its `slot` prop; your own system can do it with a context per part. Avoid `React.cloneElement` on slot content: it breaks as soon as the content is wrapped.
+Props travel down through context. That's how a parent tells a Button in `actions` to be small, or a Heading in `title` to take an ID. React Aria Components does it with its `slot` prop, and a context per part works in any system. `React.cloneElement` on slot content breaks as soon as the content is wrapped.
 
 ## 5. Constraining what goes in a slot
 
-Every slot sits somewhere between fully open and fully fixed. Choose deliberately, per slot.
+Every slot sits somewhere between fully open and fully fixed.
 
 | Level | How | Good for |
 | --- | --- | --- |
@@ -4606,20 +4551,19 @@ Every slot sits somewhere between fully open and fully fixed. Choose deliberatel
 | **Linted** | A lint rule flags known bad content: interactive elements inside interactive slots, a second primary button in `actions` | Slots where misuse is common and costly |
 | **Data, not elements** | Accept data and render it yourself: `actions={[{ label, onClick }]}` | When every use must look and behave the same: toast actions, table row actions |
 
-One trap: TypeScript can't restrict which component is passed as a slot. Every JSX expression has the same type, `JSX.Element`, so `end?: ReactElement<SwitchProps>` won't stop someone passing a `<Tag>`. If a slot truly must hold one kind of thing, take data or a narrow prop instead of an element. Don't inspect `children` at runtime to enforce it either; that breaks with wrappers and fragments (Component Composition 12).
+TypeScript can't restrict which component goes in a slot. Every JSX expression has the same type, `JSX.Element`, so `end?: ReactElement<SwitchProps>` won't stop someone passing a `<Tag>`. A slot that can only hold one kind of thing works better as data or a narrow prop. Checking `children` at runtime isn't a way around it, because that breaks with wrappers and fragments (Component Composition 12).
 
 ## 6. Accessibility in slots
 
-Slots split one widget across content that different people write, so the component has to connect the pieces.
+Slots split one widget across content written by different people, so the component has to connect the pieces.
 
-- **Title slots name their container.** The root generates an ID, the title part uses it, and the container points at it with `aria-labelledby`. Make the title required on Dialog and Drawer, with a visually hidden option and a development warning when it's missing.
-- **Description slots describe it.** Same pattern with `aria-describedby`, only when a description is present.
-- **Let consumers set the heading level.** A title slot that always renders an `h2` is wrong half the time. Accept `as` or `render`, or a `level` prop, with a sensible default.
-- **DOM order is reading and focus order.** Render slots in the order people read them. Don't reorder visually with CSS `order` or `row-reverse`, which puts focus order out of step with what people see.
-- **No interactive content inside an interactive slot.** A button inside a clickable card, or a link inside a button, is invalid and unpredictable for keyboard and screen reader users. Use the stretched link pattern: the card's title link covers the card, and the `actions` slot sits above it.
-- **Decorative content stays silent.** Icons in `start` or `iconStart` are `aria-hidden` unless they carry meaning that the text doesn't.
-- **Icon-only content still needs a name.** An Icon button in `end` needs its own `aria-label`; the slot can't supply one.
-- **Announcements belong to the component.** If slot content changes and people need to know (a result count, a status), the component owns the live region, not the content.
+The title slot names its container. The root generates an ID, the title uses it, and the container points to it with `aria-labelledby`. Dialog and Drawer require a title, with a visually hidden option and a development warning when it's missing. Descriptions work the same way through `aria-describedby`, but only when one is present. The right heading level depends on the page, so a title slot takes `as`, `render` or a `level` prop with a sensible default.
+
+DOM order is reading order and focus order. CSS `order` and `row-reverse` change what people see without changing either one.
+
+Interactive content inside an interactive slot, like a button in a clickable card or a link in a button, is invalid and unpredictable for keyboard and screen reader users. The stretched link pattern avoids it: the title's link covers the card, and the `actions` slot sits above it.
+
+Icons in `start` or `iconStart` are `aria-hidden` unless they add meaning the text doesn't have. An Icon button in `end` needs its own `aria-label`, since the slot can't supply one. When slot content changes and people need to hear about it, like a result count, the live region belongs to the component.
 
 ## 7. Slots in code
 
@@ -4661,7 +4605,7 @@ export function ListItem({ start, title, description, end, className, ...props }
 }
 ```
 
-tailwind-variants' `slots` keeps each region's classes, and their variants, in one place, so a `size` variant can change the title and the gap together.
+tailwind-variants' `slots` keeps each region's classes and variants in one place, so a `size` variant can change the title and the gap together.
 
 ### Slot parts that wire accessibility
 
@@ -4684,11 +4628,11 @@ export function CardTitle({ as: Heading = 'h3', ...props }: { as?: 'h2' | 'h3' |
 }
 ```
 
-If the title is optional, only set `aria-labelledby` when a title has registered itself, so the card never points at an ID that doesn't exist.
+With an optional title, `aria-labelledby` is set only once a title has registered itself. Otherwise the card points at an ID that doesn't exist.
 
 ### Slots and Server Components
 
-Slots are how client components hold server-rendered content. A client component can't import a server component, but it can receive one through `children` or a slot prop:
+A client component can't import a server component, but it can receive one through `children` or a slot prop:
 
 ```tsx
 // page.tsx (a server component)
@@ -4697,11 +4641,11 @@ Slots are how client components hold server-rendered content. A client component
 </Sidebar>
 ```
 
-`Sidebar` can be a client component with its own state; `UsageMeter` and `ProjectList` can still fetch data on the server. Design layout components with slots and they work on both sides of the boundary.
+`Sidebar` can be a client component with its own state while `UsageMeter` and `ProjectList` fetch data on the server. Layout components with slots work on both sides of the boundary.
 
 ## 8. Slots in Figma
 
-Figma's native slots (Design to Code 2) let the Figma component match code region for region. The rules that keep them in sync:
+Figma's native slots (Design to Code 2) let the Figma component match code region for region.
 
 | In code | In Figma |
 | --- | --- |
@@ -4712,17 +4656,11 @@ Figma's native slots (Design to Code 2) let the Figma component match code regio
 | `start` / `end` | Slots named `start` and `end`; check them in a mirrored right-to-left example |
 | Content limits (one to three actions) | Min and max children on the slot (they warn, they don't block) |
 
-Migrating a library from placeholder swaps to slots:
-
-1. Inventory components that use a placeholder instance or a hidden "swap me" layer, and rank them by detach rate.
-2. Convert the placeholder frame to a slot (Convert to slot), name it to match code, and set preferred instances.
-3. Publish as a minor release with a note: existing instances keep working, and new content goes in the slot.
-4. Update the Code Connect mapping so the slot maps to the code slot.
-5. Watch the detach rate for the next month. If it doesn't drop, the slot is in the wrong place or too narrow.
+Libraries moving from placeholder swaps usually start with the components that get detached most. Each placeholder frame or hidden "swap me" layer becomes a slot (Convert to slot), with the code name and preferred instances. The Code Connect mapping changes with it. It can go out as a minor release, because existing instances keep working. If the detach rate hasn't dropped a month later, the slot is in the wrong place or too narrow.
 
 ## 9. Documenting slots
 
-Every component page with slots gets a slots table next to the props table.
+A component with slots gets a slots table next to its props table.
 
 | Slot | Accepts | Required | Empty behavior | Notes |
 | --- | --- | --- | --- | --- |
@@ -4731,25 +4669,17 @@ Every component page with slots gets a slots table next to the props table.
 | `description` | Text | No | Collapses | Two lines, then truncates |
 | `end` | Tag, Switch, Icon button, meta text | No | Collapses | Only one interactive element |
 
-Then:
-
-- **Show real content in each slot,** one example per allowed type, so people copy the right thing.
-- **Show the don'ts:** two primary buttons in `actions`, a button inside a clickable card, a paragraph in `title`.
-- **Write slot metadata for agents.** List each slot with its accepted components in the component's metadata, so the docs catalog, `llms.txt` and agent guidance all draw from one place (Agentic Design Systems 3).
+People copy what they see, so each allowed type of content has a real example. The mistakes are worth showing too: two primary buttons in `actions`, a button inside a clickable card, a paragraph in `title`. When the accepted components are listed in the component's metadata, the docs catalog, `llms.txt` and agent guidance all draw from one place (Agentic Design Systems 3).
 
 ## 10. Testing slots
 
-Slots multiply the states a component can be in. Test them at each layer of Component Testing:
+Slots multiply the states a component can be in, across every layer of Component Testing. Each optional slot has an empty state (no stray wrapper, no extra gap), a state with one item, and one at its documented maximum. Trouble tends to come from extreme content: a long title next to a wide `end`, a tall `media`, or an RTL layout where `start` and `end` swap sides.
 
-- **Empty, one, many:** every optional slot with nothing in it (no stray wrapper, no extra gap), with one item, and at the documented maximum.
-- **Extreme content:** a long title next to a wide `end`, a tall `media`, an RTL story where `start` and `end` swap sides.
-- **Accessibility wiring:** the container's name comes from the title slot; the description is linked only when present; tab order follows reading order.
-- **Visual regression:** one story per allowed type of slot content, not just the default.
-- **Lint:** rules for slot misuse, like interactive elements inside interactive slots, with test cases taken from real violations (Component Testing 6).
+Accessibility tests check that the container's name comes from the title, the description is linked only when present, and tab order follows reading order. Visual regression has a story for each allowed type of content. Lint catches misuse, like interactive elements inside interactive slots, with test cases taken from real violations (Component Testing 6).
 
 ## 11. Slot catalog
 
-The slots in the standard components (Component A–Z), with what each accepts.
+These are the slots in the standard components (Component A–Z) and what each accepts.
 
 | Component | Slots | Typical content | Notes |
 | --- | --- | --- | --- |
@@ -5959,22 +5889,17 @@ A quick survey after each major shows how many hours the upgrade took. When that
 
 # Decision Frameworks
 
-The same decisions land on a design system owner's desk again and again. For each recurring scenario, this tab gives the questions that settle it, the realistic options, a default call for when the answers are unclear, and the traps. Treat each default as a starting position to argue against, not a rule. Who makes each call is in the decision-rights matrix on the Governance tab.
+The same decisions come back to a design system owner again and again. This tab looks at the common ones: what each usually hinges on, where it tends to land, and how it goes wrong. The defaults are starting positions to argue against. Who makes each call is in the decision-rights matrix on the Governance tab.
 
 ## 1. How to decide anything
 
-Before debating the answer, classify the decision. Two questions set how much process it deserves: how hard is it to undo, and how many teams does it reach? Most decisions are small and reversible, and whoever owns them should make them quickly. Only the top-right quadrant needs an RFC.
+How much process a decision deserves depends on how hard it is to undo and how many teams it reaches. Most are small and reversible, and their owners can make them quickly. Only the ones high on both need an RFC.
 
-*[Diagram: decision types · reversibility × blast radius]*
+### How the bigger decisions get made
 
-### The six-step method for anything in the top half
+A question with options works better than a proposal to approve. "How should we support dense tables?" leaves room that "Approve CompactTable" doesn't. The decision-rights matrix names the decider, and the evidence is usage counts, audit screenshots, affected teams and the cost of doing nothing.
 
-1. **Frame it** as a question with options, not a proposal to approve: "How should we support dense tables?" not "Approve CompactTable".
-2. **Name the decider** from the decision-rights matrix, and who is consulted.
-3. **Gather evidence:** usage counts, audit screenshots, affected teams, the cost of doing nothing.
-4. **Test options against principles.** The principle that settles it should be quotable in the decision record.
-5. **Decide by a date,** with "disagree and commit" once it's made.
-6. **Record and announce** it, with the alternatives you rejected and a date to revisit.
+The principle that settles it is quoted in the decision record, along with the rejected alternatives and a date to revisit. After the deadline, it's "disagree and commit".
 
 ## 2. Quick reference
 
@@ -6007,11 +5932,9 @@ Before debating the answer, classify the decision. Two questions set how much pr
 
 ### 3.1 Does it belong in the system?
 
-*[Diagram: does it belong in the system · 3 questions, 4 outcomes]*
+This is the most frequent decision, and the one that shapes the system most. The default leans toward *not yet*. A local build made from system tokens and parts is a healthy result, and it comes up again when a third team asks.
 
-This is the most frequent decision and the one that shapes the system most. The default leans toward *not yet*: a component earns its place by being needed repeatedly, and a local build made from system tokens and parts is a healthy outcome, not a failure. Revisit local builds when a third team asks.
-
-**Traps:** adding a component because one important team asked; building for hypothetical future needs; refusing everything and pushing teams to fork.
+Common mistakes are adding a component because one important team asked, building for needs nobody has yet, and refusing so much that teams fork.
 
 ### 3.2 New variant, new prop, or new component?
 
@@ -6023,28 +5946,19 @@ This is the most frequent decision and the one that shapes the system most. The 
 | Different purpose, behavior or ARIA role, even if it looks similar | A **new component** (Link vs Button, Tag vs Chip) |
 | A set of existing components arranged a certain way | A **pattern** |
 
-**Default:** if the accessibility role or keyboard behavior changes, it's a different component. If only the look changes, it's a variant. If the API gains a prop with every request, stop and redesign it around slots or composition.
+A change in accessibility role or keyboard behavior makes it a different component. A change in looks alone makes it a variant. An API that gains a prop with every request is due for a redesign around slots or composition.
 
 ### 3.3 A brand or product wants its own version of a component
 
-**Ask:** is the difference visual (tokens can do it), structural (layout or parts), or behavioral?
-
-**Default:** visual differences go in the brand's token layer; structural ones in a slot or variant if more than one brand needs them; behavioral differences are a separate component or a local extension. A brand never forks a core component's API.
-
-**Traps:** brand-specific props (`isBrandB`) inside core components.
+Visual differences go in the brand's token layer. Structural ones become a slot or variant if more than one brand needs them. Behavioral ones are a separate component or a local extension. No brand forks a core component's API, and props like `isBrandB` don't belong inside core components.
 
 ## 4. Requests and conflicts
 
 ### 4.1 Two teams want opposite things
 
-**Situation:** Team A wants the table compact with inline editing; Team B wants it spacious with row-click to a detail page. Both are important consumers.
+Team A wants the table compact with inline editing. Team B wants it spacious, with a row click that opens a detail page. Both are important consumers.
 
-**Ask:**
-
-1. Are they solving the same user problem, or two different problems that look similar?
-2. Can both be met with one API (a `density` prop, an optional editing mode) without a combinatorial mess?
-3. Which need is shared by more teams, today and on the roadmap?
-4. Does either request conflict with a principle?
+It comes down to whether they're solving the same user problem, whether one API can serve both (a `density` prop, an optional editing mode), which need more teams share, and whether either one conflicts with a principle.
 
 | Option | When it fits | Cost |
 | --- | --- | --- |
@@ -6053,50 +5967,32 @@ This is the most frequent decision and the one that shapes the system most. The 
 | Shared primitive, two compositions | Same internals, different behavior | Most design and build work up front |
 | Pick one, the other stays local | One need is niche | The other team may feel unserved |
 
-**Default:** go back to the user problem. If it's the same problem, add a mode; if it's different, build two things whose names make the difference obvious. Bring both teams into one review so they hear each other's constraints.
-
-**Traps:** splitting the difference into a component nobody wants; deciding by which team escalates; adding both behaviors as unrelated boolean props.
+The same problem usually means a new mode. Different problems mean two components with clearly different names. One review with both teams lets them hear each other's constraints. The bad outcomes are a compromise nobody wants, a decision by escalation, and two behaviors added as unrelated booleans.
 
 ### 4.2 Everything is urgent
 
-**Situation:** five teams each say their request blocks a launch this quarter.
+Five teams each say their request blocks a launch this quarter. A date and the consequence of missing it show which launches are real. Some requests have a workaround, and some overlap enough that one piece of work serves several teams.
 
-**Ask:**
+Cost of delay ÷ effort gives a fair ranking, and publishing it makes the trade-offs visible. Teams that have to wait get a date and an interim path, either a documented local component or an exception that expires.
 
-1. Which launches are real, dated and visible to leadership? Ask for the date and the consequence of missing it.
-2. Which requests have a workaround (a local component, an existing component with limitations)?
-3. Which requests overlap so one piece of work serves several teams?
-4. What is the cost of delay per request, roughly?
-
-**Default:** rank by cost of delay ÷ effort, favoring work that unblocks several teams at once. Offer every team you can't serve now a sanctioned interim path (a documented local component or an approved exception that expires), and a date. Publish the ranking so the trade-offs are visible.
-
-**Traps:** first-come-first-served; trying to do all five at 20% each; quietly cutting quality (accessibility, docs) to fit; letting the loudest stakeholder set priority. If it happens every quarter, it's a capacity problem: take it to the steering group with numbers.
+Without a ranking, the order goes to whoever asked first or loudest. Doing all five at 20% each doesn't work either, and neither does cutting accessibility or docs to fit. If it happens every quarter, it's a capacity problem for the steering group.
 
 ### 4.3 Saying no well
 
-**Situation:** a request doesn't fit the system.
+Some requests don't fit the system. A no that lands well has four parts:
 
-A good no has four parts:
-
-1. **The decision,** plainly: "We won't add a sixth button variant."
-2. **The reason,** tied to a principle or data: "Five variants already cover the 40 uses we audited; a sixth would blur the hierarchy."
+1. **The decision:** "We won't add a sixth button variant."
+2. **The reason:** "Five variants already cover the 40 uses we audited; a sixth would blur the hierarchy."
 3. **The alternative:** "Use `secondary` with an icon, or build a local `PromoButton` from system tokens."
-4. **The door left open:** "If two more teams need it, we'll revisit; here's how to flag it."
+4. **The open door:** "If two more teams need it, we'll revisit; here's how to flag it."
 
-**Traps:** silence (worse than no); "not now" with no date or criteria; saying yes to avoid conflict and then delivering late.
+Silence is worse than a no. So is "not now" with no date or criteria, or a yes given to avoid conflict and delivered late.
 
 ## 5. Divergence
 
 ### 5.1 A team wants to use a third-party library
 
-**Situation:** a team wants a charting library, a rich-text editor or another company's date picker instead of a system component, or because there isn't one.
-
-**Ask:**
-
-1. Does the system cover this today? If yes, what specifically fails for them?
-2. Is it a complex domain the system shouldn't own (charts, maps, rich text, video)?
-3. Can it be themed with system tokens and meet the accessibility bar?
-4. What's the cost of it spreading to other teams: bundle size, licensing, maintenance, inconsistency?
+The library might be for charts, rich text or a date picker, and the system may or may not have its own version. Charts, maps, rich text and video are domains most systems shouldn't own. What matters is whether the library can take system tokens, whether it meets the accessibility bar, and what it costs in bundle size, licensing and maintenance if it spreads.
 
 | Option | When it fits |
 | --- | --- |
@@ -6105,20 +6001,11 @@ A good no has four parts:
 | Fix the system instead | The gap is small and others will hit it |
 | Decline | The system covers it and the reasons are preference |
 
-**Default:** for specialist domains, adopt one library org-wide and wrap it instead of letting each team pick its own. For anything the system covers, fix the gap or grant a time-boxed exception.
-
-**Traps:** five teams, five chart libraries; approving without an accessibility check; exceptions with no expiry.
+For specialist domains, one library wrapped by the system beats each team picking its own. Where the system already has a component, the choice is fixing the gap or granting a time-boxed exception. Left alone, it ends with five teams on five chart libraries and nobody checking accessibility.
 
 ### 5.2 A component has high detach or override rates
 
-**Situation:** analytics show a system component is detached in Figma or overridden in code far more than others.
-
-**Ask:**
-
-1. *What* are people changing? Look at a sample of detached instances and overrides.
-2. Is it one missing property, a missing slot, or a fundamentally wrong design?
-3. Is it one team or many?
-4. Is the component used in contexts it wasn't designed for?
+A sample of the detached or overridden instances shows *what* people are changing. It may be a missing property, a missing slot, or a design that's wrong for the job. It also matters whether it's one team or many, and whether the component is being used somewhere it wasn't made for.
 
 | Finding | Response |
 | --- | --- |
@@ -6128,38 +6015,19 @@ A good no has four parts:
 | One team, unusual need | Help them build a local extension |
 | Design is wrong | Redesign with the teams that detach most |
 
-**Default:** treat detaches as user research, not violations. Interview two or three of the heaviest detachers before changing anything.
-
-**Traps:** policing instead of listening; adding a prop for every override until the component is unmaintainable.
+Detaches are user research, and two or three interviews with the heaviest detachers say more than policing. Adding a prop for every override goes too far the other way, until nobody can maintain the component.
 
 ### 5.3 A deadline means bypassing the system
 
-**Situation:** a launch is in two weeks, and the fastest route is to build custom UI outside the system.
+A launch is two weeks out, and custom UI is the fastest route. If the deadline is real and the system team can't close the gap in time, the team usually ships with conditions. The custom UI uses system tokens, it's logged as an exception with an expiry, and the migration has a named owner in the next cycle. If others will need the same thing, pairing on it pays off.
 
-**Ask:**
-
-1. Is the deadline real and fixed?
-2. Can the system team pair with them to close the gap in time?
-3. What would it cost to bring the custom UI back onto the system after launch?
-4. Is there an accessibility or brand risk in shipping it as-is?
-
-**Default:** let them ship, with conditions: build from system tokens even without system components; log it as an exception with an expiry; schedule the migration in their next cycle with a named owner. Pair with them if the gap is something others will need too.
-
-**Traps:** blocking the launch (the system becomes the enemy); approving without the follow-up, so "temporary" becomes permanent; skipping accessibility because it's "just for launch".
+Blocking the launch makes the system the enemy. Approving it with no follow-up makes "temporary" permanent. Accessibility and brand risks still count, even when it's "just for launch".
 
 ## 6. Change
 
 ### 6.1 Ship a breaking change, defer it, or avoid it
 
-**Situation:** a better API or design means existing consumers must change code or designs.
-
-**Ask:**
-
-1. Can it be made non-breaking (a new prop alongside the old, an alias, a new component next to the old one)?
-2. How many usages are affected, across how many teams? (Measure; don't guess.)
-3. Can a codemod do most of the migration?
-4. What does *not* changing cost: accessibility bugs, confusion, blocked features?
-5. Is there a major release planned soon to bundle it into?
+Many breaking changes can be additive: a new prop beside the old one, an alias, or a new component next to the old. When they can't, the decision rests on measured usage, how much a codemod can handle, and whether a major is coming up. Not changing has a cost too, in accessibility bugs, confusion and blocked features.
 
 | Option | When it fits |
 | --- | --- |
@@ -6168,35 +6036,17 @@ A good no has four parts:
 | Ship a major now | Accessibility or security fix that can't wait |
 | Don't change | Benefit is small and migration cost is large |
 
-**Default:** additive first, deprecate with a window, remove in the next scheduled major, with a codemod. Count it against the breaking-change budget.
-
-**Traps:** breaking changes in minors; majors with many unrelated changes and no codemods; visual changes shipped as patches without warning.
+The usual path is additive first, then a deprecation window, then removal in the next major with a codemod, counted against the breaking-change budget. Teams lose trust when minors break things, majors bundle unrelated changes, or visual changes ship as patches without warning.
 
 ### 6.2 A rebrand or visual refresh
 
-**Situation:** brand is changing colors, type or shape, and wants it live everywhere on a date.
+Brand wants new colors, type or shape live everywhere on a date. A token-level change is far easier than one that alters component structure, and it depends on products using semantic tokens. The new colors also have to pass contrast in every mode.
 
-**Ask:**
-
-1. Is it a token-level change (colors, type, radius) or does it change components' structure?
-2. Are all products on semantic tokens, or do some hardcode values?
-3. Must it switch everywhere at once, or can it roll out per product?
-4. Do the new colors pass contrast in every mode?
-
-**Default:** treat it as a new theme, not an edit. Build the new brand as a mode or brand layer behind a flag, switch products over individually or all at once when ready, then remove the old theme in a major. Find and fix hardcoded values first, because that's where rebrands fail.
-
-**Traps:** editing primitives in place on launch day; discovering hardcoded values two days before launch; brand overriding accessibility floors.
+A rebrand goes best as a new theme, built as a mode or brand layer behind a flag. Products switch over one at a time or all at once, and the old theme goes in a major. Hardcoded values are where rebrands fail, so they get found and fixed first. Editing primitives in place on launch day is the risky version.
 
 ### 6.3 Rewrite (v2) or evolve
 
-**Situation:** the system's foundations are dated (old styling approach, poor accessibility, inconsistent APIs) and someone proposes starting over.
-
-**Ask:**
-
-1. What exactly is wrong, and can each problem be fixed incrementally?
-2. Can old and new run side by side so products migrate one screen at a time?
-3. Who maintains v1 while v2 is built, and for how long?
-4. What will make teams migrate, and what will it cost them?
+The foundations are dated, and someone proposes starting over. The case depends on whether each problem could be fixed incrementally, whether old and new can run side by side, who maintains v1 in the meantime, and what migration costs consumers.
 
 | Option | When it fits | Main risk |
 | --- | --- | --- |
@@ -6204,15 +6054,15 @@ A good no has four parts:
 | Strangler (new layer alongside old) | Architecture must change but products can't stop | Two systems in production for a long time |
 | Full rewrite | Foundations unworkable and few consumers | Long freeze; adoption of v2 stalls |
 
-**Default:** strangler. Ship new foundations (tokens, primitives) that both old and new components can use, rebuild components one by one with codemods, and retire v1 per component rather than all at once.
+The default is a strangler. New tokens and primitives support both old and new components, components are rebuilt one by one with codemods, and v1 retires a component at a time.
 
-**Traps:** a v2 that takes a year with no releases; announcing v1's end before v2 is proven; underestimating migration cost for consumers.
+Rewrites go wrong when v2 takes a year with no releases, when v1's end is announced before v2 is proven, or when the migration cost is underestimated.
 
 ## 7. Technology
 
 ### 7.1 Build the foundation or adopt one
 
-**Situation:** starting or rebuilding the component layer: build from scratch, build on a headless library, or adopt a full open-source system and theme it.
+A team starting or rebuilding its component layer can build from scratch, build on a headless library, or adopt a full open-source system and theme it.
 
 | Option | Fits when | You give up |
 | --- | --- | --- |
@@ -6221,136 +6071,75 @@ A good no has four parts:
 | Copy-in starter (shadcn) and own it | Small team, React + Tailwind, heavy customization | Central updates; drift between products |
 | Build from scratch | Unusual platform or requirements no library meets | Years of accessibility edge cases you must now own |
 
-**Default:** build your branded components on a headless primitive library, which gives most product companies the best balance of control and accessibility. Wrap it so you can swap the primitive without breaking your public API.
-
-**Traps:** building your own combobox and focus management; adopting a full system and then fighting its look for years.
+For most product companies, branded components on a headless primitive library give the best balance of control and accessibility. A wrapper keeps the primitive swappable without breaking the public API. The expensive choices are writing your own combobox and focus management, and adopting a full system only to fight its look for years.
 
 ### 7.2 Add a platform (iOS, Android, another framework)
 
-**Ask:**
-
-1. How many teams and users are on that platform, and what do they use now?
-2. Do you have people with that platform's expertise?
-3. Can you start with tokens and icons only, before components?
-
-**Default:** expand in layers: tokens and icons first (cheap, high value), then guidance, then native components for the most-used 10–15, built by or with that platform's engineers. Don't promise parity on day one.
-
-**Traps:** web engineers building native components alone; forcing web patterns onto native platforms.
+It depends on how many teams and users are on the platform, what they use now, and who has the expertise. Tokens and icons go first, since they're cheap and high value. Guidance follows, then native components for the most-used 10–15, built by or with that platform's engineers. Parity on day one isn't realistic, and web patterns rarely fit native platforms.
 
 ### 7.3 Choose a distribution model
 
-See the comparison in the System Architectures tab. **Default:** versioned packages for anything shared by several products; copy-in for prototypes and highly custom products; tokens as their own package in every case.
+The System Architectures tab has the full comparison. Versioned packages suit anything shared by several products, and copy-in suits prototypes and highly custom products. Tokens are their own package in every case.
 
 ## 8. Quality conflicts
 
 ### 8.1 Accessibility vs brand
 
-**Situation:** the brand color fails contrast as text or on buttons, or a brand-preferred style hides focus or relies on color alone.
+The brand color fails contrast as text or on buttons, or a preferred style hides focus or relies on color alone. The exact pairings, sizes and modes matter, and so does any legal or contractual requirement.
 
-**Ask:**
-
-1. Exactly which pairings fail, at which sizes, in which modes?
-2. Can the brand color stay for large or decorative uses while a darker or lighter tone handles text and controls?
-3. Is there a legal or contractual accessibility requirement?
-
-**Default:** accessibility is a floor, not a trade-off. Keep the brand hue and derive accessible tones from it (a darker shade for text and fills with white text, the original for large display or decoration). Show the brand team the options side by side; most accept a tone shift when the hue survives.
-
-**Traps:** a one-off exception that becomes the default; fixing it in one product only; shipping "we'll fix it later".
+Accessibility is the floor. The brand hue stays, with a darker shade for text and for fills with white text, and the original for large display or decoration. Most brand teams accept a tone shift when they see the options side by side. One-off exceptions tend to become the default, and a fix in one product leaves the others failing.
 
 ### 8.2 Token naming and tier disputes
 
-**Situation:** someone wants a new token, and the team argues over its name or whether it's semantic or component-level.
+Someone wants a new token, and the team argues over its name or its tier. Often an existing semantic token already covers the role. If it doesn't, the test is whether the need is a role ("subtle surface for selected rows") or one component's quirk, and whether the name would still make sense after a rebrand and in dark mode.
 
-**Ask:**
-
-1. Does an existing semantic token already express this role?
-2. Is the need a role ("subtle surface for selected rows") or a single component's quirk?
-3. Would the name still make sense after a rebrand and in dark mode?
-
-**Default:** reuse an existing semantic token if one fits; otherwise add a semantic token named by role. Add a component token only when one component must diverge from the shared role. Never name tokens by appearance.
-
-**Traps:** a new token for every request; component tokens for everything "just in case"; names that describe color (`blue-bg`).
+A role gets a semantic token. A component token is for the one component that has to differ from the shared role. Names that describe color, like `blue-bg`, stop making sense after a rebrand. A new token for every request, or component tokens "just in case", is how the set sprawls.
 
 ### 8.3 Flexibility vs consistency ("just let us pass a className")
 
-**Ask:** what are teams trying to change, and how often? If it's the same change, it's a missing prop or variant. If it's varied layout, it's a missing slot or composition API. If it's visual restyling of core components, it's a principle conversation.
+What teams are trying to change says most of it. The same change over and over is a missing prop or variant. Varied layout is a missing slot or composition API. Restyling core components is a conversation about principles.
 
-**Default:** allow `className` for layout (margins, width, position) and track it; discourage visual overrides with lint; turn repeated overrides into props.
-
-**Traps:** banning all overrides (teams fork instead); allowing all overrides (the system becomes a suggestion).
+A workable middle allows `className` for layout (margins, width, position) and tracks it, discourages visual overrides with lint, and turns repeated ones into props. Teams fork when every override is banned, and the system becomes optional when none are.
 
 ## 9. AI decisions
 
 ### 9.1 Accept a contribution an agent made
 
-**Situation:** a PR or Figma change to the system was largely written by an AI agent.
+The bar is the same as for anyone's work: API review, a11y sign-off, tests and docs, with a named person accountable. What's harder to see is whether someone who understands the change reviewed every line and state, or only skimmed it.
 
-**Ask:**
-
-1. Does it meet the same definition of done as human work: API review, a11y sign-off, tests, docs?
-2. Did a person who understands the change review every line and state, or only skim it?
-3. Does it introduce anything new (props, tokens, patterns) that skipped the RFC path?
-4. Is the change easy to reverse if something's wrong?
-
-**Default:** judge the change, not the author. Agent-made contributions go through the same contribution level and gates as human ones, with a named human accountable for them. Be strictest on new APIs and tokens and most lenient on mechanical changes (codemods, doc fixes) that tests can verify.
-
-**Traps:** waving through large agent PRs because tests pass; banning agent work outright and losing the productivity; letting agents add tokens or props without the usual decision.
+New props, tokens and patterns get the strictest look, because they can skip the RFC path. Codemods and doc fixes that tests can verify need less. Passing tests aren't enough for a large agent PR, but banning agent work outright loses the productivity.
 
 ### 9.2 Adopt an AI tool for the system (MCP server, Figma agent, generators)
 
-**Ask:**
+The useful tools do one concrete job, like audits, docs, Figma-to-code or migrations, and read from the system's own sources of truth: tokens, Code Connect, docs. What data leaves the company, and on which plan or license, is part of the decision.
 
-1. Which concrete job does it remove or speed up (audits, docs, Figma-to-code, migrations)?
-2. Does it read from your sources of truth (tokens, Code Connect, docs), or from its own guesses?
-3. Can you measure the effect with a small evaluation set before rolling it out?
-4. What data leaves your company, and on which plan or license?
-
-**Default:** pilot one tool on one job for a month with an evaluation set, measure output quality and time saved, then decide. Invest first in the machine-readable layer (types, token descriptions, Code Connect, rules files), because it improves every tool at once.
-
-**Traps:** adopting several tools at once; trusting vendor claims without your own evaluation; generating docs nobody reviews.
+A one-month pilot of one tool on one job, with a small evaluation set for quality and time saved, says more than vendor claims do. The machine-readable layer (types, token descriptions, Code Connect, rules files) is the better early investment, because it improves every tool. Generated docs still need a reviewer.
 
 ## 10. Organization
 
 ### 10.1 Your executive sponsor leaves or loses interest
 
-**Ask:** who else benefits most from the system today, with evidence? Which metric would a new sponsor care about?
-
-**Default:** within a month, bring the quarterly scorecard and one strong story to the new leader or the next most-invested leader, framed in their goals. Line up two or three product leads to speak for the system. Don't wait for the budget cycle.
-
-**Traps:** assuming the system's value is self-evident; arguing for the system's survival instead of for what it delivers.
+A system's value isn't self-evident to a new leader. Within a month, the quarterly scorecard and one strong story, framed in that leader's goals, make the best introduction. Two or three product leads who'll speak for the system help too. What the system delivers is a better argument than its survival, and waiting for the budget cycle is too late.
 
 ### 10.2 A team is building a shadow system
 
-**Situation:** a product team has quietly started its own component library.
+A product team has quietly started its own component library. The reason is usually speed, missing components, a different platform, disagreement with the design, or not having been consulted.
 
-**Ask:**
-
-1. Why? Speed, missing components, a different platform, disagreement with the design, or a team that wasn't consulted?
-2. Is anything they built good enough to fold into the main system?
-3. Who in their leadership sponsored it?
-
-**Default:** treat it as feedback before it's a violation. Meet them, find what the main system failed to give them, offer a merge path (their best components contributed upstream, the rest migrated), and fix the gap that caused it. Escalate only if they refuse after the gap is addressed.
-
-**Traps:** escalating first; forcing a migration without fixing the cause, so it happens again.
+It works better as feedback than as a violation. The main system fixes the gap that caused it, the best components come upstream, and the rest migrate. Escalation is for a team that still refuses after that. A forced migration without fixing the cause just repeats the problem.
 
 ### 10.3 You're asked to cut scope or headcount
 
-**Ask:** which work protects the most value per person: foundations, accessibility, support, or new components?
+Protecting the most value per person usually means foundations and releases first, then accessibility and quality fixes, then support, then new components. New platforms and patterns pause before any of those.
 
-**Default:** protect, in this order: (1) foundations and releases that products depend on, (2) accessibility and quality fixes, (3) support and responsiveness, (4) new components. Pause expansion (new platforms, new patterns) first. Tell consumers plainly what changes and what stays.
-
-**Traps:** cutting support first, which drives teams to fork; quietly lowering quality instead of visibly lowering scope.
+Cutting support first drives teams to fork. A smaller scope, announced plainly, is better than quality that slips quietly.
 
 ## 11. Decision habits and traps
 
 ### Habits
 
-- Name the decision type first (section 1) so the process matches the stakes.
-- Decide with data you can show: usage counts, audit screenshots, survey quotes. Shown data turns opinions into trade-offs.
-- Write down who decides before the debate starts.
-- **Disagree and commit:** once the accountable owner decides, everyone ships it, and the decision gets a review date.
-- Record it in a decision record, with the alternatives you rejected and why.
-- Revisit on a schedule, not when someone reopens it in a meeting.
+Naming the type of decision first (section 1) keeps the process in proportion, and naming the decider early keeps the debate short. Usage counts, audit screenshots and survey quotes turn opinions into trade-offs.
+
+Once the owner decides, everyone ships it, including the people who disagreed. The record keeps the rejected alternatives and the reasons, and a review date means nobody has to reopen it in a meeting.
 
 ### Traps
 
