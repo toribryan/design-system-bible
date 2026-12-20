@@ -96,6 +96,7 @@ Tool versions, Figma plan limits and AI workflows go out of date first, so revie
 
 | Date | Change |
 | --- | --- |
+| Dec 20, 2026 | Rewrote the prose in Components and Governance to be shorter and less instructional |
 | Nov 22, 2026 | Added the Component Slots tab: slot vocabulary, ownership, constraints, accessibility, code, Figma and a slot catalog |
 | Nov 22, 2026 | Added the Component Testing tab: design and engineering testing, accessibility, visual regression, lint rules and lint testing |
 | Oct 22, 2026 | Edited the prose in every tab for clarity; fixed two section references in Governance |
@@ -666,30 +667,29 @@ Charts need their own color, type and interaction rules: the UI palette was buil
 
 # Components
 
-How to design and build components: the contract every component makes, and how to engineer a React component library in 2026. Four tabs nest under this one: Component A–Z, a field guide to 61 standard components with props; Component Composition, which covers how parts fit together in code and Figma; Component Slots, which covers the named regions where products put their own content; and Component Testing, which covers how to test components in design and code, including lint.
+This tab covers what goes into a component, and what a React library looks like in 2026. Component A–Z has the 61 standard components and their props. Component Composition, Component Slots and Component Testing go further into each of those.
 
 ## 1. Component fundamentals
 
-A component is a contract: a name, an API, a set of states, and a promise about behavior and accessibility. Design the contract before the pixels.
+A component's contract is its name, its props, its states, and what it promises about behavior and accessibility. That's the part other teams build on, so it comes before the visuals.
 
 ### Anatomy
 
-Document every component as named parts: container, label, leading icon, trailing icon, helper text, and so on. Use the same part names in Figma layers, code slots and docs. Handoff from design to code depends on those shared names, and so does AI tooling.
+Every component is a set of named parts: container, label, leading icon, trailing icon, helper text. Handoffs go smoother when Figma, code and docs share those names, and AI tools read them too.
 
 ### API design
 
-- **Variants for mutually exclusive looks, booleans for independent toggles.** `variant="primary" | "secondary" | "ghost"`, not `primary`, `secondary`, `ghost` booleans that can conflict.
-- **Name props by intent.** `tone="danger"` over `color="red"`; `size="sm"` over `small`.
-- **Same prop, same name, everywhere.** If Button has `size`, so do Input and Select, with the same values.
-- **Composition over configuration.** When a component grows past roughly 10 props or keeps gaining `showX` / `hideY` flags, split it into parts (`<Card><Card.Header/><Card.Body/></Card>`) or add slots.
-- **Slots for content you can't predict.** Give a leading/trailing slot instead of `iconName`, `badgeText`, `avatarUrl`.
-- **Controlled and uncontrolled.** Inputs, tabs and disclosures should accept `value` + `onChange`, and also work with only `defaultValue`.
-- **Pass through native attributes and refs.** A Button must accept `type`, `aria-*`, `data-*` and forward its ref.
-- **Escape hatches, used sparingly.** `className` / `style` overrides are allowed but tracked; heavy use signals that the API is missing something.
+Names drift when each component picks its own. A shared `size` scale means the same prop takes the same values on Button, Input and Select. Names based on meaning hold up better too: `tone="danger"` still makes sense after a palette change, and `color="red"` might not.
+
+Booleans multiply. Separate `primary`, `secondary` and `ghost` props can all be on at once, while `variant="primary" | "secondary" | "ghost"` can only be one.
+
+Past roughly 10 props, or a run of `showX` and `hideY` flags, a component usually works better as parts (`<Card><Card.Header/><Card.Body/></Card>`) or slots. One leading slot covers `iconName`, `badgeText` and `avatarUrl`.
+
+Engineers expect native attributes to pass through: `type`, `aria-*`, `data-*` and the ref on a Button. They expect inputs to work with `value` and `onChange`, or with `defaultValue` alone. A lot of `className` and `style` overrides on one component means its API is missing something.
 
 ### The states matrix
 
-Spec every cell for every interactive component, in every theme:
+Each interactive component has these states, in every theme.
 
 | State | Notes |
 | --- | --- |
@@ -706,16 +706,13 @@ Spec every cell for every interactive component, in every theme:
 
 ### Component, pattern, or neither?
 
-1. Is it used in three or more places, by more than one team? If not, keep it local to the product.
-2. Is the behavior the same everywhere? If it differs per use, it is a pattern built from components.
-3. Can it be built from existing components? Then document it as a pattern or recipe first, and promote it to a component only once the recipe has stabilized.
-4. Is it a product-specific composite, such as an invoice row? Then it belongs to the product, built on system parts.
+A component earns its place when more than one team uses it, in three or more places, and it behaves the same in all of them. If the behavior changes with each use, it's a pattern. If existing components already cover it, it starts as a recipe and gets promoted once the recipe settles. An invoice row stays with its product.
 
-Tier the library so everyone can see what's core: **core** (owned, fully supported), **extended** (contributed, supported with less rigor), **labs** (experimental, may change or disappear).
+This book sorts components into three tiers: **core** (owned, fully supported), **extended** (contributed, lighter support) and **labs** (experimental, may change or disappear).
 
 ## 2. React component engineering
 
-Build branded components on top of a headless primitive library, style them with CSS-variable tokens through Tailwind v4 or a zero-runtime tool, and ship ESM with one entry per component. That is the 2026 default. The sections below cover the decisions within it.
+The default in 2026 is branded components over headless primitives, CSS-variable tokens through Tailwind v4 or a zero-runtime tool, and ESM with one entry per component.
 
 ### Current libraries (October 2026)
 
@@ -734,15 +731,13 @@ Build branded components on top of a headless primitive library, style them with
 
 ### Architecture
 
-1. **Behavior primitives** (Base UI, React Aria, Radix, Ark) own accessibility, focus and keyboard.
-2. **Branded components** wrap them with tokens and variants. This is your package.
-3. **Patterns and recipes** compose branded components into larger units.
+That makes three layers. Behavior primitives (Base UI, React Aria, Radix, Ark) handle accessibility, focus and keyboard. Branded components wrap them in tokens and variants, and that's the package a team ships. Patterns and recipes sit on top.
 
-Don't hand-roll Dialog, Combobox, Menu or Select behavior unless you're prepared to own APG conformance testing forever.
+Writing your own Dialog, Combobox, Menu or Select means owning its APG testing for good.
 
-- **Compound components** over prop piles: `Dialog.Root / Trigger / Popup / Title` sharing context, not `<Dialog title footer showClose …>`.
-- **Composition hooks:** Radix uses `asChild` (merges props onto the child); Base UI uses `render` (an element or a `(props, state) => …` function). Either way the custom child must accept `ref` and spread props onto its DOM node.
-- **Polymorphism:** avoid a generic `as` prop on interactive components; the typing is slow and refs get messy. Use `render`/`asChild` instead, and keep `as` for layout and type primitives with a narrow union (`'h1' | 'h2' | 'p' | 'span'`).
+Components with several parts share context through compound APIs (`Dialog.Root / Trigger / Popup / Title`). The alternative, `<Dialog title footer showClose …>`, gains a prop with every request.
+
+To render a part as another element, Radix merges props onto the child with `asChild`, and Base UI's `render` takes an element or a `(props, state) => …` function. Either way, the child has to accept `ref` and spread props onto its DOM node. A generic `as` prop is slow to type and messy with refs on interactive components, but it suits layout and type primitives with a short union (`'h1' | 'h2' | 'p' | 'span'`).
 
 ```tsx
 // Radix
@@ -768,11 +763,11 @@ export function Button({ className, variant, size, ref, ...props }: ButtonProps)
 }
 ```
 
-- **Extend native props** and spread `...props` last; merge `className` so consumers can extend. If you still support React 18, keep `forwardRef` with `ComponentPropsWithoutRef`.
-- **Controlled and uncontrolled:** `value` / `defaultValue` / `onValueChange`, or `open` / `defaultOpen` / `onOpenChange`, via a `useControllableState` hook.
-- **Naming:** booleans are adjectives (`disabled`, `open`); events are `on<Thing>Change`; variants are semantic (`variant="danger"`); sizes use one scale everywhere (`sm | md | lg`).
-- **Variants:** cva for single-element components; tailwind-variants when you need slots; both with a `cn` helper (clsx + tailwind-merge).
-- **Style state with data attributes**, not JS: `[data-state="open"]`, `[data-disabled]`, `[data-pressed]`, which primitives already emit.
+Native props are extended, `...props` is spread last, and `className` is merged. Libraries still on React 18 keep `forwardRef` with `ComponentPropsWithoutRef`.
+
+State props come in threes, `value` / `defaultValue` / `onValueChange` or `open` / `defaultOpen` / `onOpenChange`, usually behind a `useControllableState` hook. Booleans read as adjectives (`disabled`, `open`), events as `on<Thing>Change`, variants as meaning (`variant="danger"`), and sizes share one scale (`sm | md | lg`).
+
+For variants, cva covers single-element components and tailwind-variants covers slots, both with a `cn` helper (clsx + tailwind-merge). State styling rarely needs JS, because the primitives already emit `[data-state="open"]`, `[data-disabled]` and `[data-pressed]`.
 
 ### Styling approaches
 
@@ -788,15 +783,13 @@ export function Button({ className, variant, size, ref, ...props }: ButtonProps)
 
 ### Accessibility in components
 
-- Follow the [WAI-ARIA APG](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/) per widget: one tab stop per composite widget, arrows inside, using roving tabindex or `aria-activedescendant`.
-- Modals: trap focus, restore it to the trigger, close on Escape, make the background inert, portal to `body`.
-- Never `div onClick`; never remove outlines without a `:focus-visible` replacement; never rely on color alone.
+The [WAI-ARIA APG](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/) is the reference. A composite widget is one tab stop with arrow keys inside, through roving tabindex or `aria-activedescendant`. A modal traps focus, closes on Escape, returns focus to its trigger, and sits in a portal on `body` over an inert background.
+
+Common failures are a `div` with `onClick`, an outline removed with no `:focus-visible` replacement, and meaning carried by color alone.
 
 ### Server Components
 
-- `'use client'` marks a module boundary: that file and its imports become client code.
-- Put it at the top of each interactive component's entry file; keep presentational components (`Text`, `Card`, `Badge`) free of it so they render on the server.
-- Bundle one file per component (`preserveModules`-style) so the directive survives. Props crossing the boundary must be serializable.
+`'use client'` marks a module boundary, so that file and everything it imports become client code. It belongs in the entry file of each interactive component. `Text`, `Card` and `Badge` go without it and render on the server. The directive only survives a build that outputs one file per component (`preserveModules`-style), and props crossing the boundary have to be serializable.
 
 ### Theming
 
@@ -807,17 +800,15 @@ export function Button({ className, variant, size, ref, ...props }: ButtonProps)
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 ```
 
-- Components read semantic variables only. Nest `[data-theme]` on any element for scoped sub-themes.
-- Prevent the dark-mode flash: set `data-theme` before paint with an inline head script (localStorage, then `prefers-color-scheme`) or from a cookie on the server. Set `color-scheme` too.
+Components that read only semantic variables can be themed anywhere, including one part of a page with a nested `[data-theme]`.
+
+A flash of the wrong theme means `data-theme` was set after the first paint. An inline head script (localStorage, then `prefers-color-scheme`) or a server cookie prevents it. `color-scheme` needs setting too.
 
 ### Testing and docs
 
-- **Storybook:** CSF stories, `play` functions for interaction tests via Vitest, the a11y addon set to fail CI (`parameters.a11y.test = 'error'`).
-- **Visual regression:** Chromatic (cloud, TurboSnap tests only changed stories) or Playwright `toHaveScreenshot()` (self-hosted).
-- **Unit tests:** Testing Library, querying `getByRole` first and `getByTestId` last; add `jest-axe` / `vitest-axe`.
-- **Figma Code Connect:** maps Figma components and props to real code in Dev Mode and feeds Figma's MCP server for agents. ([docs](https://developers.figma.com/docs/code-connect/))
+Stories with `play` functions run as interaction tests through Vitest, and Storybook's a11y addon can fail CI (`parameters.a11y.test = 'error'`). For visual regression, Chromatic runs in the cloud, with TurboSnap testing only changed stories, and Playwright's `toHaveScreenshot()` is self-hosted. Unit tests use Testing Library, with `getByRole` first and `getByTestId` last, plus `jest-axe` or `vitest-axe`.
 
-Component Testing covers what to test at each layer, who owns it, and how to write and test lint rules.
+Figma Code Connect ties Figma components to the real code in Dev Mode, and feeds the same mapping to agents through Figma's MCP server. ([docs](https://developers.figma.com/docs/code-connect/)) Component Testing has the rest.
 
 ### Packaging and release
 
@@ -834,8 +825,7 @@ Component Testing covers what to test at each layer, who owns it, and how to wri
 }
 ```
 
-- ESM, one entry per component, React as a peer dependency. List CSS in `sideEffects` or it gets tree-shaken away.
-- [Changesets](https://github.com/changesets/changesets) for versions and changelogs; every breaking change ships with a codemod (jscodeshift or ts-morph) and a migration guide.
+React is a peer dependency here, and each component has its own entry. CSS missing from `sideEffects` gets tree-shaken away. [Changesets](https://github.com/changesets/changesets) handles versions and changelogs, and breaking changes go out with a migration guide and a codemod (jscodeshift or ts-morph).
 
 |  | Copy-paste (shadcn registry) | npm package |
 | --- | --- | --- |
@@ -844,13 +834,11 @@ Component Testing covers what to test at each layer, who owns it, and how to wri
 | Consistency | Lower | Higher |
 | Best for | Small teams, heavy customization, starter kits | Many product teams, compliance, a11y guarantees |
 
-A common hybrid: tokens and primitives on npm, higher-level compositions through a private shadcn registry.
+Plenty of teams do both, with tokens and primitives on npm and larger compositions in a private shadcn registry.
 
 ### Performance
 
-- Split context by change frequency (state vs. actions); use selector stores (`useSyncExternalStore`) in large compound components.
-- With React Compiler 1.0, stop adding `useMemo` / `useCallback` by hand in new code; pin the compiler version.
-- Avoid barrel files that import everything; lazy-load heavy parts (date pickers, rich text); track bundle size per entry in CI.
+Large compound components often split context into state and actions, with selector stores (`useSyncExternalStore`) for the heavy cases. With React Compiler 1.0, new code no longer needs `useMemo` and `useCallback` by hand, though the compiler version is worth pinning. Bundle size mostly comes down to barrel files and heavy parts, like date pickers and rich text, that could load lazily. CI can track it per entry.
 
 ---
 
@@ -5652,13 +5640,13 @@ Match the architecture to the team that has to maintain it. These are common 202
 
 # Governing Design Systems (Advanced)
 
-Governance is the set of decision rights, processes and feedback loops that decide what enters the system, what leaves it, and what product teams may do outside it. This tab starts with where governance fits in the product life cycle and the basics every system needs, then goes deeper for systems with several products, many contributors, and real consequences when the system changes. Decision Frameworks and Workflows and Playbooks nest under it.
+Governance is the agreement about what goes into a system, what comes out, and what product teams can do on their own. Without it, anyone can add to the system and nobody can say no.
+
+The tab starts with the basics, then covers systems with several products and many contributors. Decision Frameworks and Workflows and Playbooks sit under it.
 
 ## 1. Where governance fits in the product life cycle
 
-Governance isn't a phase or a final gate. It runs alongside every phase of the product life cycle as a set of light touchpoints where product work meets the system. Its job is to catch divergence early, while changing course costs a conversation instead of a rebuild, and to feed what product teams learn back into the system.
-
-*[Diagram: product life cycle · 7 phases, governance touchpoint in each]*
+Governance runs through product work in small check-ins. Catching a team's drift in planning costs a conversation. After build it costs a rebuild.
 
 | Phase | What the product team is doing | Governance touchpoint | Output |
 | --- | --- | --- | --- |
@@ -5671,15 +5659,15 @@ Governance isn't a phase or a final gate. It runs alongside every phase of the p
 | Iterate / measure | Learning from use | Analytics and detach data feed intake; local components used by 3+ teams promoted; system deprecations scheduled into product roadmaps | System requests, migrations planned |
 | Retire | Sunsetting a feature | Local components removed; system usage counts updated | Cleaner inventory |
 
-### Three things that make this work
+### Making it part of product work
 
-- **Shift left.** The cheapest governance happens in Discover and Define, when a product lead hears "that component doesn't exist yet; here's the RFC path" before anyone designs around it.
-- **Two life cycles meet here.** Products move through their own cycle; each system component moves through its own life cycle (proposed, beta, stable, deprecated; see the Workflows tab). Governance is the interface between them: product needs become system proposals, and system deprecations become product migration work.
-- **Use the product team's rituals.** Add system touchpoints to the planning, PRD templates, crit and definition of done the product team already has, rather than adding meetings.
+Governance is cheapest when a product lead hears "that component doesn't exist yet; here's the RFC path" before anyone has designed around it.
+
+Components have their own life cycle too (proposed, beta, stable, deprecated; see Workflows and Playbooks 1). Product needs become system proposals, and deprecations become migration work for products. Check-ins fit best inside things teams already do, like the PRD template, crit and the definition of done.
 
 ## 2. Governance basics: team models and contribution
 
-Governance is how the system's decisions get made, and it matters more than any single component. Write down who decides, how to propose a change and how long each step takes, then publish it.
+The basics are who decides, how a change gets proposed and how long it takes, written down where every team can find them.
 
 ### Team models
 
@@ -5692,26 +5680,19 @@ Governance is how the system's decisions get made, and it matters more than any 
 
 ### Contribution workflow
 
-*[Diagram: contribution flow · 5 steps, 1 decision]*
+A proposal that fits the system gets built with the core team. One that doesn't stays in the product until three or more teams need it.
 
-A proposal that fits the system is built with the core team; one that doesn't stays in the product and is promoted once three or more teams need it.
-
-Each contribution size has its own path:
-
-- **Fix** (bug, a11y defect, doc error): open a PR directly; the core team reviews it within a set time (e.g. 2 working days).
-- **Enhancement** (new variant or prop): short proposal with use cases from at least two teams, then a PR.
-- **New component or pattern:** a full proposal with research, an audit of existing solutions, an API sketch and design, then a paired build.
+Process grows with the size of the change. A fix is a PR, reviewed within a couple of working days. A new variant or prop adds a short proposal with use cases from at least two teams. A new component takes research, an audit of what exists, an API sketch and a design, then a paired build.
 
 ### Decision-making
 
-- **Decision records.** Log every significant decision (what, why, alternatives, date, who) so it isn't relitigated.
-- **Intake and triage.** One front door (a form, board or channel), triaged weekly. Every request gets a yes / not now / no and the reason.
-- **Office hours and critiques.** A standing time for teams to bring work, so divergence is caught before it ships.
-- **Definition of done.** Design, code, docs, a11y review, tests, Figma, release note. Contributions meet the same bar as core work.
+Decisions nobody recorded get argued again, so a log keeps the choice, the reason, the alternatives, the date and the people involved.
+
+Requests come in one place and get triaged weekly, and everyone hears yes, no or not now, with the reason. Office hours and crits catch work before it ships. Contributions meet the same bar as core work: design, code, docs, a11y review, tests, Figma and a release note.
 
 ## 3. Decision rights
 
-Most governance fights are arguments about who gets to decide. Publish a decision-rights matrix so every kind of change has exactly one accountable owner and contributors know whom to convince.
+Most governance arguments are about who gets to decide. A matrix settles that before the argument starts.
 
 **R** = does the work · **A** = makes the call (one per row) · **C** = consulted before · **I** = informed after
 
@@ -5731,16 +5712,11 @@ Most governance fights are arguments about who gets to decide. Publish a decisio
 | Roadmap priorities | A | C | C | C | C | C | C | C |
 | Funding and headcount | C | — | — | — | — | — | — | A |
 
-Rules that keep the matrix honest:
-
-- One A per row. Two accountable people means nobody is.
-- Write down the tie-breaker. If the system lead and a product lead disagree, it goes to the steering group within a set time (e.g. 5 working days), not to whoever escalates loudest.
-- Accessibility can block as well as advise. If the accessibility lead isn't accountable for sign-off, the system's a11y guarantees are only opinions.
-- Revisit the matrix every 6–12 months; decision rights should move as the system matures.
+Each row has one A, because two accountable people tend to wait on each other. Ties go to the steering group within a set time, such as 5 working days. Accessibility sign-off can block a release, since advice alone doesn't guarantee anything. The matrix gets another look every 6–12 months as the system matures.
 
 ## 4. Operating models and how they evolve
 
-No team model is permanent. Systems usually move from solitary to centralized to hybrid, and evidence should trigger each move, not a reorg. The models are in section 2; this section covers when to change them.
+Systems usually move from solitary to centralized to hybrid. The triggers below are better reasons to switch than a reorg.
 
 | From → To | Trigger | What to set up first | Risk in the transition |
 | --- | --- | --- | --- |
@@ -5749,17 +5725,11 @@ No team model is permanent. Systems usually move from solitary to centralized to
 | Hybrid → Federated (more) | Strong contributors in most product teams; core work is mostly stewardship | Clear ownership per component area, a guild or council, rotating roles | Nobody owns quality; keep a small core accountable for foundations and releases |
 | Any → Platform team | System is infrastructure for many orgs (multiple brands, platforms, companies) | Product management for the system, SLAs, versioned support windows | Distance from product reality; embed liaisons in product teams |
 
-Signs the current model is failing:
-
-- Requests wait more than a quarter, and teams fork components to ship.
-- The same component exists in three products with three APIs.
-- Contributions sit in review for weeks.
-- Nobody can say who owns a component.
-- The system team can't name its top three consumers' current priorities.
+When a model stops working, requests wait more than a quarter and teams fork components to ship. The same component exists in three products with three APIs. Contributions sit in review for weeks, nobody can say who owns a component, and the system team can't name the priorities of its top three consumers.
 
 ## 5. Intake, triage and service levels
 
-Every request comes through one front door, gets a type label and a first response within a published time, and is scored the same way. Teams forgive a "no" much faster than silence.
+People get over a "no" much faster than silence. One place to ask, a published response time and the same scoring for everyone cover most of it.
 
 ### Request types and response times
 
@@ -5773,11 +5743,11 @@ Every request comes through one front door, gets a type label and a first respon
 | New component or pattern | A new date range picker | 5 working days | Decision within 4 weeks, after an RFC if accepted |
 | Exception request | Using a third-party chart library | 5 working days | Decision within 2 weeks (see section 8) |
 
-These numbers are starting points. Publish your own and report against them.
+These numbers are a starting point. Every team's will differ.
 
 ### Triage rubric
 
-Score each accepted request 1–3 on each factor, multiply by the weight, and sort the backlog by the total.
+Each accepted request scores 1–3 per factor, multiplied by the weight. The totals order the backlog.
 
 | Factor | Weight | 1 | 3 |
 | --- | --- | --- | --- |
@@ -5789,14 +5759,11 @@ Score each accepted request 1–3 on each factor, multiply by the weight, and so
 
 ### Triage meeting (weekly, 30–45 minutes)
 
-1. New requests: label, score, assign an owner or answer.
-2. Aging items: anything past its target gets a decision or a note to the requester.
-3. Duplicates: merge and tell everyone involved.
-4. Publish the outcome in the channel or board so requesters don't have to ask.
+New requests get a label, a score and an owner, or an answer on the spot. Anything past its target gets a decision or a note to the requester. Duplicates merge, and the outcome is posted where everyone can see it.
 
 ## 6. Contribution at scale
 
-Contribution scales only when contributing costs a product team less than building locally. That takes clear levels, fast reviews and credit.
+Teams contribute when it's less work than building locally. When it isn't, they build locally.
 
 ### Contribution levels
 
@@ -5810,30 +5777,19 @@ Contribution scales only when contributing costs a product team less than buildi
 
 ### Making it cheap
 
-- **Contributor guide:** local setup in under 30 minutes, the definition of done, and a worked example PR.
-- **Templates:** RFC, component README, Storybook story, test file, Figma component page.
-- **Review SLA:** first review within 2 working days; reviewers are scheduled, not volunteered.
-- **Pairing for level 4:** a system designer and engineer join the contributor for kickoff and API review.
-- **Budget it with product leads:** contribution time is planned work in the product team's sprint, agreed in advance with the team's manager.
+Contributing is cheap when local setup takes under 30 minutes, there's a real PR to copy, and templates exist for the RFC, README, story, test file and Figma page. Reviewers are scheduled, so a first review comes within 2 working days. At level 4, a system designer and engineer join the kickoff and the API review. The time is planned into the product team's sprint, agreed with their manager.
 
 ### Credit and recognition
 
-- Contributor names in release notes and on the component's docs page.
-- A contributors page or leaderboard by quarter.
-- Contribution counted in performance reviews, agreed with design and engineering leadership.
-- Owners (level 5) get a seat in the design system council.
+Contributors are named in release notes and on docs pages, with a contributors page by quarter. Leadership agrees to count the work in performance reviews. Level 5 owners sit on the design system council.
 
 ## 7. RFCs and decision records
 
-Use an RFC (request for comments) before work starts on anything hard to reverse: new components, token architecture changes, breaking changes, new platforms. Use a decision record (ADR) afterward to capture what was decided and why. RFCs prevent wasted builds; ADRs prevent relitigating.
+An RFC (request for comments) comes before work that's hard to undo: new components, token architecture, breaking changes, new platforms. A decision record (ADR) comes after, with what was decided and why.
 
 ### RFC process
 
-1. **Draft** with the template below. Link real screens and usage data.
-2. **Open for comment** for a fixed window (e.g. 5–10 working days), announced in the system channel and to affected teams.
-3. **Review** in the weekly system crit; the accountable owner from the decision-rights matrix decides.
-4. **Record** the outcome (accepted, accepted with changes, rejected, deferred) in an ADR and link it from the RFC.
-5. **Close the loop** with everyone who commented.
+A draft links real screens and usage data, then stays open for a fixed window, often 5–10 working days. The weekly system crit reviews it, and the accountable owner from the matrix decides. The outcome (accepted, accepted with changes, rejected or deferred) goes into an ADR linked from the RFC, and everyone who commented hears back.
 
 ### RFC template
 
@@ -5876,11 +5832,11 @@ What we chose.
 What gets easier, what gets harder, what we'll revisit and when.
 ```
 
-Keep ADRs numbered in the system repo. Never delete one; supersede it instead.
+ADRs are numbered, live in the system repo, and never get deleted. A changed decision gets a new record that supersedes the old one.
 
 ## 8. Exceptions and divergence
 
-Teams will diverge from the system, so make sure they do it in the open. A published exception policy turns hidden forks into tracked, temporary decisions and shows the system team where the system falls short.
+Teams go around every system eventually. With a published way to ask, the team gets a list of temporary decisions with dates, and a picture of where the system falls short. Without one, it finds the forks later.
 
 ### Three kinds of divergence
 
@@ -5892,18 +5848,17 @@ Teams will diverge from the system, so make sure they do it in the open. A publi
 
 ### Exception request
 
-A short form covers what the team needs, why the system's version doesn't work, which alternative they'll use, how it meets accessibility requirements and when they'll revisit it. The decider from the matrix approves it, rejects it or offers a faster system fix.
+The request itself is short: what the team needs, why the system's version doesn't work, what they'll use, how it meets accessibility requirements, and when they'll look at it again. The answer is yes, no, or a faster fix in the system.
 
 ### Rules
 
-- Every exception expires (e.g. 6 months) and gets reviewed. Most become a roadmap item or a removal.
-- Exceptions are public. List them in the docs so other teams don't repeat the request.
-- Exceptions are feedback. Three exceptions for the same need make a roadmap item.
-- **The paved road:** make the system path the fastest path (templates, generators, agent context). Divergence falls when compliance is the easy option.
+Exceptions expire, after 6 months for example, and most end as a roadmap item or a removal. They're listed publicly, which saves a second team from asking. Three for the same need is a roadmap item.
+
+Fewer teams ask when the system is the quickest way to build, which is where templates, generators and agent context help.
 
 ## 9. Enforcement: quality gates and policy as code
 
-Guidelines that people must remember are suggestions; checks that run automatically are governance. Encode the rules that matter in tooling, and save human review for judgment calls.
+People forget guidelines. Rules that matter work better as automated checks, which leaves human review for judgment calls.
 
 ### Where each rule is enforced
 
@@ -5918,15 +5873,13 @@ Guidelines that people must remember are suggestions; checks that run automatica
 
 ### Severity ladder
 
-1. **Info:** shown in the editor, never blocks.
-2. **Warn:** shown in CI, counted on the health dashboard.
-3. **Error:** blocks merge. Reserve it for accessibility failures, deprecated APIs past their window, and banned imports.
+Rules tend to climb three steps. **Info** shows in the editor and blocks nothing. **Warn** shows in CI and counts on the health dashboard. **Error** blocks the merge, and suits accessibility failures, deprecated APIs past their window and banned imports.
 
-Move a rule up the ladder only after most teams already comply. Otherwise you train people to disable the linter. Component Testing 6 covers writing, testing and rolling out lint rules.
+If a rule becomes an error before most teams comply, people disable the linter. Component Testing 6 covers writing, testing and rolling out lint rules.
 
 ## 10. Versioning, releases and deprecation
 
-Teams come to trust a system one release at a time, through predictable versions, honest changelogs and no breaking change without a migration path.
+Teams trust a system when updating it doesn't surprise them.
 
 ### Semantic versioning for a design system
 
@@ -5936,29 +5889,23 @@ Teams come to trust a system one release at a time, through predictable versions
 | Minor (1.4.0) | New component, prop, variant or token; deprecation warnings added | New Figma variant or property |
 | Patch (1.4.1) | Bug and a11y fixes that don't change the API | Fixing a misaligned layer or wrong token binding |
 
-Decide the gray areas up front. Is a color tweak a patch or a breaking change? (Usually minor, but announce it, because screenshot tests will fail.) Is a new required ARIA prop breaking? (Yes.) Write the policy down.
+Some changes need a written policy. A color tweak is usually a minor, announced because screenshot tests will fail. A new required ARIA prop is a breaking change.
 
 ### Release practice
 
-- Version the whole library or each package, and say which. One version is simpler for consumers; per-package versions suit large monorepos.
-- Write changelogs for humans. Group by Breaking / Added / Fixed / Deprecated. Each breaking entry says what to change, with a before/after snippet. Tools like Changesets generate them from PR notes.
-- Keep a steady cadence (e.g. minor every two weeks, majors at most once or twice a year) with pre-releases (`next`, `beta`) for early adopters.
-- Post release notes in the channels people read (Slack, email), not only in the repo.
-- Match Figma releases to code releases, with the same version noted in the library description.
+One version for the whole library is simpler for consumers, and per-package versions suit large monorepos. Changelogs are grouped by Breaking, Added, Fixed and Deprecated, with a before and after for each breaking change. Changesets can generate them from PR notes.
+
+A typical rhythm is a minor every two weeks and a major once or twice a year at most, with `next` or `beta` releases for early adopters. Notes go out in Slack or email as well as the repo, and Figma releases carry the same version number as the code.
 
 ### Deprecation, step by step
 
-1. **Announce** the deprecation and its replacement in a minor release. Mark it in docs and Figma.
-2. **Warn** at runtime in development (console warning once per component) and with lint rules or TypeScript `@deprecated`.
-3. **Provide a codemod** for mechanical migrations (prop renames, import moves).
-4. **Measure** remaining usage across repos.
-5. **Remove** in the next major, no sooner than the announced window (e.g. one major or six months).
+A deprecation is announced in a minor release with its replacement, and marked in docs and Figma. Console warnings (once per component), lint rules or TypeScript `@deprecated` follow, with a codemod for renamed props and moved imports. Usage across the repos shows what's left. Removal comes in the next major, after the announced window (one major or six months, for example).
 
-Migration support is part of the release. For each major, publish a migration guide, offer office hours and pair with heavy users on the upgrade. A major nobody adopts splits your user base in two.
+Each major also comes with a migration guide, office hours and pairing for the heaviest users. One that nobody adopts splits the user base in two.
 
 ## 11. Support and breaking-change policy
 
-When many products depend on the system, its release policy is a promise. Write it down: which versions get fixes, how much breakage a year is acceptable, and how much notice teams get.
+When several products depend on a system, they plan around which versions get fixes, how much breaks in a year and how much notice they get. These are reasonable defaults:
 
 | Policy | A reasonable default |
 | --- | --- |
@@ -5971,7 +5918,7 @@ When many products depend on the system, its release policy is a promise. Write 
 | Visual changes | Announced in release notes even when semver says patch; teams with screenshot tests need warning |
 | Hotfixes | Backported to every supported major |
 
-Measure the cost of each major (consumer hours, from a quick survey) and report it. When majors are expensive, teams stop upgrading and the system splits into versions nobody maintains.
+A quick survey after each major shows how many hours the upgrade took. When that number climbs, teams stop upgrading and old versions linger.
 
 ## 12. Governance calendar, health reviews and anti-patterns
 
@@ -6001,12 +5948,12 @@ Measure the cost of each major (consumer hours, from a quick survey) and report 
 
 ### Anti-patterns
 
-- **The gatekeeper:** every change needs the system lead. Fix with a decision-rights matrix and delegated ownership.
-- **The suggestion box:** requests go in and nothing comes out. Fix with SLAs and public triage.
-- **Governance theater:** councils and RFCs for trivial changes. Scale process to risk; fixes don't need an RFC.
-- **The shadow system:** a product team quietly builds its own library. Usually a responsiveness failure; talk to them before policing.
-- **Lint without help:** errors that tell teams what's wrong but not what to use instead. Every rule message names the replacement.
-- **Frozen system:** fear of breaking changes stops all evolution. Use a breaking-change budget and codemods instead of never changing.
+- **The gatekeeper.** Every change waits on the system lead. Delegated ownership and a decision-rights matrix loosen it.
+- **The suggestion box.** Requests go in and nobody hears back, until there are response times and public triage.
+- **Governance theater.** Trivial changes sit through councils and RFCs. A fix doesn't need one.
+- **The shadow system.** A product team quietly builds its own library, usually because the system was slow to respond. A conversation works better than policing.
+- **Lint without help.** The error says what's wrong and never names the replacement.
+- **The frozen system.** Fear of breaking changes stops everything. A breaking-change budget and codemods get it moving.
 
 ---
 
