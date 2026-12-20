@@ -96,7 +96,7 @@ Tool versions, Figma plan limits and AI workflows go out of date first, so revie
 
 | Date | Change |
 | --- | --- |
-| Dec 20, 2026 | Rewrote the prose in Components, Component Composition, Component Slots, Governance and Decision Frameworks to be shorter and less instructional |
+| Dec 20, 2026 | Edited the prose in every part except Start here and Component A–Z to be shorter and less instructional |
 | Nov 22, 2026 | Added the Component Slots tab: slot vocabulary, ownership, constraints, accessibility, code, Figma and a slot catalog |
 | Nov 22, 2026 | Added the Component Testing tab: design and engineering testing, accessibility, visual regression, lint rules and lint testing |
 | Oct 22, 2026 | Edited the prose in every tab for clarity; fixed two section references in Governance |
@@ -109,11 +109,11 @@ Tool versions, Figma plan limits and AI workflows go out of date first, so revie
 
 # New in 2026
 
-This tab collects the changes from 2025 through October 2026 that matter most to design system teams: what shipped, what it changes, and what to do about it. The details live in the other tabs.
+These are the changes from 2025 through October 2026 that matter most to design system teams. The details live in the other tabs.
 
 ## 1. The big shifts at a glance
 
-Seven shifts define the period, and most system teams will feel all of them. The table orders them roughly by how much they change day-to-day work.
+Seven shifts stand out, ordered roughly by how much they change day-to-day work.
 
 | Shift | What changed | What to do |
 | --- | --- | --- |
@@ -127,15 +127,13 @@ Seven shifts define the period, and most system teams will feel all of them. The
 
 ## 2. Timeline
 
-*[Diagram: key releases · Jan 2025 to Oct 2026]*
-
-The changes came in clusters. Mid-2025 brought new platform design languages and the EU accessibility law. October 2025 alone brought the stable tokens spec, React Compiler and Figma's biggest design-systems release. In 2026, agents and their context formats arrived.
+The changes came in clusters. Mid-2025 brought new platform design languages and the EU accessibility law. October 2025 brought the stable tokens spec, React Compiler and Figma's biggest design-systems release. Agents and their context formats followed in 2026.
 
 ## 3. Standards and regulation: the floor got higher and more legal
 
 ### Design tokens have a stable standard
 
-The [W3C Design Tokens Community Group spec 2025.10](https://www.w3.org/community/design-tokens/2025/10/28/design-tokens-specification-reaches-first-stable-version/) became the first stable version on Oct 28, 2025, with theming and multi-brand support, Display P3 and OKLCH color, and aliases. It's a Community Group spec, not a W3C Recommendation, but Figma, Style Dictionary (v5, adding 2025.10 support through 2026), Tokens Studio, Penpot, Sketch, Framer, Supernova, zeroheight and Knapsack back it. For the first time, tokens have a vendor-neutral file format.
+The [W3C Design Tokens Community Group spec 2025.10](https://www.w3.org/community/design-tokens/2025/10/28/design-tokens-specification-reaches-first-stable-version/) became the first stable version on Oct 28, 2025, with theming and multi-brand support, Display P3 and OKLCH color, and aliases. It's a Community Group spec, not a W3C Recommendation, but Figma, Style Dictionary (v5, adding 2025.10 support through 2026), Tokens Studio, Penpot, Sketch, Framer, Supernova, zeroheight and Knapsack back it. Tokens finally have a vendor-neutral file format.
 
 ### Accessibility moved from best practice to law
 
@@ -149,7 +147,7 @@ The [W3C Design Tokens Community Group spec 2025.10](https://www.w3.org/communit
 
 ### The web platform caught up with component libraries
 
-Native features now cover much of what component libraries used to build in JavaScript. Status is from [webstatus.dev](https://webstatus.dev) (web-features data) as of Oct 20, 2026; "Baseline" means it works in all major browsers.
+Native features now cover much of what component libraries used to build in JavaScript. Status is from [webstatus.dev](https://webstatus.dev) (web-features data) as of Oct 20, 2026, where "Baseline" means it works in all major browsers.
 
 | Feature | Status | Replaces |
 | --- | --- | --- |
@@ -165,11 +163,11 @@ Native features now cover much of what component libraries used to build in Java
 | Customizable `<select>` (`appearance: base-select`) | Chrome and Safari 27; not Firefox | Custom select implementations, once Firefox ships |
 | `popover="hint"`, interest invokers (`interestfor`), `dialog closedby` | Partial support | Tooltip and hover-card JS, later |
 
-Adopt the Baseline features behind your component APIs so products get them for free, and keep watching the partial ones.
+Used behind a component's API, the Baseline features reach products for free. The partial ones aren't ready for that yet.
 
 ## 4. Design tools: Figma closed most of the gap with code
 
-Figma's 2025–2026 releases removed the biggest reasons design libraries drifted from code: content regions can now be real slots, tokens can round-trip as DTCG JSON, multi-brand theming is native, and the library can lint itself. Full details are in Design to Code, section 2.
+Figma's 2025–2026 releases removed the biggest reasons design libraries drifted from code. Content regions can be real slots, tokens can round-trip as DTCG JSON, multi-brand theming is native, and the library can lint itself. Design to Code section 2 has the details.
 
 | Change | Status (Oct 2026) | Why it matters |
 | --- | --- | --- |
@@ -185,7 +183,7 @@ Figma's 2025–2026 releases removed the biggest reasons design libraries drifte
 
 ## 5. Code and tooling: headless by default, zero-runtime styling, agent-aware workbenches
 
-The React ecosystem settled on a clear default for component libraries: a headless primitive layer, CSS-variable tokens, and no runtime CSS-in-JS. Full details are in Components, section 2.
+The React ecosystem settled on a default for component libraries: a headless primitive layer, CSS-variable tokens, and no runtime CSS-in-JS. Components section 2 has the details.
 
 | Change | Date | Why it matters |
 | --- | --- | --- |
@@ -197,11 +195,11 @@ The React ecosystem settled on a clear default for component libraries: a headle
 | [styled-components in maintenance mode](https://opencollective.com/styled-components/updates/a-whole-new-world) | Mar 2025 | Runtime CSS-in-JS is no longer a reasonable choice for new libraries |
 | [Storybook 10](https://storybook.js.org/blog/storybook-10/) and [Storybook MCP](https://storybook.js.org/docs/ai/mcp/overview) | Oct 28, 2025; MCP in 10.3, Apr 2026 (preview) | ESM-only, Vitest-based testing, and a manifest agents can query and test against |
 
-Large systems are already moving: [Primer React v38](https://github.com/primer/react/discussions/7086) (Oct 27, 2025) replaced styled-components with CSS Modules and removed the `sx` prop, and [Tailwind](https://tailwindcss.com/blog) kept shipping through v4.3 (May 2026).
+Large systems are already moving. [Primer React v38](https://github.com/primer/react/discussions/7086) (Oct 27, 2025) replaced styled-components with CSS Modules and removed the `sx` prop. [Tailwind](https://tailwindcss.com/blog) kept shipping through v4.3 (May 2026).
 
 ## 6. Visual languages and public systems: material, motion and adaptive layouts
 
-The two biggest platform design languages both changed in ways that touch tokens. Apple added a translucent material that changes with user settings, and Google made motion and shape first-class.
+Both big platform design languages changed in ways that touch tokens. Apple added a translucent material that changes with user settings, and Google built out motion and shape.
 
 ### Apple Liquid Glass
 
@@ -212,14 +210,14 @@ The two biggest platform design languages both changed in ways that touch tokens
 | Nov 3, 2025 | iOS 26.1 added a Clear / Tinted setting; Tinted raises opacity and contrast. Reduce Transparency and Increase Contrast still apply. |
 | [June 8, 2026](https://www.macrumors.com/2026/06/10/how-liquid-glass-is-changing-in-ios-27/) | WWDC26 revised it for iOS 27 (shipped Sept 14, 2026): more diffusion behind glass, a transparency slider from ultra clear to fully tinted. Apps built with the Xcode 27 SDK reportedly can no longer opt out (source: an Apple developer-forum answer, not release notes). |
 
-Native libraries now need material and layering tokens, and text contrast over moving content becomes a core problem. Treat translucency as a user preference on a range (clear, tinted, reduced transparency, increased contrast), and test every component in each.
+Native libraries now need material and layering tokens, and text contrast over moving content becomes a core problem. Translucency is a user preference with a range (clear, tinted, reduced transparency, increased contrast), and components have to hold up in each.
 
 ### Google Material 3 Expressive and Android 17
 
 - [Material 3 Expressive](https://blog.google/products-and-platforms/platforms/android/material-3-expressive-android-wearos-launch/) (May 13, 2025): spring-based motion physics, shape morphing, emphasized type, updated dynamic color and refreshed components; shipped with Android 16 and reached Pixel phones in Sept 2025. Google calls it an extension, not Material 4. In Jetpack Compose, the Expressive APIs were still in beta (Material3 1.5) as of Oct 2026.
 - [Android 17](https://android-developers.googleblog.com/2026/06/Android-17.html) (June 16, 2026) is "adaptive-first": apps targeting it can't opt out of resizing on screens 600dp and wider. Components must work at any window size.
 
-On both platforms, motion and shape become tokens as well as guidelines, and adaptive layouts are no longer optional on Android.
+On both platforms, motion and shape become tokens as well as guidelines.
 
 ### Public systems
 
@@ -233,7 +231,7 @@ On both platforms, motion and shape become tokens as well as guidelines, and ada
 
 ## 7. AI and agents: design systems got a second audience
 
-This is the biggest change of the period. AI agents now read design systems as much as people do, and mature systems ship tooling for them. Full details are in Agentic Design Systems.
+AI agents now read design systems as much as people do, and mature systems ship tooling for them. It's the biggest change of the period, and Agentic Design Systems has the details.
 
 | Change | Date | Why it matters |
 | --- | --- | --- |
@@ -247,7 +245,7 @@ What practitioners report ([zeroheight, State of AI in Design Systems 2026](http
 
 ## 8. What to do about it
 
-A prioritized list for a system team planning the next two or three quarters. "Now" items protect you from risk or unblock everything else; "Next" items pay off over the year; "Watch" items aren't ready to adopt.
+This list is for planning the next two or three quarters. "Now" items reduce risk or unblock the rest, "Next" items pay off over the year, and "Watch" items aren't ready to adopt.
 
 ### Now
 
@@ -277,11 +275,11 @@ A prioritized list for a system team planning the next two or three quarters. "N
 
 # Worked Example: Combobox
 
-One component followed from a team's request to adoption across products, with a link at each step to the tab that explains it. Use it to see how the bible fits together, or as a template for your own first component. The company, teams and numbers are illustrative.
+This follows one component from a team's request to adoption across products, with a link at each step to the tab that explains it. The company, teams and numbers are illustrative.
 
 ## 1. The request and the scope call
 
-The Checkout team asks for a searchable country picker; within a week, Admin asks for a user-assignment field and Search asks for tag entry. All three need the same thing: a text input that filters a list of options.
+The Checkout team asks for a searchable country picker. Within a week, Admin asks for a user-assignment field and Search asks for tag entry. All three need a text input that filters a list of options.
 
 | Step | What happened | Where it's explained |
 | --- | --- | --- |
@@ -291,13 +289,13 @@ The Checkout team asks for a searchable country picker; within a week, Admin ask
 | Variant or new component? | Not a Select variant. Select picks from a fixed list; Combobox lets you type to filter and may allow free text, so its keyboard model and role differ. New component | Decision Frameworks 3.2 |
 | Scope | In: single select, multi-select with chips, async options, empty and loading states. Out (for now): creating new options inline, grouped virtualized lists over 1,000 items | Component A–Z (Combobox) |
 
-One request became one component serving three teams because triage looked past the ticket to the pattern. Checkout gets an interim answer (keep their local build, behind a flag) so the system doesn't block their launch.
+One request became one component for three teams because triage noticed the pattern behind the tickets. Checkout keeps its local build behind a flag in the meantime, so the system doesn't block its launch.
 
 ## 2. Designing the API and the Figma component
 
-A new core component with a public API is a hard-to-reverse decision, so it goes through a short RFC before anyone builds.
+A new core component with a public API is hard to reverse, so it goes through a short RFC first.
 
-The RFC (Governance section 7) proposes a compound API, lists the three teams' use cases, and names the open question: should free text be allowed? Comments run for one week. The decision: free text is off by default and enabled with `allowCustomValue`, recorded as an ADR.
+The RFC (Governance section 7) proposes a compound API, lists the three teams' use cases, and names the open question of whether to allow free text. After a week of comments, free text is off by default and enabled with `allowCustomValue`, recorded as an ADR.
 
 The API (Component Composition sections 2, 3 and 13) uses compound parts, because teams need to put custom content in options (avatars for Admin, flags for Checkout) without a growing list of props.
 
@@ -318,7 +316,7 @@ The API (Component Composition sections 2, 3 and 13) uses compound parts, becaus
 </Combobox.Root>
 ```
 
-The contract (Components section 1) covers the default, hover, focus, open, disabled, read-only, invalid and loading states. The keyboard follows the WAI-ARIA combobox pattern (arrows move, Enter selects, Escape closes then clears, Home/End in the input). The component builds on the headless primitive the system already uses instead of starting from scratch.
+The contract (Components section 1) covers the default, hover, focus, open, disabled, read-only, invalid and loading states. The keyboard follows the WAI-ARIA combobox pattern (arrows move, Enter selects, Escape closes then clears, Home/End in the input). The component builds on the headless primitive the system already uses.
 
 For internationalization (Foundations section 6), filtering uses locale-aware matching ("é" matches "e"), sorting uses `Intl.Collator`, the popup and chips mirror in RTL, and every string ("No countries match", "Remove {name}") is a prop.
 
@@ -337,11 +335,11 @@ The build follows the new-component playbook (Workflows and Playbooks section 2)
 | Docs | Page covers when to use it (and when Select is better), anatomy, props, keyboard, accessibility notes, content guidelines and three live examples | Design to Code section 3 |
 | Agent-ready | Component added to the guidelines file and Code Connect mapping so agents and the Figma MCP server pick Combobox, not a custom build | Agentic Design Systems sections 3–5 |
 
-The team caught the accessibility bug before release because the review was a required step. Writing "when to use Select instead" in the docs prevents the most common misuse.
+The accessibility bug was caught before release because the review was a required step. The "when to use Select instead" note in the docs prevents the most common misuse.
 
 ## 4. Releasing, adopting and what came after
 
-Shipping is only the midpoint. The component pays off once the local builds are gone.
+The component pays off once the local builds are gone.
 
 | Step | What happened | Where it's explained |
 | --- | --- | --- |
@@ -351,7 +349,7 @@ Shipping is only the midpoint. The component pays off once the local builds are 
 | Retire the forks | Both local comboboxes are deprecated with a codemod and a removal date one major version out | Workflows and Playbooks section 6 |
 | Measure | Adoption tracked as instances in code and Figma; support questions about it tracked in office hours | Strategy and Leadership section 8 |
 
-Six months later, a team asks for inline "create new option". That was the scope item deferred in step 1, so it goes back through triage instead of straight into the component, and ships as an additive prop after a short RFC. When a different team wants Combobox to look different on their marketing page, the call follows the divergence framework (Decision Frameworks section 5).
+Six months later, a team asks for inline "create new option". It was deferred in step 1, so it goes back through triage and ships as an additive prop after a short RFC. When another team wants Combobox to look different on its marketing page, the call follows the divergence framework (Decision Frameworks section 5).
 
 ### The whole path at a glance
 
@@ -367,11 +365,11 @@ Six months later, a team asks for inline "create new option". That was the scope
 
 # Foundations
 
-The ideas everything else builds on: what a design system is and the kinds that exist, the principles that settle arguments, tokens and the foundation set, patterns and content, and accessibility as a property of the whole system.
+This tab covers what a design system is, the kinds that exist, and what the rest is built on: principles, tokens, patterns, content and accessibility.
 
 ## 1. What a design system is
 
-A design system is a product that serves product teams. It holds shared decisions, encoded as tokens, components and guidance, plus the people and process that keep them true. A Figma library, a component package and a style guide are each one layer of a design system; none of them is the whole thing.
+A design system is a product that serves product teams. It holds shared decisions as tokens, components and guidance, along with the people and process that keep them current. A Figma library, a component package and a style guide are each one layer of it.
 
 | Term | What it is | What it lacks on its own |
 | --- | --- | --- |
@@ -380,18 +378,11 @@ A design system is a product that serves product teams. It holds shared decision
 | Component library | Reusable UI in design and/or code | The why: when to use what, and who decides |
 | Design system | All of the above, versioned, governed and supported as a product | (This is the whole thing) |
 
-The layers, from the bottom up:
-
-1. **Foundations.** Design tokens: color, type, space, radius, elevation, motion. The raw decisions.
-2. **Components.** Buttons, inputs, dialogs: foundations assembled into reusable, accessible parts.
-3. **Patterns.** Forms, empty states, navigation, data tables: components assembled to solve a user problem.
-4. **Content and voice.** How the product talks, at every layer.
-5. **Documentation.** The usage rules that make the other layers usable without asking someone.
-6. **Governance.** Who decides, how changes get in, and how releases go out. Without it the system decays.
+From the bottom up, foundations are the raw decisions, stored as design tokens. Components assemble them into reusable, accessible parts, and patterns assemble components to solve a user problem, like forms, empty states or navigation. Content and voice run through every layer. Documentation keeps people from having to ask someone, and governance covers who decides, how changes get in and how releases go out.
 
 ### Types of design systems
 
-There's no single taxonomy. Systems vary along several independent dimensions, and every real system combines them (Carbon, for example, is a public, enterprise, multi-framework, packaged, centrally governed product system).
+Systems vary along several dimensions, and a real one combines them. Carbon, for example, is a public, enterprise, multi-framework, packaged, centrally governed product system.
 
 **By purpose and audience**
 
@@ -445,20 +436,15 @@ There's no single taxonomy. Systems vary along several independent dimensions, a
 
 **By consumer:** human-first (docs for people) or agent-ready (machine-readable tokens, typed APIs, MCP servers and rules files alongside the docs; see the Agentic Design Systems tab).
 
-A team needs a system when the cost of inconsistency becomes visible: the same control built three ways, designers redrawing the same screens, accessibility bugs fixed one screen at a time, or a rebrand that would mean touching every file. A single product with one designer usually needs a token file and a few components, not a program. Several products, several squads, or a platform other teams build on need the full thing.
+The need shows up when inconsistency starts to cost something: the same control built three ways, accessibility bugs fixed one screen at a time, or a rebrand that would touch every file. A single product with one designer usually gets by with a token file and a few components. Several products or squads need the full thing.
 
-Treat the system as a product. It has users (designers and engineers), a roadmap, releases, support and success metrics. A system run as one team's side project stalls once that team's priorities move.
+A system run as a team's side project stalls once that team's priorities move.
 
 ## 2. Principles
 
-A good principle settles an argument between two reasonable options. If nobody would ever argue the opposite, it is a value statement, not a principle.
+A good principle settles an argument between two reasonable options. "Clarity over density" does that, because some products should be dense. "Be accessible" doesn't, because nobody argues for inaccessible, so it's a value statement.
 
-Test each principle:
-
-- **Is the opposite defensible?** "Clarity over density" passes, because some products should be dense. "Be accessible" fails, because nobody argues for inaccessible.
-- **Does it name a trade-off?** Write it as "X over Y" or "X, even when Y".
-- **Can you point to a decision it made?** Every principle should have at least one real example in the docs.
-- **Is the list short?** Keep it to three to five. With ten principles, none of them get used.
+Useful principles name a trade-off, as "X over Y" or "X, even when Y", with at least one real decision behind each. Three to five is plenty. With ten, none of them get used.
 
 | Weak | Strong | Why the strong one works |
 | --- | --- | --- |
@@ -468,11 +454,11 @@ Test each principle:
 | Beautiful | Content first. Chrome recedes so data reads first. | Resolves layout fights |
 | Scalable | Composable over configurable. Prefer small parts that combine over one component with 20 props. | Shapes the API |
 
-Open the docs site with the principles. Quote them in review comments and decision records. When a principle stops settling arguments, rewrite or remove it.
+Principles stay alive when they're quoted in review comments and decision records. One that no longer settles arguments can go.
 
 ## 3. Foundations and design tokens
 
-Tokens are named design decisions stored as data, so a change made in one place reaches every platform. Structure them in tiers: raw values at the bottom, meaning in the middle, component-specific choices on top. Components should read only the upper tiers.
+Tokens are named design decisions stored as data, so a change in one place reaches every platform. They sit in tiers, with raw values at the bottom, meaning in the middle and component-specific choices on top. Components read only the upper tiers.
 
 ### Token tiers
 
@@ -486,17 +472,17 @@ Theming happens at the semantic tier. A dark theme, a high-contrast theme or a s
 
 ### Naming
 
-- **Pattern:** `category.property.variant.state`, e.g. `color.text.secondary`, `color.bg.danger.hover`, `space.inset.md`.
-- **Name by purpose, not appearance.** `color.text.danger`, never `color.text.red`. Names based on appearance break on the first rebrand or dark mode.
-- **Pick one scale vocabulary and keep it:** t-shirt (`sm/md/lg`), numeric steps (`100–900`), or multiples (`space.4 = 16px`). Mixing them is the most common naming mess.
-- **Plan for in-between values.** Numeric steps (`100, 200`) leave room for `150`; t-shirt sizes do not.
-- **Format:** store tokens as W3C DTCG JSON (`$value`, `$type`) and transform them with Style Dictionary or a similar tool into CSS variables, iOS, Android and Figma variables.
+Most names follow `category.property.variant.state`, as in `color.text.secondary`, `color.bg.danger.hover` or `space.inset.md`. They describe purpose, because a name like `color.text.red` breaks on the first rebrand or dark mode and `color.text.danger` doesn't.
+
+Scales come as t-shirt sizes (`sm/md/lg`), numeric steps (`100–900`) or multiples (`space.4 = 16px`). Mixing them is the most common naming mess. Numeric steps have the advantage that `150` fits between `100` and `200` later.
+
+The usual storage format is W3C DTCG JSON (`$value`, `$type`), transformed by Style Dictionary or a similar tool into CSS variables, iOS, Android and Figma variables.
 
 ### Modes and themes
 
-- **Modes** change the value of the same semantic token: light / dark, high-contrast, density (compact / comfortable), brand A / brand B.
-- Design dark mode as its own palette, not an inversion. Surfaces get lighter as they rise; saturated accents usually need lighter, less saturated values.
-- **High contrast** is a separate mode, not a re-tint: text at 7:1, borders at 3:1, and states told apart by more than color.
+A mode changes the value of the same semantic token: light or dark, high contrast, compact or comfortable, brand A or brand B.
+
+Dark mode works as its own palette. Surfaces get lighter as they rise, and saturated accents usually need lighter, less saturated values, which a simple inversion won't give. High contrast is a separate mode too, with text at 7:1, borders at 3:1, and states told apart by more than color.
 
 ### The foundation set
 
@@ -514,7 +500,7 @@ Theming happens at the semantic tier. A dark theme, a high-contrast theme or a s
 
 ### Brand expression
 
-The foundations above make the product consistent; brand expression makes it recognizable. Brand foundations are usually co-owned with brand or marketing, so name the owner of each one and link to that owner's source of truth instead of copying it.
+The foundations above make a product consistent, and brand expression makes it recognizable. Brand or marketing usually co-owns it, so each foundation names its owner and links to their source of truth.
 
 | Foundation | What to define | Rules that hold up |
 | --- | --- | --- |
@@ -525,11 +511,11 @@ The foundations above make the product consistent; brand expression makes it rec
 | Expressive type | A display face or weights used only for headlines and marketing | Map it to tokens (`text.display.*`) so product UI can't drift into it by accident |
 | Brand moments | Celebrations, milestones, loading and empty states where personality shows | List the allowed moments. Personality in every screen becomes noise; in none, the product feels generic |
 
-If the system serves several brands, brand expression is where themes differ most; see System Architectures section 3.
+In a system with several brands, this is where themes differ most (System Architectures section 3).
 
 ## 4. Patterns and content design
 
-Patterns are where a system earns most of its value, because they decide how a product behaves as well as how it looks. Document each one as the problem, the recommended solution, the components it uses, and the cases where it does not apply.
+Patterns decide how a product behaves as well as how it looks. A documented one covers the problem, the recommended solution, the components it uses, and where it doesn't apply.
 
 ### Core patterns to define early
 
@@ -548,21 +534,21 @@ Patterns are where a system earns most of its value, because they decide how a p
 
 ### Voice and tone
 
-Voice stays constant; tone changes with the moment. Define voice as three or four traits, each written as "this, not that" (e.g. "direct, not curt"). Then show how tone shifts across moments: success, error, empty, destructive, waiting.
+Voice stays constant, and tone changes with the moment: success, error, empty, destructive, waiting. Three or four traits written as "this, not that" ("direct, not curt") are usually enough to define a voice.
 
 ### UI copy rules worth standardizing
 
-- **Casing.** Pick sentence case or title case for buttons and headings, and use it everywhere.
-- **Buttons say what happens.** Verb + noun: "Save draft", "Delete project". Avoid "OK", "Yes", "Submit".
-- **The confirmation echoes the action.** "Delete project?" → "Delete" / "Cancel", never "Yes" / "No".
-- **Errors say how to fix it.** "Enter a date after today", not "Invalid date".
-- **Name things the way users do.** "Notifications", not "Webhook config".
-- **Terminology list.** Use one word per concept ("delete", "remove" and "archive" each mean something specific). Keep a glossary in the docs.
-- **Write for translation.** Leave 30–40% room for text expansion, don't build sentences from fragments, and avoid idioms.
+- One casing, sentence or title, for buttons and headings everywhere.
+- Buttons that say what happens, as verb + noun: "Save draft", "Delete project". "OK", "Yes" and "Submit" don't.
+- Confirmations that echo the action. "Delete project?" gets "Delete" / "Cancel", where "Yes" / "No" makes people reread the question.
+- Errors that say how to fix it: "Enter a date after today" over "Invalid date".
+- Names people already use: "Notifications" over "Webhook config".
+- One word per concept, kept in a glossary. "Delete", "remove" and "archive" each mean something specific.
+- Room for translation: 30–40% for text expansion, whole sentences instead of fragments, and no idioms.
 
 ## 5. Accessibility as a system property
 
-The system is the cheapest place to fix accessibility: fix it once in a component and every screen inherits the fix. Treat WCAG 2.2 AA as the floor, and state in the docs what the system guarantees and what product teams still own.
+The system is the cheapest place to fix accessibility, because every screen inherits a fix made in the component. WCAG 2.2 AA is the floor. The docs state what the system guarantees and what product teams still own.
 
 | Layer | What the system guarantees |
 | --- | --- |
@@ -576,19 +562,19 @@ The system is the cheapest place to fix accessibility: fix it once in a componen
 | Forms | Labels programmatically tied to inputs, errors announced and linked with `aria-describedby`, required state exposed |
 | Text | Survives 200% zoom and 400% reflow (320px wide) without loss; respects user font size (use rem) |
 
-Product teams still own page structure and headings, landmark regions, alt text, meaningful link text, reading order, and correct use of the components.
+Product teams still own page structure and headings, landmark regions, alt text, meaningful link text, reading order, and using the components correctly.
 
-Test at three levels:
+Testing happens at three levels:
 
-1. **Automated:** axe in unit tests and Storybook, plus lint rules (`eslint-plugin-jsx-a11y`). It misses whole classes of issues (focus order, meaningful names, usable flows), so treat it as a floor.
-2. **Manual:** keyboard-only pass and a screen reader pass (VoiceOver + Safari, NVDA + Firefox or Chrome) on every new component.
+1. **Automated:** axe in unit tests and Storybook, plus lint rules (`eslint-plugin-jsx-a11y`). It misses whole classes of issues, like focus order, meaningful names and usable flows.
+2. **Manual:** a keyboard-only pass and a screen reader pass (VoiceOver + Safari, NVDA + Firefox or Chrome) on every new component.
 3. **People:** usability sessions with disabled users before major components or patterns ship.
 
-Publish an accessibility section on each component page: keyboard map, screen reader behavior, and known limitations.
+Each component page carries its own accessibility section, with a keyboard map, screen reader behavior and known limitations.
 
 ## 6. Internationalization and localization
 
-Build every component to work in any language and direction from day one, because retrofitting RTL and text expansion later means touching every component. Internationalization (i18n) is the system's job: components that flex. Localization (l10n) is the product's job: translated strings and local content.
+Retrofitting RTL and text expansion means touching every component, so it's far cheaper to build for any language and direction from the start. Internationalization (i18n) is the system's job: components that flex. Localization (l10n) is the product's: translated strings and local content.
 
 ### What the system owns
 
@@ -605,23 +591,21 @@ Build every component to work in any language and direction from day one, becaus
 
 ### Component rules
 
-- Every string a component renders comes in as a prop or slot: labels, aria-labels, "Close", "Show more", "3 of 10". No hard-coded English inside the system.
-- Strings that combine values ("Page 3 of 10") are full messages with placeholders, never concatenated fragments, since word order changes by language.
-- Set `dir` and `lang` at the root and let components read them; don't make teams pass a `rtl` prop.
-- Number inputs, date pickers and calendars take a locale: first day of week, digits (Arabic-Indic numerals), 12 vs. 24 hour.
-- Carousels, sliders, steppers and progress bars run in reading direction; keyboard arrows follow it too.
+Every string a component renders comes in as a prop or slot, including aria-labels, "Close", "Show more" and "3 of 10". Strings that combine values ("Page 3 of 10") are full messages with placeholders, since word order changes by language.
+
+`dir` and `lang` sit at the root and components read them from there, with no `rtl` prop to pass around. Number inputs, date pickers and calendars take a locale for first day of week, digits (Arabic-Indic numerals) and 12 vs. 24 hour. Carousels, sliders, steppers and progress bars run in reading direction, and so do their arrow keys.
 
 ### Testing
 
-1. **Pseudo-localization in CI:** run stories with accented, 40% longer strings (`[Ŝéţţîñĝš ţîţļé ~~~]`) to catch fixed widths and hard-coded text.
-2. **RTL story for every component:** a Storybook toolbar toggle for `dir="rtl"`, plus a visual regression snapshot in RTL.
-3. **Real-language spot checks:** at least one long language (German), one RTL (Arabic) and one CJK (Japanese) before a component is marked stable.
+1. **Pseudo-localization in CI:** stories run with accented, 40% longer strings (`[Ŝéţţîñĝš ţîţļé ~~~]`), which exposes fixed widths and hard-coded text.
+2. **An RTL story for every component:** a Storybook toolbar toggle for `dir="rtl"`, plus a visual regression snapshot.
+3. **Real-language spot checks:** one long language (German), one RTL (Arabic) and one CJK (Japanese) before a component is marked stable.
 
-In Figma, keep a page of pseudo-localized and RTL examples for each component, and use auto layout so frames grow with the text instead of clipping it.
+The Figma equivalent is a page of pseudo-localized and RTL examples per component, in auto layout.
 
 ## 7. Data visualization
 
-Charts need their own color, type and interaction rules: the UI palette was built for status and actions, not for telling eight data series apart. Define chart foundations once so every dashboard in the product reads as one system.
+Charts need their own color, type and interaction rules. The UI palette was built for status and actions, and it can't tell eight data series apart.
 
 ### Chart color palettes
 
@@ -633,7 +617,7 @@ Charts need their own color, type and interaction rules: the UI palette was buil
 | Status | Good / warning / bad thresholds on a chart | Reuse the system's status semantics, but tune them as chart tokens so they don't clash with series colors |
 | Emphasis | One series that matters against the rest | A strong color for the focus series, neutral gray for context |
 
-**Tokens:** keep chart colors in their own semantic group (`chart.categorical.1–8`, `chart.sequential.blue.100–900`, `chart.diverging.neg/neutral/pos`, `chart.gridline`, `chart.axis`, `chart.label`) with values for every mode. Dark mode needs its own tuned values, not inverted ones.
+**Tokens:** chart colors have their own semantic group (`chart.categorical.1–8`, `chart.sequential.blue.100–900`, `chart.diverging.neg/neutral/pos`, `chart.gridline`, `chart.axis`, `chart.label`) with values for every mode. Dark mode values are tuned separately.
 
 ### Choosing a chart
 
@@ -649,19 +633,16 @@ Charts need their own color, type and interaction rules: the UI palette was buil
 
 ### Accessible charts
 
-- Don't rely on color alone: add direct labels, patterns or shapes, and markers on lines.
-- Graphical elements meet 3:1 contrast against the background (WCAG 1.4.11); text labels meet 4.5:1.
-- Check the categorical palette for color-vision deficiency (protanopia, deuteranopia, tritanopia) with a simulator.
-- Every chart has a text alternative: a one-sentence summary of the takeaway, plus a data table view or download.
-- Tooltips work on keyboard focus, not only hover, and the chart can be navigated point by point.
-- Honor reduced motion: no animated draw-in.
+Accessible charts back up color with direct labels, patterns or shapes, and markers on lines. Graphical elements meet 3:1 contrast against the background (WCAG 1.4.11) and text labels meet 4.5:1. A simulator checks the categorical palette for color-vision deficiency (protanopia, deuteranopia, tritanopia).
+
+Every chart also has a text alternative: a one-sentence summary of the takeaway, plus a data table or download. Tooltips work on keyboard focus as well as hover, the chart can be navigated point by point, and reduced motion turns off the animated draw-in.
 
 ### What the system ships
 
 - **Chart tokens** and a palette validator in CI.
-- **A wrapper** around one charting library (Recharts, Visx, ECharts or Highcharts) that applies tokens, typography, gridlines, tooltips and the accessible table. Teams don't style the library directly.
-- **Stat tile, sparkline, meter and legend** components, plus empty, loading and error states for charts.
-- **Number formatting rules:** abbreviations (1.2K, 3.4M), decimals, units, and axis label density, using `Intl.NumberFormat` so they localize (section 6).
+- **A wrapper** around one charting library (Recharts, Visx, ECharts or Highcharts) that applies tokens, typography, gridlines, tooltips and the accessible table, so teams never style the library directly.
+- **Stat tile, sparkline, meter and legend** components, plus empty, loading and error states.
+- **Number formatting rules** for abbreviations (1.2K, 3.4M), decimals, units and axis label density, through `Intl.NumberFormat` so they localize (section 6).
 
 ---
 
@@ -4734,13 +4715,11 @@ These are the slots in the standard components (Component A–Z) and what each a
 
 # Component Testing
 
-A component is a contract, and tests are how you keep it. This tab covers what to test and who tests it: design checks that happen before any code exists, engineering tests that guard behavior and accessibility, visual regression, and lint rules that catch mistakes in the editor before a test ever runs. Tool names are current as of November 2026; the layers and the rules carry over to whatever replaces them.
+This tab covers design checks, engineering tests, visual regression and lint. Tool names are current as of November 2026.
 
 ## 1. The testing layers
 
-*[Diagram: testing layers · from lint in the editor to sign-off before release]*
-
-No single kind of test covers a component. Each layer catches a different class of bug at a different cost, and the cheap layers should catch as much as they can so the expensive ones stay small.
+Each layer catches a different class of bug at a different cost, and the cheap ones do as much as they can.
 
 | Layer | What it catches | Typical tools | Runs | Owned by |
 | --- | --- | --- | --- | --- |
@@ -4753,45 +4732,42 @@ No single kind of test covers a component. Each layer catches a different class 
 | **Parity review** | Drift between the Figma component and the coded one | Side-by-side review in Storybook and Figma | Before a component leaves `labs` | Designer and engineer together |
 | **Consumer checks** | Breakage in real products: CSS conflicts, bundler issues, API assumptions | Canary releases, smoke tests in the largest consuming apps | Before each release | System team, with consuming teams |
 
-Two rules keep the stack healthy. First, push every check as far left as it will go: a lint rule that blocks a raw hex value is cheaper than a visual diff that shows the wrong gray. Second, never let automation stand in for judgment. Automated accessibility checks find a minority of real issues, and a passing visual diff only means nothing changed, not that it was right to begin with.
+A lint rule that blocks a raw hex value is cheaper than a visual diff that shows the wrong gray. Automation has limits, though: accessibility checkers find a minority of real issues, and a passing visual diff only means nothing changed.
 
 ## 2. Design considerations
 
-Design testing starts before handoff. A component that ships with a missing state or a resizing bug was usually broken in Figma first.
+A component that ships with a missing state or a resizing bug was usually broken in Figma first.
 
 ### Test the spec, not just the screen
 
-Run every component through the states matrix (Components 1) and check each cell exists, in every mode the system supports:
+Every cell of the states matrix (Components 1) should exist in every mode the system supports.
 
-- **States:** every row of the matrix, including the ones that are easy to skip: focus-visible, loading, read-only, invalid, and disabled with a reason.
-- **Modes:** light, dark, high contrast if you support it, each density, each brand.
+- **States:** every row, including the easy ones to skip: focus-visible, loading, read-only, invalid, and disabled with a reason.
+- **Modes:** light, dark, high contrast if it's supported, each density, each brand.
 - **Direction:** an RTL version of anything with icons, chevrons or asymmetric padding.
 - **Content extremes:** a one-character label, a 60-character label, a label in German, no items, one item, a thousand items, a missing image, a name with no avatar.
 - **Size and zoom:** the smallest container the component claims to support, and how it reflows at 320px wide.
 
 ### Stress-test the Figma component
 
-Keep a stress-test page for each component in the library file. It holds instances with extreme content, every variant in every mode, and nested use inside its most common parents. Before publishing a change:
+A stress-test page in the library file holds extreme content, every variant in every mode, and nested use inside common parents. It shows whether a change is ready to publish:
 
-1. **Unbound values:** every fill, stroke, radius, spacing and type value is bound to a variable or style. Check designs or a lint plugin finds the rest.
-2. **Resizing:** stretch each instance and swap in long content. Auto layout should grow, wrap or truncate as the spec says, never clip or overlap.
-3. **Contrast:** check text and non-text contrast in every mode, including focus rings against every surface they can sit on.
-4. **Hit targets:** interactive parts are at least 24 by 24px, with spacing that meets WCAG 2.5.8.
-5. **Property parity:** component property names and values match the code props (`variant`, `size`, `disabled`), so Code Connect maps cleanly and designers and engineers say the same words.
-6. **Instance swaps and overrides:** slots accept the instances they should and reject the ones they shouldn't (preferred values set), and common overrides survive a library update.
+- **Unbound values:** every fill, stroke, radius, spacing and type value is bound to a variable or style. Check designs or a lint plugin finds the rest.
+- **Resizing:** stretched or filled with long content, auto layout grows, wraps or truncates as the spec says.
+- **Contrast:** text and non-text contrast hold in every mode, including focus rings on every surface.
+- **Hit targets:** interactive parts are at least 24 by 24px, with spacing that meets WCAG 2.5.8.
+- **Property parity:** property names and values match the code props (`variant`, `size`, `disabled`), so Code Connect maps cleanly.
+- **Instance swaps and overrides:** slots take the right instances through preferred values, and common overrides survive a library update.
 
 ### Usability-test the hard ones
 
-Most components don't need their own usability study. The ones that do are new interaction patterns and the components people misuse most: combobox, date picker, data table, multi-select, anything with drag and drop. Test them inside a realistic task ("find and assign the reviewer for this request"), not in isolation, using a prototype built from the real system so the behavior matches what ships. Watch for:
+Most components don't need their own study. New interaction patterns do, and so do the ones people misuse most: combobox, date picker, data table, multi-select, and anything with drag and drop. A realistic task in a prototype built from the real system works best ("find and assign the reviewer for this request").
 
-- Whether people recognize what the control is and what it will do before they use it.
-- Where they look for an action that the component hides (an overflow menu, a hover-only button).
-- Errors and recovery: what happens after a wrong selection, and whether they can undo it.
-- Keyboard and screen reader users, as participants and not only as a later audit.
+It shows whether people recognize the control, where they look for an action it hides, and whether they can recover from a wrong selection. Keyboard and screen reader users take part as participants.
 
 ### Review what was built
 
-The parity review (Design to Code 1) is the designer's test of the coded component. Walk the states matrix in Storybook, side by side with the Figma component, in every theme and in RTL. Log each mismatch as a bug against whichever side is wrong; sometimes the code is right and Figma is out of date.
+The parity review (Design to Code 1) is the designer's test of the coded component: the states matrix in Storybook, side by side with Figma, in every theme and in RTL. Sometimes the code is right and Figma is out of date.
 
 ### Design's definition of done
 
@@ -4808,26 +4784,22 @@ The parity review (Design to Code 1) is the designer's test of the coded compone
 
 ### Test the contract, not the implementation
 
-A component test should fail when a consumer would notice a change, and pass through any refactor a consumer wouldn't notice. Test the public contract:
+A good component test fails when a consumer would notice the change, and passes through any refactor they wouldn't.
 
 - **Rendering:** the right role, name and state for each prop combination.
-- **Behavior:** events fire with the documented arguments; keyboard interaction matches the APG pattern.
+- **Behavior:** events fire with the documented arguments, and keyboard interaction matches the APG pattern.
 - **State:** controlled (`value` + `onChange`) and uncontrolled (`defaultValue`) both work, and a controlled component never changes its own value.
-- **Pass-through:** refs forward to the documented element; `aria-*`, `data-*` and native attributes reach the DOM; `className` merges instead of replacing.
+- **Pass-through:** refs forward to the documented element, `aria-*`, `data-*` and native attributes reach the DOM, and `className` merges.
 - **Edge cases:** empty, loading, error, very long content, rapid repeated input.
-- **Server rendering:** the component renders without `window`, and hydrates without a mismatch.
+- **Server rendering:** the component renders without `window` and hydrates without a mismatch.
 
-Don't test:
-
-- **Styles through snapshots.** A DOM snapshot of class names fails on every refactor and catches nothing a visual test wouldn't catch better.
-- **Internals.** No assertions on internal state, private hooks or the number of renders.
-- **The headless library.** If the system builds on Base UI or React Aria, test your wiring and your additions, not their focus management.
+Snapshots of class names fail on every refactor, and so do assertions on internal state, private hooks or render counts. A system built on Base UI or React Aria only needs to test its own wiring and additions.
 
 ### Query the way people use it
 
-Testing Library's query order follows how people find things on a page. Use `getByRole` with a name first, then `getByLabelText`, then `getByText`. Reach for `getByTestId` only when nothing a user could perceive identifies the element. A test that can't find a button by its role and name has found an accessibility bug.
+Testing Library's query order follows how people find things on a page: `getByRole` with a name first, then `getByLabelText`, then `getByText`. `getByTestId` is for elements with nothing a user could perceive. A test that can't find a button by its role and name has found an accessibility bug.
 
-Use `user-event`, not `fireEvent`, so tests type, tab and click the way a person does, with the full sequence of events in between.
+`user-event` types, tabs and clicks with the full sequence of events a person would cause, which `fireEvent` doesn't.
 
 ```tsx
 import { render, screen } from '@testing-library/react';
@@ -4859,7 +4831,7 @@ test('has no axe violations when disabled', async () => {
 
 ### Stories as tests
 
-Every story is already a test case: it renders a known state. Storybook's Vitest addon runs each story in a real browser, and `play` functions add interactions and assertions to it. Write a story for each meaningful state, then add `play` to the ones with behavior.
+Every story already renders a known state. Storybook's Vitest addon runs each one in a real browser, and `play` functions add interactions and assertions to the ones with behavior.
 
 ```tsx
 import { expect, within } from 'storybook/test';
@@ -4879,7 +4851,7 @@ export const FiltersAsYouType: Story = {
 };
 ```
 
-Popups, menus and tooltips usually render in a portal outside the story's root, so query the document body for them, as above. Querying only `canvas` is the most common reason an overlay test can't find an element that's plainly on screen.
+Popups, menus and tooltips usually render in a portal outside the story's root, so the query goes to the document body, as above. Querying only `canvas` is the most common reason an overlay test can't find something that's plainly on screen.
 
 ### What to test by component type
 
@@ -4893,21 +4865,21 @@ Popups, menus and tooltips usually render in a portal outside the story's root, 
 
 ### Compound components
 
-Compound components (Component Composition 3) can be assembled wrong. Test the supported assemblies, and make the unsupported ones fail loudly: a part rendered outside its root should throw a clear development error ("`Tabs.Tab` must be inside `Tabs.Root`"), and a test should prove it does. Test the convenience wrapper and the composed version against the same expectations, so they can't drift.
+Compound components (Component Composition 3) can be assembled wrong. Their tests cover the supported assemblies and prove that the unsupported ones fail loudly, with a clear error like "`Tabs.Tab` must be inside `Tabs.Root`". A convenience wrapper runs against the same expectations as the composed version, so the two can't drift.
 
 ### Keep tests fast and deterministic
 
-Flaky tests teach people to ignore failures. Most flakiness in component tests comes from the same handful of sources:
+Flaky tests teach people to ignore failures, and most of the flakiness comes from the same few sources:
 
-- **Animation and transitions:** disable them in the test environment, or wait for the end state with `findBy*` instead of fixed timeouts.
-- **Time:** fake timers for debounce and delays; a fixed date for calendars and relative times.
-- **Fonts and layout:** for anything that measures text, use a real browser (Vitest browser mode, Storybook, Playwright), not jsdom, which has no layout.
-- **Shared state:** reset portals, scroll locks and global listeners between tests.
-- **Network:** mock async sources at the network layer (MSW) so stories and tests share the same fixtures.
+- **Animation and transitions,** which can be disabled in the test environment. `findBy*` waits for the end state more reliably than a fixed timeout.
+- **Time,** which calls for fake timers on debounce and delays, and a fixed date for calendars and relative times.
+- **Fonts and layout.** jsdom has no layout, so anything that measures text needs a real browser (Vitest browser mode, Storybook, Playwright).
+- **Shared state,** like portals, scroll locks and global listeners left over between tests.
+- **Network,** mocked at the network layer (MSW) so stories and tests share fixtures.
 
 ## 4. Accessibility testing
 
-Accessibility testing runs at three depths, and a component needs all three before it's stable.
+A stable component has been tested at three depths.
 
 | Depth | What it covers | How |
 | --- | --- | --- |
@@ -4915,50 +4887,40 @@ Accessibility testing runs at three depths, and a component needs all three befo
 | **Scripted** | Keyboard contract, focus order and focus return, `aria-expanded` and other state changes | Interaction tests and `play` functions that drive the component only with the keyboard |
 | **Manual** | What a person hears and experiences: announcement wording, live regions, reading order, zoom, forced colors | The accessibility review in Workflows and Playbooks 9 |
 
-Things worth automating that teams often leave to manual review:
+Some checks often left to manual review can be automated:
 
-- **Keyboard-only paths.** Write at least one interaction test per component that never uses the pointer.
-- **Forced colors and reduced motion.** Playwright can emulate both (`page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })`); snapshot the forced-colors version of anything with custom focus rings or borders drawn as backgrounds.
-- **Zoom and reflow.** Snapshot stories at a 320px viewport to catch content that's cut off or scrolls in two directions.
-- **Target size.** A small custom check that measures interactive elements in each story against 24 by 24px.
+- **Keyboard-only paths,** with at least one interaction test per component that never uses the pointer.
+- **Forced colors and reduced motion,** which Playwright can emulate (`page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })`). Custom focus rings and borders drawn as backgrounds are the ones to snapshot.
+- **Zoom and reflow,** with stories at a 320px viewport to catch content that's cut off or scrolls in two directions.
+- **Target size,** with a small custom check that measures interactive elements against 24 by 24px.
 
-What only people can judge: whether the announcement makes sense ("12 results" vs. "list, 12 items"), whether the focus order matches the visual order in a real layout, and whether the component is usable, not just valid. Keep the manual screen reader matrix small and fixed (VoiceOver with Safari, NVDA with Chrome or Firefox, plus TalkBack or iOS VoiceOver for mobile components) so it actually gets run.
+Only people can judge whether an announcement makes sense ("12 results" vs. "list, 12 items"), whether focus order matches the visual order in a real layout, and whether a valid component is also usable. The manual screen reader matrix gets run when it's small and fixed: VoiceOver with Safari, NVDA with Chrome or Firefox, plus TalkBack or iOS VoiceOver for mobile components.
 
 ## 5. Visual regression testing
 
-Visual regression compares screenshots of each story against an approved baseline and flags what changed. It's the only layer that sees what users see, and the one most likely to drown a team in noise.
+Visual regression compares screenshots with an approved baseline. It's the only layer that sees what users see, and the one most likely to drown a team in noise.
 
 ### What to capture
 
-- Every story, in every theme, in LTR and RTL. Add density and brand only where they change layout.
-- Interaction states that matter visually: hover, focus-visible, open. Set them from a `play` function or with pseudo-state parameters, not by hand.
-- One or two viewport widths for components that respond to their container.
-- A pseudo-localized story per component (Foundations 6).
+The base set is every story, in every theme, in LTR and RTL, plus a pseudo-localized story per component (Foundations 6). Density and brand matter only where they change layout. Hover, focus-visible and open states are set from a `play` function or pseudo-state parameters, and components that respond to their container get one or two viewport widths.
 
-Multiply stories by modes before turning everything on. Two themes, two directions and two widths turn 400 stories into 3,200 snapshots per run. Snapshot only changed stories on pull requests (Chromatic's TurboSnap does this from the dependency graph) and run the full set on `main`.
+The numbers multiply quickly. Two themes, two directions and two widths turn 400 stories into 3,200 snapshots per run. Most teams snapshot only changed stories on pull requests (Chromatic's TurboSnap does this from the dependency graph) and run the full set on `main`.
 
 ### Make snapshots stable
 
-- Run in one browser version and one OS image; self-hosted Playwright suites should use the official Docker image so local and CI renders match.
-- Load fonts before capture and wait for them (`document.fonts.ready`).
-- Disable animations and carets; freeze time; use fixed images and data.
-- Avoid pixel thresholds as a fix for flakiness. A threshold loose enough to hide anti-aliasing noise also hides a 1px border change.
+Stable snapshots come from one browser version and one OS image. Self-hosted Playwright suites can use the official Docker image so local and CI renders match. Fonts load before capture (`document.fonts.ready`), animations and carets are off, time is frozen, and images and data are fixed.
+
+A looser pixel threshold looks like a fix for flakiness, but one loose enough to hide anti-aliasing noise also hides a 1px border change.
 
 ### Reviewing diffs
 
-A visual diff is a question, not an answer: "this changed, was it meant to?" Treat the review like code review.
-
-- **Intended changes** are approved by a designer when they change how a component looks, and by an engineer otherwise.
-- **Unintended changes** block the pull request.
-- **Token changes** touch many components at once. Review them as a batch, against the token diff, with the designer who proposed the change.
+A visual diff asks whether a change was meant to happen. Intended changes are approved by a designer when they affect how a component looks, and by an engineer otherwise. Unintended ones block the pull request. Token changes touch many components at once, so they're reviewed as a batch against the token diff, with the designer who proposed the change.
 
 ## 6. Lint testing
 
-Lint rules are the cheapest tests a system has. They run in the editor as people type, they explain themselves in the error message, and many fix themselves. Most of the rules a system cares about (tokens only, system components only, no deprecated APIs) are enforced by lint long before any test runs (Governance 9).
+Lint rules are the cheapest tests a system has. They run as people type, explain themselves in the error message, and often fix themselves (Governance 9).
 
 ### Two kinds of lint
-
-A design system needs lint in two places, with different rules and different audiences.
 
 | | Lint inside the system | Lint the system ships |
 | --- | --- | --- |
@@ -5027,7 +4989,7 @@ The token files are ignored because they're the one place raw values belong.
 
 ### Writing a custom rule
 
-A custom ESLint rule is a short function over the syntax tree. Keep each rule to one job, and write the message so it tells people what to use instead.
+A custom ESLint rule is a short function over the syntax tree. The good ones do one job, with a message that names what to use instead.
 
 ```js
 // packages/eslint-plugin/rules/no-raw-color.js
@@ -5055,7 +5017,7 @@ export default {
 
 ### Testing the lint rules
 
-Lint rules are code, and a rule with no tests either misses what it's meant to catch or flags code it shouldn't. Every custom rule gets a test file with valid and invalid cases. Collect the invalid cases from real code the rule was written to stop, and the valid cases from the near misses that shouldn't be flagged.
+Lint rules are code too. Without tests, a rule either misses what it's meant to catch or flags code it shouldn't. The best invalid cases come from the real code the rule was written to stop, and the best valid ones are near misses.
 
 ```js
 // packages/eslint-plugin/rules/no-raw-color.test.js
@@ -5077,19 +5039,19 @@ new RuleTester({
 });
 ```
 
-`RuleTester` uses the test runner's `describe` and `it`, so run it under Vitest with `globals: true` or assign them to `RuleTester` first. Stylelint configs are tested the same way: run the config against fixture files that should pass and fail, and assert on the warnings. When a rule ships an autofix, add an `output` to each invalid case so the fix itself is tested.
+`RuleTester` uses the test runner's `describe` and `it`, so under Vitest it needs `globals: true`, or the two assigned to `RuleTester` first. Stylelint configs are tested by running them against fixture files that should pass and fail. A rule with an autofix has an `output` on each invalid case, so the fix is tested as well.
 
-Also test the shipped configs as a whole. A fixture project that installs `@acme/eslint-plugin` and lints a known file catches broken exports, peer dependency problems and rules that crash on syntax the unit tests didn't cover.
+The shipped config needs a test of its own. A fixture project that installs `@acme/eslint-plugin` and lints a known file catches broken exports, peer dependency problems and rules that crash on unexpected syntax.
 
 ### Rolling out a new rule
 
-1. **Measure first.** Run the rule across the main consuming repos and count violations before anyone sees it.
-2. **Ship at warn**, with a message that names the fix and links to the docs.
-3. **Suppress the existing violations** (ESLint bulk suppressions, or a baseline file) so the rule blocks new violations without forcing a cleanup of old ones on day one. Track the suppression count on the health dashboard.
+1. **Measure.** The rule runs across the main consuming repos, and violations are counted before anyone sees it.
+2. **Ship at warn,** with a message that names the fix and links to the docs.
+3. **Suppress existing violations** (ESLint bulk suppressions, or a baseline file), so only new ones are blocked. The suppression count goes on the health dashboard.
 4. **Provide a codemod** when the fix is mechanical.
-5. **Promote to error** once most teams comply (Governance 9). Never promote a rule that a large share of code still breaks; people will turn it off.
+5. **Promote to error** once most teams comply (Governance 9). People turn off a rule that much of the code still breaks.
 
-Agents follow lint too. Coding agents that run the linter after each change fix most violations without being told, so a good rule set is also some of the most effective agent guidance a system has (Agentic Design Systems 4).
+Coding agents that run the linter after each change fix most violations without being told, which makes a good rule set some of the most effective agent guidance a system has (Agentic Design Systems 4).
 
 ## 7. Testing in CI and release
 
@@ -5102,9 +5064,9 @@ Agents follow lint too. Coding agents that run the linter after each change fix 
 | **Release candidate** | Canary build installed in the largest consuming apps; their smoke tests and visual tests run against it | Publishing |
 | **Nightly or weekly** | Cross-browser runs (Chromium, Firefox, WebKit), full accessibility scan of the docs site, consumer lint report | Nothing; results go to the health dashboard |
 
-Keep the pull request checks under about ten minutes. When they grow past that, run only what the change touches (affected packages, changed stories) and move the rest to `main`.
+Pull request checks work best under about ten minutes. Past that, they can cover only what the change touches (affected packages, changed stories), with the rest on `main`.
 
-Consumer testing finds what the system's own tests can't: CSS order conflicts, bundler differences, and products that relied on behavior nobody documented. Test a release candidate in at least the two or three products with the most usage before publishing a minor, and in every product that opted in before a major.
+Consumer testing finds CSS order conflicts, bundler differences, and products relying on behavior nobody documented. A minor gets tried in the two or three products with the most usage, and a major in every product that opted in.
 
 ## 8. Who tests what
 
@@ -5152,19 +5114,19 @@ Consumer testing finds what the system's own tests can't: CSS order conflicts, b
 
 # Design to Code
 
-How design and code stay one system: a single source of truth for each decision, a Figma library built the way code is built, and documentation that serves both people and agents. System Architectures nests under this tab and shows how tokens, packages, Figma and docs fit together.
+This tab covers one source of truth for each decision, a Figma library built the way code is built, and documentation for people and agents. System Architectures shows how tokens, packages, Figma and docs fit together.
 
 ## 1. Design–code parity
 
-The system has one source of truth for each kind of decision, and every other surface is generated from it or checked against it. Tokens usually live in code (a JSON repo) and sync to Figma; components live in code and are mirrored in Figma.
+Each kind of decision has one source, and every other surface is generated from it or checked against it. Tokens usually live in code (a JSON repo) and sync to Figma. Components live in code and are mirrored in Figma.
 
 ### Figma library structure
 
-- **Separate libraries by layer:** Foundations (variables and styles), Core components, Icons, and Patterns/templates. Products consume them; they don't edit them.
-- **Variables map 1:1 to tokens.** Same names, same tiers. Hide the primitive collection from publishing and give the semantic collection modes (light, dark, brand). Scope variables so a spacing token can't be applied as a fill.
-- **Component properties mirror code props.** If code has `variant`, `size`, `disabled` and an `icon` slot, Figma has the same variant properties, a boolean, and an instance-swap property, with the same names and values.
-- **Auto layout everywhere,** with padding and gap bound to spacing variables, so resizing behaves like the coded component.
-- **Describe each component in Figma** with a link to its docs page and code.
+Libraries split by layer into Foundations (variables and styles), Core components, Icons, and Patterns/templates. Products consume them without editing them.
+
+Variables map 1:1 to tokens, with the same names and tiers. The primitive collection is hidden from publishing, the semantic collection carries the modes (light, dark, brand), and scoping keeps a spacing token from being applied as a fill.
+
+Component properties mirror code props. If code has `variant`, `size`, `disabled` and an `icon` slot, Figma has variant properties, a boolean and an instance-swap property with the same names and values. Auto layout, with padding and gap bound to spacing variables, makes resizing behave like the coded component. Each component's description links to its docs page and code.
 
 ### Keeping them in sync
 
@@ -5177,11 +5139,11 @@ The system has one source of truth for each kind of decision, and every other su
 | Detach and override tracking (Figma library analytics) | Teams forking components without telling you |
 | One release note covering both Figma and code | "It's in Figma but not shipped" confusion |
 
-Ship design and code together: a component isn't released until it exists in both, with matching API, states and docs. If one has to lead, let code lead and mark the Figma component "beta".
+A component is released when it exists in both design and code, with matching API, states and docs. When one has to lead, it's usually code, with the Figma component marked "beta".
 
 ## 2. Building the system in Figma
 
-Build a Figma system the way code is built: tokens as variables first, then components that only read those variables, split across a few libraries that publish independently. Make every name match code. Figma's 2025–2026 releases (slots, DTCG import/export, extended collections, Check designs, Code Connect UI, the MCP server) bring Figma much closer to how code works. The facts below come from Figma's docs as of October 2026.
+A Figma system holds together when it's built like code: tokens as variables first, then components that read only those variables. The 2025–2026 releases (slots, DTCG import/export, extended collections, Check designs, Code Connect UI, the MCP server) brought Figma much closer to that. The facts below come from Figma's docs as of October 2026.
 
 ### What changed in 2025–2026
 
@@ -5216,28 +5178,29 @@ Source: [Figma plans and features](https://help.figma.com/hc/en-us/articles/3600
 
 ### Build order
 
-1. **Create the library files:** `[DS] Foundations`, `[DS] Icons`, `[DS] Components`, `[DS] Patterns`. Components subscribe to Foundations; Patterns subscribe to Components.
+1. **Library files:** `[DS] Foundations`, `[DS] Icons`, `[DS] Components`, `[DS] Patterns`. Components subscribe to Foundations, and Patterns to Components.
 2. **Primitives collection** (`_Primitives`, one mode): color ramps, spacing scale, radii, type sizes. The `_` prefix hides it from publishing.
-3. **Semantic collections:** `Color` with Light / Dark / High-contrast modes; `Spacing` and `Radius`; `Typography` with modes for density or breakpoints if you need them. Every value aliases a primitive.
-4. **Scope every variable** (e.g. `bg/*` to frame and shape fill only) and set code syntax for Web, iOS and Android.
-5. **Text and effect styles** whose properties are bound to typography and color variables.
-6. **Multi-brand (Enterprise only):** extend the semantic collection once per brand and override only the values that differ.
+3. **Semantic collections:** `Color` with Light / Dark / High-contrast modes, `Spacing`, `Radius`, and `Typography` with modes for density or breakpoints if needed. Every value aliases a primitive.
+4. **Scopes and code syntax:** every variable is scoped (e.g. `bg/*` to frame and shape fill only), with code syntax for Web, iOS and Android.
+5. **Text and effect styles,** bound to typography and color variables.
+6. **Multi-brand (Enterprise only):** the semantic collection is extended once per brand, overriding only the values that differ.
 7. **Icons library:** one component per icon, one frame size, color bound to a semantic variable.
 8. **Base components** (`_Base/Button`) that hold shared structure and aren't published.
-9. **Public components:** variants and properties that mirror code props, auto layout everywhere, slots for content areas, a description and doc link on each.
-10. **Document in the file:** cover, changelog, usage notes, a Deprecated page.
-11. **Publish** with release notes, and have a few pilot files accept the update.
-12. **Connect to code:** Code Connect mappings, the MCP server, and library guidelines for the Figma agent.
-13. **Govern:** run Check designs, review analytics monthly, route changes through branches.
+9. **Public components:** variants and properties that mirror code props, auto layout, slots for content areas, a description and doc link on each.
+10. **In-file docs:** cover, changelog, usage notes, a Deprecated page.
+11. **Publishing,** with release notes and a few pilot files to accept the update.
+12. **The link to code:** Code Connect mappings, the MCP server, and library guidelines for the Figma agent.
+13. **Upkeep:** Check designs, a monthly look at analytics, and branches for changes.
 
 ### File and library architecture
 
-- **Split by layer** so publishes stay small and product files enable only what they need: Foundations (variables, styles), Icons, Components, Patterns/templates.
-- **Org vs. team libraries:** on Organization and Enterprise, admins enable core libraries for everyone; keep product-specific kits as team libraries.
-- **Pages inside a library file:** Cover · Changelog · Getting started · Foundations · one page per component · Base (private) · Deprecated. Each component page shows the component set, a property table, do/don't examples and accessibility annotations.
-- **File names** carry no version numbers: `[DS] Components – Web`. Versions live in the changelog page and publish notes.
-- **[Branching](https://help.figma.com/hc/en-us/articles/360063144053-Guide-to-branching)** (Organization and up): libraries publish only from main, so merge first. Merges are all-or-nothing, comments don't carry across, and Figma checkpoints main before each merge.
-- **Publishing:** every publish asks for a description. Write it as release notes: what changed, whether it breaks anything, what subscribers must do. Subscribers compare old and new before accepting.
+On Organization and Enterprise, admins enable core libraries for everyone, and product-specific kits stay as team libraries.
+
+Inside a library file, the usual pages are Cover · Changelog · Getting started · Foundations · one page per component · Base (private) · Deprecated. A component page shows the component set, a property table, do/don't examples and accessibility annotations. File names carry no version number (`[DS] Components – Web`), because versions live in the changelog and publish notes.
+
+[Branching](https://help.figma.com/hc/en-us/articles/360063144053-Guide-to-branching) is available on Organization and up. Libraries publish only from main, so branches merge first. Merges are all-or-nothing, comments don't carry across, and Figma checkpoints main before each one.
+
+Publish descriptions work like release notes: what changed, whether it breaks anything, and what subscribers need to do.
 
 ### Variables
 
@@ -5248,21 +5211,19 @@ Source: [Figma plans and features](https://help.figma.com/hc/en-us/articles/3600
 | String | Text content, font family, font weight/style |
 | Boolean | Layer visibility; can also drive variant properties |
 
-- **Two layers are usually enough:** primitives (hidden, one mode) and semantics (with modes). Add component-level variables only when a semantic token can't express the difference. Figma's own [token architecture guide](https://www.figma.com/resource-library/design-token-architecture/) says the same.
-- **Alias semantic to primitive,** never semantic to semantic, because chains get hard to maintain.
-- **Scope everything.** Color scopes: frame fill, shape fill, text fill, stroke, effects. Number scopes: gap/padding, radius, font properties, opacity, size, stroke. Scoping cleans up the pickers and improves Check designs suggestions.
-- **Code syntax:** up to three names per variable (Web, iOS, Android), shown in Dev Mode snippets.
-- **Hide from publishing** per variable, or prefix the collection with `_` or `.`.
+Two layers are usually enough: hidden primitives with one mode, and semantics with several. Component-level variables are for differences a semantic token can't express. Figma's own [token architecture guide](https://www.figma.com/resource-library/design-token-architecture/) says the same. Semantics alias primitives directly, because chains of semantic aliases get hard to maintain.
 
-**Extended collections (Enterprise).** Each brand's child collection inherits names, modes, scopes and order from the parent and can only override values; you can't add variables or modes in a child. Overriding a color's value or its opacity locks both. To migrate: export each brand's mode as JSON, extend the parent, import the JSON into the child, on the main branch. Subscribers must re-apply modes after updating.
+Scoping cleans up the pickers and improves Check designs suggestions. Color scopes are frame fill, shape fill, text fill, stroke and effects. Number scopes are gap/padding, radius, font properties, opacity, size and stroke. Each variable also takes up to three code names (Web, iOS, Android), shown in Dev Mode snippets. Variables can be hidden from publishing one at a time, or by prefixing the collection with `_` or `.`.
 
-**Import and export (DTCG JSON).** Right-click a mode → Export mode, or a collection → Export modes. Import by dropping JSON files into a new collection (each file becomes a mode) or with Import mode on an existing one. Supported: color, dimension (px), font family, duration (s), number, boolean, string. Nested groups become `/` paths.
+**Extended collections (Enterprise).** Each brand's child collection inherits names, modes, scopes and order from the parent and can only override values. A child can't add variables or modes, and overriding a color's value or its opacity locks both. Migration happens on the main branch: each brand's mode is exported as JSON, the parent is extended, and the JSON is imported into the child. Subscribers have to re-apply modes after updating.
 
-**APIs and Tokens Studio.** The Plugin API reads and writes variables on any plan; the Variables REST API is Enterprise only. Default to native variables now. Keep Tokens Studio or a Git sync if tokens must live in Git as the source of truth, or if you need computed or composite tokens that variables can't hold (the available comparisons date from 2024, so check them against your needs).
+**Import and export (DTCG JSON).** Export is on the right-click menu, as Export mode on a mode or Export modes on a collection. JSON files dropped into a new collection each become a mode, and Import mode works on an existing one. Supported types are color, dimension (px), font family, duration (s), number, boolean and string. Nested groups become `/` paths.
+
+**APIs and Tokens Studio.** The Plugin API reads and writes variables on any plan, and the Variables REST API is Enterprise only. Native variables are the default now. Tokens Studio or a Git sync still makes sense when tokens must live in Git as the source of truth, or when computed or composite tokens don't fit in variables. The available comparisons date from 2024, so they're worth rechecking.
 
 ### Styles vs. variables
 
-Variables hold one value per mode; styles hold composite values and can be built from variables.
+Variables hold one value per mode. Styles hold composite values and can be built from variables.
 
 | Need | Use | How it connects |
 | --- | --- | --- |
@@ -5272,7 +5233,7 @@ Variables hold one value per mode; styles hold composite values and can be built
 | Gradients, multiple fills, image fills | Color style | Gradient stops accept color variables |
 | Layout grids (now "layout guides") | Grid style | Properties accept number variables |
 
-Keep solid colors as variables, not color styles: Check designs can bind to variables but can't swap color styles.
+Solid colors work better as variables than as color styles, because Check designs can bind to variables but can't swap color styles.
 
 ### Components
 
@@ -5284,44 +5245,43 @@ Keep solid colors as variables, not color styles: Check designs can bind to vari
 | Text | Editable labels | `label`, `children` as text |
 | Slot | Free-form content areas | `children` or named slots |
 
-- **Slots** replace the old "placeholder swap" hack. Convert a nested frame with Convert to slot (Cmd/Ctrl+Shift+S) or Wrap in new slot. Optional settings: preferred instances, Only allow preferred instances, min/max children (violations warn, they don't block). You can't bind a slot to the top-level layer or put component properties on layers inside a slot, and removing a slot property wipes instance content. Code Connect supports slots; MCP support was listed as coming soon. Figma has a [migration guide](https://help.figma.com/hc/en-us/articles/38607529833751-Migrate-a-library-to-using-slots); Component Slots 8 covers matching Figma slots to code.
-- **Nested instances:** expose a child's properties at the top level (Properties → Expose properties from → Nested instances), e.g. an Input's icon.
-- **Avoid variant explosion:** use variants only for real enums, and booleans and instance swaps for everything else.
-- **Auto layout everywhere:** hug and fill, wrap, min/max sizes, gap and padding bound to spacing variables. Use the grid flow for row-and-column layouts (spanning children must be set to fill).
-- **Base components** prefixed `_` or `.` (or Hide when publishing) hold shared structure consumers shouldn't insert.
-- **Name like code:** property names and values match the code exactly (`size = sm | md | lg`); layers are named by role (`Label`, `LeadingIcon`), never `Frame 42`. The MCP server and Figma's agent read these names.
-- **Interactive components:** wire hover, pressed and focus variants with While hovering, While pressing and On click so prototypes inherit them.
-- **Descriptions and doc links** on every component set: purpose, when not to use it, link to the docs. They show in Assets, Dev Mode and MCP context.
+**Slots** replace the old "placeholder swap" hack. A nested frame becomes one through Convert to slot (Cmd/Ctrl+Shift+S) or Wrap in new slot. Optional settings are preferred instances, Only allow preferred instances, and min/max children, where violations warn without blocking. A slot can't be bound to the top-level layer, layers inside one can't have component properties, and removing a slot property wipes instance content. Code Connect supports slots, and MCP support was listed as coming soon. Figma has a [migration guide](https://help.figma.com/hc/en-us/articles/38607529833751-Migrate-a-library-to-using-slots), and Component Slots 8 covers matching Figma slots to code.
+
+**Properties** stay manageable when variants are only for real enums, with booleans and instance swaps for the rest. A child's properties, like an Input's icon, can be exposed at the top level (Properties → Expose properties from → Nested instances). Names and values match the code exactly (`size = sm | md | lg`).
+
+**Layers** are named by role (`Label`, `LeadingIcon`). The MCP server and Figma's agent read those names, and `Frame 42` tells them nothing. Auto layout handles hug and fill, wrap, min/max sizes, and gap and padding bound to spacing variables. The grid flow suits row-and-column layouts, with spanning children set to fill.
+
+**Base components** hold shared structure that consumers shouldn't insert. They're prefixed `_` or `.`, or set to Hide when publishing. Hover, pressed and focus variants wired with While hovering, While pressing and On click carry into every prototype. A description and doc link on each component set gives its purpose and when not to use it, and shows in Assets, Dev Mode and MCP context.
 
 ### Accessibility in Figma
 
-- **Contrast:** Check designs flags failures and suggests WCAG AA or AAA replacements (Organization and up). On other plans use a contrast plugin.
-- **Focus is a real variant** (`state = focus`) using a tokenized focus ring, not an overlay layer.
-- **High contrast and reduced motion** are modes on the semantic collections.
-- **[Annotations](https://help.figma.com/hc/en-us/articles/20774752502935-Add-measurements-and-annotate-designs)** in Dev Mode have an Accessibility category. Use it on each component page for roles, labels, tab order and keyboard behavior. Creating annotations needs a Full seat; viewing needs Full or Dev.
+Check designs flags contrast failures and suggests WCAG AA or AAA replacements on Organization and up. Other plans need a contrast plugin. Focus is a real variant (`state = focus`) with a tokenized focus ring, and high contrast and reduced motion are modes on the semantic collections.
+
+Dev Mode [annotations](https://help.figma.com/hc/en-us/articles/20774752502935-Add-measurements-and-annotate-designs) have an Accessibility category, which suits roles, labels, tab order and keyboard behavior on each component page. Creating them needs a Full seat, and viewing needs Full or Dev.
 
 ### Handoff and code
 
-- **Dev Mode** (paid, Full or Dev seat): inspect with code-syntax variable names, Ready for dev statuses, annotations.
-- **Code Connect CLI:** lives in the repo. Template files (`.figma.ts`) are now the recommended format; the framework-specific parsers are no longer maintained. Publish with `npx figma connect publish`.
-- **Code Connect UI:** map components inside Figma, link GitHub or enter paths, one Figma component to many frameworks (React, SwiftUI, Compose), with per-mapping instructions for AI.
-- **Figma MCP server:** the remote server is recommended (the desktop one runs on `127.0.0.1:3845`). Its design-context tool defaults to React + Tailwind and returns your Code Connect components when mapped. The remote server works from a pasted link, not your current selection. Write-to-canvas needs the remote server and a Full seat.
-- **Library guidelines** (open beta): attach 3–8 markdown files (overview, components, anti-patterns) to a published library so Figma's agent follows your rules. Keep the total under 100 KB (cap 200 KB). See Figma's [guide to helping AI understand your system](https://help.figma.com/hc/en-us/articles/38978644498199-AI-workflows-collection-Best-practices-to-help-Figma-AI-understand-your-design-system).
-- **Check designs:** flags hard-coded color, type, radius and spacing, wrong or missing libraries, detached components and contrast. Runs on one page at a time, up to 25,000 layers, from the right-click menu, Ready for dev, or Actions.
+- **Dev Mode** (paid, Full or Dev seat): variable names in code syntax, Ready for dev statuses and annotations.
+- **Code Connect CLI:** lives in the repo and publishes with `npx figma connect publish`. Template files (`.figma.ts`) are now the recommended format, and the framework-specific parsers are no longer maintained.
+- **Code Connect UI:** maps components inside Figma, through GitHub or entered paths. One Figma component can map to many frameworks (React, SwiftUI, Compose), with instructions for AI on each mapping.
+- **Figma MCP server:** the remote server is recommended (the desktop one runs on `127.0.0.1:3845`). Its design-context tool defaults to React + Tailwind and returns mapped Code Connect components. The remote server works from a pasted link, with no access to the current selection. Write-to-canvas needs the remote server and a Full seat.
+- **Library guidelines** (open beta): 3–8 markdown files (overview, components, anti-patterns) attached to a published library, which Figma's agent follows. The recommended total is under 100 KB (cap 200 KB). Figma has a [guide to helping AI understand your system](https://help.figma.com/hc/en-us/articles/38978644498199-AI-workflows-collection-Best-practices-to-help-Figma-AI-understand-your-design-system).
+- **Check designs:** flags hard-coded color, type, radius and spacing, wrong or missing libraries, detached components and contrast. It runs on one page at a time, up to 25,000 layers, from the right-click menu, Ready for dev, or Actions.
 
 ### Governance and maintenance
 
-- **[Library analytics](https://help.figma.com/hc/en-us/articles/360039238353-View-and-explore-library-analytics)** (Organization and up): inserts and detaches for components, styles, variables and modes, over 30, 60 or 90 days or 12 months. Export CSV; the REST API is Enterprise only.
-- **Treat high-detach components as backlog.** The usual cause is a missing property or slot.
-- **Deprecate in four steps:**
-  1. Rename to `Deprecated/…` and point the description at the replacement.
-  2. Move it to the Deprecated page and say so in the release notes.
-  3. After a grace period, Hide when publishing, then publish.
-  4. Never delete something still in use; deleting detaches every instance.
-- **Move, don't copy:** use Figma's move-published-components flow between libraries so instances stay linked.
-- **Styles to variables migration:** create variables, bind them inside the existing styles so consumers don't break, then bind components directly. Use Check designs to find leftovers.
-- **Rebrands and splits:** use Swap library in the Libraries panel.
-- **Plugins people rely on** (not re-checked for this doc): Tokens Studio (Git sync, computed tokens), Variables Import/Export, Design Lint (linting on plans without Check designs), Stark and Able (accessibility).
+[Library analytics](https://help.figma.com/hc/en-us/articles/360039238353-View-and-explore-library-analytics) (Organization and up) show inserts and detaches for components, styles, variables and modes, over 30, 60 or 90 days or 12 months. They export as CSV, and the REST API is Enterprise only. High-detach components belong in the backlog, since the usual cause is a missing property or slot.
+
+Deprecation takes four steps:
+
+1. Rename to `Deprecated/…` and point the description at the replacement.
+2. Move it to the Deprecated page and say so in the release notes.
+3. After a grace period, set Hide when publishing, then publish.
+4. Never delete something still in use. Deleting detaches every instance.
+
+Components move between libraries through Figma's move-published-components flow, which keeps instances linked where copying wouldn't. Rebrands and splits use Swap library in the Libraries panel. For a move from styles to variables, the new variables are bound inside the existing styles first so consumers don't break, then to components directly, and Check designs finds the leftovers.
+
+Plugins people rely on (not re-checked for this doc) include Tokens Studio (Git sync, computed tokens), Variables Import/Export, Design Lint (linting on plans without Check designs), and Stark and Able (accessibility).
 
 ### Naming conventions
 
@@ -5335,72 +5295,48 @@ Keep solid colors as variables, not color styles: Check designs can bind to vari
 | Private items | `_` or `.` prefix | `_Base/Button`, `_Primitives` |
 | Deprecated items | `Deprecated/` prefix | `Deprecated/OldBanner` |
 
-**Do:**
-
-- Alias semantics to primitives and scope every variable
-- Set code syntax before handoff
-- Mirror code props one-to-one, with descriptions and doc links
-- Use slots for content areas
-- Use branches for big changes and release notes on every publish
-- Write library guidelines for the agent
-
-**Don't:**
-
-- Publish primitives to consumers
-- Chain semantic aliases
-- Make a variant for every boolean
-- Delete styles or components still in use
-- Leave layers named `Frame 42`
-- Plan around Enterprise-only features (extended collections, REST variables API) on Professional or Organization
+The common mistakes are publishing primitives to consumers, making a variant for every boolean, and planning around Enterprise-only features on other plans.
 
 ## 3. Documentation
 
-Teams use the system through its documentation. If a team has to ask in Slack how to use something, the docs have failed. Write for two readers: a person skimming for the right answer, and an AI agent that will read every word literally.
+If people have to ask in Slack how something works, the docs aren't doing their job. They have two readers now: a person skimming for the answer, and an AI agent reading every word literally.
 
 ### Every component page has
 
-1. **Summary sentence.** What it is and when to reach for it, in one line.
-2. **Live example** with the most common configuration, editable or copyable.
+1. **A summary sentence:** what it is and when to reach for it.
+2. **A live example** with the most common configuration, editable or copyable.
 3. **When to use / when not to use,** each pointing to the alternative ("For navigation, use Link, not Button").
-4. **Anatomy** with numbered parts that match the code and Figma names.
-5. **Variants and sizes,** shown side by side with guidance on choosing.
+4. **Anatomy,** with numbered parts that match the code and Figma names.
+5. **Variants and sizes,** side by side, with guidance on choosing.
 6. **States,** including error, loading and disabled.
-7. **Do / Don't pairs** with real UI, not abstract boxes. One rule per pair.
+7. **Do / Don't pairs** with real UI, one rule per pair.
 8. **Content guidelines:** label length, casing, tone.
 9. **Accessibility:** keyboard map, screen reader output, what the consumer must provide (e.g. an accessible name for icon-only buttons).
-10. **Props / API table,** generated from code types so it never drifts.
+10. **A props / API table,** generated from code types so it never drifts.
 11. **Related components and patterns.**
 12. **Status and changelog:** stable, beta, deprecated; version introduced; recent changes.
 
 ### Writing rules
 
-- Lead with the rule, then the reason: "Use one primary button per view. More than one dilutes the main action."
-- Name tokens and components exactly as they appear in code.
-- Prefer real product examples over lorem ipsum.
-- Keep foundations pages short and prescriptive. A color page lists roles and allowed pairings, not color theory.
-- Every page has an owner and a "last reviewed" date.
+Good guidance puts the rule first and the reason after: "Use one primary button per view. More than one dilutes the main action." Tokens and components appear exactly as they do in code, and examples come from real products. A color page lists roles and allowed pairings and leaves out the color theory. Every page has an owner and a "last reviewed" date.
 
 ### Tooling
 
-Common stacks: Storybook for live components (often with MDX docs), a docs platform such as zeroheight, Supernova or a custom site for guidelines, and Figma for design specs. Whatever the stack, make it searchable and link code, Figma and guidance from each page.
+Common stacks combine Storybook for live components (often with MDX docs), a docs platform such as zeroheight, Supernova or a custom site for guidelines, and Figma for design specs. Search matters in any of them, and so do links between code, Figma and guidance.
 
 ---
 
 # System Architectures
 
-How the parts of a design system fit together: where each decision lives, how it flows to every platform, and how the pieces are packaged and shipped. Pick the simplest architecture that covers your products; every extra layer is something to maintain.
+This tab covers where each decision lives, how it reaches every platform, and how the pieces ship. Every extra layer is something to maintain, so the simplest architecture that covers the products is usually the right one.
 
 ## 1. The whole system at a glance
 
-*[Diagram: system layers · 6 layers, 5 delivery channels]*
-
-Dependencies point down only: products use patterns and components, components use primitives and tokens, and nothing reaches past a layer to raw values. Every layer reaches people and agents through the same five channels, so each channel must stay in sync with the code.
+Dependencies point down. Products use patterns and components, components use primitives and tokens, and nothing reaches past a layer to raw values. Every layer reaches people and agents through the same few channels, and each one has to stay in sync with the code.
 
 ## 2. Token architecture and pipeline
 
-*[Diagram: token pipeline · 1 source, 5 outputs]*
-
-Tokens live once, as data, in version control. Every platform's values, the Figma variables and the docs tables are generated from that source, so a change is reviewed once and lands everywhere in the same release. Designers who change variables in Figma export them back as a pull request instead of editing the outputs.
+Tokens live once, as data, in version control. Platform values, Figma variables and docs tables are generated from that source, so a change is reviewed once and lands everywhere in the same release. Designers who change variables in Figma export them back as a pull request.
 
 ### File structure
 
@@ -5427,11 +5363,11 @@ build/
   checks/contrast.js    fails CI when a declared pairing drops below 4.5:1
 ```
 
-Pipeline rules: nobody edits outputs by hand; each token carries a `$description`; contrast and naming checks run in CI; generated files ship in their own package (e.g. `@acme/tokens`) so every distribution model can use them.
+Nobody edits the outputs by hand. Each token carries a `$description`, contrast and naming checks run in CI, and the generated files ship in their own package (e.g. `@acme/tokens`) that any distribution model can use.
 
 ## 3. Theming and multi-brand architecture
 
-Themes and brands are values, not code. Components read only semantic tokens, and a theme or brand swaps the values behind them. No part of a component should know which brand it's in.
+Themes and brands are values. Components read only semantic tokens, a theme or brand swaps the values behind them, and no component knows which brand it's in.
 
 ### Three axes, kept separate
 
@@ -5441,7 +5377,7 @@ Themes and brands are values, not code. Components read only semantic tokens, an
 | Brand | Product A, Product B, white-label customer | Brand layer between primitives and semantics; separate CSS file or `data-brand` attribute | Usually at build or app load |
 | Density | Compact, comfortable | Mode of spacing and size tokens; `data-density` | Sometimes, per user or per screen |
 
-The axes multiply (2 brands × 3 modes × 2 densities = 12 combinations), so test the combinations that ship, not just each axis alone.
+The axes multiply (2 brands × 3 modes × 2 densities = 12 combinations), so the combinations that ship need testing as well as each axis.
 
 ### Token layering for multi-brand
 
@@ -5461,13 +5397,11 @@ component/ (optional) button.primary.bg = {color.action.primary}
 | Elevation style, motion feel within limits | Accessibility guarantees (contrast floors, focus visibility) |
 | Density defaults | Semantic token names |
 
-Write this down. Without it, every brand request turns into a fork.
+Without this in writing, brand requests tend to turn into forks.
 
 ## 4. Code and package architecture
 
-*[Diagram: package dependencies · monorepo]*
-
-Split packages along the layers so each can version and ship on its own schedule and lower layers never import from higher ones. Tokens and icons have no dependencies; the component package wraps an external headless library so it can be swapped without breaking the public API.
+Packages split along the layers, so each can version and ship on its own schedule and lower ones never import from higher ones. Tokens and icons have no dependencies. The component package wraps an external headless library, which keeps it swappable without breaking the public API.
 
 ### Monorepo layout
 
@@ -5486,11 +5420,9 @@ apps/
 .changeset/      versioning
 ```
 
-Rules: one folder per component, holding code, styles, tests, stories and the Code Connect file; a public `index.ts` per package and nothing imported from internal paths; dependency direction enforced by lint; each package's `peerDependencies` kept minimal.
+Each component has one folder with its code, styles, tests, stories and Code Connect file. Each package has a public `index.ts`, nothing imports from internal paths, and lint enforces the dependency direction. `peerDependencies` stay minimal.
 
 ## 5. Distribution models compared
-
-How the system reaches products shapes everything else: how updates spread, how much consumers can customize, and how much drift you'll see.
 
 | Model | How it works | Updates | Customization | Drift | Best for |
 | --- | --- | --- | --- | --- | --- |
@@ -5501,11 +5433,11 @@ How the system reaches products shapes everything else: how updates spread, how 
 | CDN / hosted CSS | A stylesheet and scripts loaded at runtime | Instant for everyone | Low | Very low | Marketing sites, CMS-driven pages |
 | Monorepo source import | Products in the same repo import the system source directly | Immediate | Props and theming | Low, but every change hits everyone at once | One company, one repo |
 
-Whatever the model, tokens should be a separate package or file that every model can consume.
+In any model, tokens are a separate package or file that everything can consume.
 
 ## 6. Multi-platform architecture
 
-Share decisions across platforms, not code. Tokens, principles, content and accessibility requirements are shared; components are built natively on each platform with the same names and APIs where it makes sense.
+Platforms share decisions more easily than code. Tokens, principles, content and accessibility requirements are common to all of them, while components are built natively with the same names and APIs where that makes sense.
 
 | Layer | Shared across web, iOS, Android? | How |
 | --- | --- | --- |
@@ -5517,11 +5449,11 @@ Share decisions across platforms, not code. Tokens, principles, content and acce
 | Component code | No (unless cross-platform framework) | Native SwiftUI and Compose libraries, or React Native, or web views |
 | Docs | Yes, with platform tabs | One page per component with web, iOS and Android sections |
 
-Rules: platform teams join the same RFCs; a component isn't "done" until each target platform either ships it or documents why not; parity status per component is visible in the docs.
+Platform teams join the same RFCs. A component is done when each target platform ships it or documents why not, and the docs show parity per component.
 
 ## 7. Figma and documentation architecture
 
-Figma and the docs site mirror the code architecture so a designer, an engineer and an agent all find the same thing in the same place under the same name.
+Figma and the docs site mirror the code, so a designer, an engineer and an agent find the same thing in the same place under the same name.
 
 ### Figma
 
@@ -5534,7 +5466,7 @@ Figma and the docs site mirror the code architecture so a designer, an engineer 
 [Brand] Marketing      brand-only assets, separate from product UI
 ```
 
-Dependencies run one way: Patterns use Components, Components use Foundations and Icons. Product files enable only what they need. See Building the system in Figma, in the Design to Code tab, for the build details.
+Dependencies run one way here too. Patterns use Components, Components use Foundations and Icons, and product files enable only what they need. Design to Code 2 has the build details.
 
 ### Documentation site
 
@@ -5549,11 +5481,11 @@ Dependencies run one way: Patterns use Components, Components use Foundations an
 | Contributing | Process, templates, definition of done | Docs (hand-written) |
 | For agents | `llms.txt` or an agent index, rules file, MCP setup | Generated + hand-written (see the Agentic tab) |
 
-Generate everything that can drift (props, tokens, status) and hand-write everything that needs judgment.
+Anything that can drift (props, tokens, status) is better generated. Anything that needs judgment is better written by hand.
 
 ## 8. Reference stacks by team size
 
-Match the architecture to the team that has to maintain it. These are common 2026 combinations, not endorsements; swap any piece for its equivalent.
+These are common 2026 combinations, and any piece can be swapped for its equivalent.
 
 |  | Solo or tiny (1–2 people, 1 product) | Mid-size (3–8 people, 2–5 products) | Large (8+ people, many products or brands) |
 | --- | --- | --- | --- |
@@ -6157,13 +6089,11 @@ Once the owner decides, everyone ships it, including the people who disagreed. T
 
 # Workflows and Playbooks
 
-Repeatable, step-by-step procedures for the work a design system team does every week. Each playbook names the trigger, the steps in order, who owns each step, and what exists when it's done. Adapt the owners to your team model; keep the order.
+These are the procedures a design system team repeats most. Each one has a trigger, steps in order, and a clear finish. Owners vary by team model, but the order usually holds.
 
 ## 1. Component lifecycle
 
-*[Diagram: component lifecycle · 6 stages, 1 decision]*
-
-Every component carries one of these statuses in code, Figma and docs at all times. Beta means the API may still change; stable means it follows the support and breaking-change policy; deprecated means it works but warns, with a named replacement and a removal date.
+A component moves from proposed to beta, stable and eventually deprecated, with the same status in code, Figma and docs. Beta means the API may still change. Stable means it follows the support and breaking-change policy. Deprecated means it still works but warns, with a named replacement and a removal date.
 
 ## 2. New component, end to end
 
@@ -6190,29 +6120,29 @@ Every component carries one of these statuses in code, Figma and docs at all tim
 
 **Trigger:** a request to add, change or remove a token (a new brand color, a contrast fix, a spacing change). **Done when:** the change is live on every platform and in Figma, with consumers told.
 
-1. **Classify the change.** New token (minor), value change (minor, but a visual change), rename or removal (major). Decide whether it's primitive or semantic; most requests should be semantic.
-2. **Check impact.** Search code and Figma analytics for every use of the token. List affected components and products.
-3. **Check contrast and modes.** For color, verify every allowed pairing in every mode (light, dark, high contrast, each brand).
-4. **Edit the source.** Change the token JSON in the repo on a branch; never edit generated outputs or Figma by hand first.
-5. **Build outputs.** CI runs the pipeline (e.g. Style Dictionary) and produces CSS variables, iOS, Android and the Figma variable import.
-6. **Visual diff.** Run visual regression across components; review every changed snapshot.
-7. **Review.** The accountable owner approves (see the decision-rights matrix); brand approves brand colors; a11y approves contrast-sensitive changes.
+1. **Classify the change.** New token (minor), value change (minor, but visual), rename or removal (major). Most requests should be semantic, not primitive.
+2. **Check impact.** Search code and Figma analytics for every use, and list the affected components and products.
+3. **Check contrast and modes.** Verify every allowed color pairing in light, dark, high contrast and each brand.
+4. **Edit the source.** Change the token JSON on a branch, never the generated outputs or Figma first.
+5. **Build outputs.** CI runs the pipeline (e.g. Style Dictionary) for CSS variables, iOS, Android and the Figma variable import.
+6. **Visual diff.** Run visual regression across components and review every changed snapshot.
+7. **Review.** The accountable owner approves (see the decision-rights matrix), with brand on brand colors and a11y on contrast-sensitive changes.
 8. **Release code and Figma together.** Import into Figma variables on a branch, merge, and publish with the same version number.
-9. **Announce.** Release notes with before/after swatches; for renames, a codemod and the deprecation window.
+9. **Announce.** Release notes with before/after swatches, plus a codemod and deprecation window for renames.
 10. **Clean up.** When the window closes, remove the deprecated tokens and confirm nothing references them.
 
 ## 4. Design-to-code handoff
 
 **Trigger:** a product feature design is ready to build. **Done when:** shipped UI matches the design using system components, with differences agreed rather than discovered.
 
-1. **Design with the library only.** Every element is a system instance or a documented extension; run Check designs (or a lint plugin) for unbound values and detached instances.
-2. **Annotate what the system can't express.** Use Dev Mode annotations for interaction details, edge cases, content rules and accessibility (heading levels, focus order, labels).
+1. **Design with the library only.** Every element is a system instance or a documented extension. Check designs (or a lint plugin) finds unbound values and detached instances.
+2. **Annotate what the system can't express.** Interaction details, edge cases, content rules, heading levels, focus order and labels go in Dev Mode annotations.
 3. **Mark frames Ready for dev.** Only those frames are in scope.
-4. **Walkthrough (15–30 minutes).** Designer and engineer review states, responsive behavior and anything new. New patterns go to the system team as requests instead of being built as one-offs.
-5. **Build from Code Connect.** Engineers (or their agents via the Figma MCP server) get real component code and props, not generated CSS.
-6. **Fill gaps the right way.** If a component lacks a prop you need, request it, use a documented extension, or file an exception. Don't fork silently.
+4. **Walk through it (15–30 minutes).** Designer and engineer review states, responsive behavior and anything new. New patterns go to the system team as requests.
+5. **Build from Code Connect.** Engineers, or their agents through the Figma MCP server, get real component code and props.
+6. **Fill gaps the right way.** A missing prop becomes a request, a documented extension or an exception, never a silent fork.
 7. **Design QA.** Check the build against the frames in a preview environment, on real devices and with a keyboard. Log differences as bugs or agreed changes.
-8. **Close the loop.** Update the Figma file to match what shipped, and send any system gaps you hit to intake.
+8. **Close the loop.** Update Figma to match what shipped, and send system gaps to intake.
 
 ## 5. Release
 
@@ -6235,7 +6165,7 @@ Every component carries one of these statuses in code, Figma and docs at all tim
 **Trigger:** a component, prop or token is being replaced. **Done when:** usage reaches zero and the old API is removed in a major.
 
 1. **Measure usage** across all repos (import scans) and Figma (library analytics). List consumers by size.
-2. **Ship the replacement first,** stable and documented. Never deprecate into a gap.
+2. **Ship the replacement first,** stable and documented.
 3. **Announce** in a minor release: what's deprecated, the replacement, the removal date, and the migration guide.
 4. **Mark it everywhere:** `@deprecated` in types, a dev-only console warning (once per component), a lint rule at warn, "Deprecated/" in Figma with the replacement in the description, a banner on the docs page.
 5. **Automate the move:** a codemod for mechanical changes; in Figma, swap instances with the library swap tools.
@@ -6249,13 +6179,13 @@ Every component carries one of these statuses in code, Figma and docs at all tim
 **Trigger:** starting a system, before a major version, or yearly. **Done when:** you have a prioritized list of what to build, merge, fix and remove.
 
 1. **Scope it:** which products, platforms and flows. Pick the top 10–20 flows by traffic.
-2. **Screenshot and collect** every instance of each UI category (buttons, inputs, modals, tables, colors, type sizes) into a shared board, grouped by category. This is Brad Frost's interface inventory.
+2. **Screenshot and collect** every instance of each UI category (buttons, inputs, modals, tables, colors, type sizes) on a shared board. This is Brad Frost's interface inventory.
 3. **Scan the code:** count imports of system vs. local components, raw hex values, unique font sizes and spacing values.
 4. **Pull Figma analytics:** inserts, detaches and the most overridden components.
 5. **Run accessibility checks:** automated scans of key flows plus a keyboard pass.
 6. **Score each category** on inconsistency (number of variations), usage, and accessibility risk.
 7. **Decide per category:** adopt (system version exists, migrate), build (no system version), fix (system version has gaps), or retire.
-8. **Publish the findings** with the most striking examples ("27 button styles, 61 grays"). The findings are your best tool for buy-in.
+8. **Publish the findings** with the most striking examples ("27 button styles, 61 grays"). They're the best tool for buy-in.
 9. **Turn it into the roadmap** and re-run the counts each quarter to show progress.
 
 ## 8. Onboarding a product team
@@ -6271,7 +6201,7 @@ Every component carries one of these statuses in code, Figma and docs at all tim
 | 4 | Retro: what was missing, confusing or slow | Requests filed, docs fixed |
 | Ongoing | A named champion in the team joins the champions network | Champion |
 
-Hand the team a starter kit: a getting-started page, a page template in Figma, a starter repo or generator, the support channel, and a list of the 10 components that cover most screens.
+The starter kit has a getting-started page, a page template in Figma, a starter repo or generator, the support channel, and a list of the 10 components that cover most screens.
 
 ## 9. Accessibility review and regression hotfix
 
@@ -6297,9 +6227,9 @@ Hand the team a starter kit: a getting-started page, a page template in Figma, a
 
 ## 10. First 90 days
 
-**Trigger:** you're starting a system from nothing, or you've just inherited one (new job, reorg, the previous owner left). **Done when:** you have a charter people agreed to, one shipped win teams noticed, and a roadmap for the next two quarters.
+**Trigger:** a system starting from nothing, or one just inherited (new job, reorg, the previous owner left). **Done when:** there's a charter people agreed to, one shipped win teams noticed, and a roadmap for the next two quarters.
 
-The first 90 days decide whether the system is seen as a service or as a tax. Listen before you build, ship something small and visible early, and leave the big rewrite until you've earned trust.
+The first 90 days decide whether the system is seen as a service or a tax. They tend to go well with listening first, something small and visible shipped early, and the big rewrite left for later.
 
 | Phase | Weeks | Goal | Do | Output |
 | --- | --- | --- | --- | --- |
@@ -6309,17 +6239,15 @@ The first 90 days decide whether the system is seen as a service or as a tax. Li
 
 ### If you're inheriting a system
 
-- Don't announce a v2. Find out why the current one looks the way it does; most odd decisions had a reason.
-- Map who depends on what before changing anything: which apps pin which versions, which teams forked.
-- Fix trust first: stale docs, broken Figma links, unanswered requests. These fixes are cheap, and everyone notices them.
-- Keep the previous owner's contributors close. They become either your first champions or your loudest critics.
+Announcing a v2 early is the common mistake, since most odd decisions in the current system had a reason. A map of who depends on what comes first: which apps pin which versions, and which teams forked.
+
+Trust is the cheapest thing to fix. Stale docs, broken Figma links and unanswered requests are quick to repair, and everyone notices. The previous owner's contributors are worth keeping close, because they become either the first champions or the loudest critics.
 
 ### If you're starting from zero
 
-- Start with tokens and the 5–8 components every team rebuilds (Button, Input, Select, Checkbox, Dialog, Toast, Card, Table), not a full A–Z.
-- Pull them out of the best existing product code rather than designing from a blank file.
-- Pilot with one product team that ships often, then expand.
-- Write the contribution model on day one, even if you're the only contributor.
+A full A–Z can wait. Tokens and the components every team rebuilds (Button, Input, Select, Checkbox, Dialog, Toast, Card, Table) are enough to start, and the best existing product code is a better source than a blank file.
+
+One product team that ships often makes a good pilot. The contribution model belongs in writing from day one, even with a single contributor.
 
 ### Quick wins that work
 
@@ -6328,17 +6256,17 @@ The first 90 days decide whether the system is seen as a service or as a tax. Li
 - A searchable docs site or a working Figma library search.
 - A response-time promise on requests (for example, two business days) that you keep.
 
-Read next: Strategy and Leadership for the charter and roadmap, Governance for team models and decision rights, and Decision Frameworks section 10 for the organizational calls you'll face.
+Strategy and Leadership covers the charter and roadmap, Governance covers team models and decision rights, and Decision Frameworks section 10 covers the organizational calls.
 
 ---
 
 # Strategy and Leadership
 
-A design system is a product whose customers are product teams, and it needs the same things any product needs: a clear charter, a roadmap, funding, sponsors and proof of value. This tab is for the person accountable for the system as a program, not just its components.
+This tab is for the person accountable for the system as a program: its charter, roadmap, funding, sponsors and proof of value.
 
 ## 1. Vision, charter and scope
 
-Write a one-page charter before building anything big. It settles scope arguments in advance and gives sponsors something to sign.
+A one-page charter settles scope arguments in advance and gives sponsors something to sign.
 
 ```markdown
 # <System name> charter
@@ -6368,11 +6296,11 @@ Who is on the team; link to the decision-rights matrix.
 The executive who funds it and breaks ties.
 ```
 
-The usual scope traps are saying yes to every platform at once, owning product-specific components "just for now", and promising a full redesign alongside a system launch. Start narrow (one platform, the 10–15 components that cover most screens) and expand on evidence.
+Scope usually slips by saying yes to every platform at once, owning product-specific components "just for now", or promising a full redesign alongside the launch. A narrower start, with one platform and the 10–15 components that cover most screens, leaves room to expand on evidence.
 
 ## 2. Team structure and roles
 
-A system team is a small product team. In a small team one person can hold several of these roles, but none of the work can be skipped.
+A system team is a small product team. One person can hold several of these roles, but the work in each still has to happen.
 
 | Role | Owns | Typical first hire when |
 | --- | --- | --- |
@@ -6385,13 +6313,13 @@ A system team is a small product team. In a small team one person can hold sever
 | Developer experience / tooling engineer | Lint, codemods, CI, agent context, analytics | When migrations and enforcement become the bottleneck |
 | Platform engineers (iOS, Android) | Native libraries | When those platforms are in scope |
 
-Quoted ratios vary widely. A common heuristic is roughly one system team member per 10–20 product designers and engineers served. Treat it as a starting point for the conversation; your backlog age and SLA performance tell you more.
+Quoted ratios vary widely. A common one is roughly one system team member per 10–20 product designers and engineers served. Backlog age and SLA performance say more.
 
-Career paths need deliberate attention, because systems work is easy to under-recognize. Define what senior and staff impact look like here (influence across teams, adoption, quality outcomes) so people can grow without leaving the system.
+Systems work is easy to under-recognize, so senior and staff impact needs its own definition: influence across teams, adoption and quality.
 
 ## 3. Roadmapping
 
-A system roadmap balances four kinds of work. If any one gets zero capacity for a quarter, the system drifts: no new components and teams fork; no adoption work and nobody migrates; no debt work and quality erodes.
+A system roadmap balances four kinds of work, and the system drifts when any of them gets nothing for a quarter. Without new components, teams fork. Without adoption work, nobody migrates. Without debt work, quality erodes.
 
 | Bucket | Examples | Typical share of capacity |
 | --- | --- | --- |
@@ -6400,15 +6328,11 @@ A system roadmap balances four kinds of work. If any one gets zero capacity for 
 | Adoption and support | Office hours, migrations, onboarding, docs, agent context | 20–30% |
 | Quality and debt | Bugs, a11y fixes, test coverage, tooling, dependency upgrades | 15–25% |
 
-The shares are a starting point; shift them deliberately and say why.
-
 ### Practices
 
-- Roadmap by outcome. "Checkout and admin can ship forms without custom inputs by Q2" beats "Build DatePicker".
-- Tie items to consumers' roadmaps. Ask each top consumer for their next two quarters, and line system work up with what they'll build.
-- Publish a now / next / later view with confidence levels in the docs.
-- Reserve 10–15% of capacity for unplanned work so urgent requests don't break commitments.
-- Review the roadmap quarterly with the steering group, alongside the health scorecard.
+Outcomes make better roadmap items than components do. "Checkout and admin can ship forms without custom inputs by Q2" tells a product team more than "Build DatePicker". The top consumers' plans for the next two quarters are the best guide to what the system needs next.
+
+A public now / next / later view, with confidence levels, sets expectations. Holding back 10–15% of capacity keeps urgent requests from breaking commitments. The steering group reviews it quarterly alongside the health scorecard.
 
 ## 4. Funding and headcount
 
@@ -6425,19 +6349,19 @@ Most durable systems move to a central platform budget once three or more produc
 
 ### The business case
 
-Build it from your own numbers; borrowed industry stats persuade nobody.
+The numbers that persuade are a company's own. Borrowed industry stats rarely do.
 
-1. **Duplication cost:** from the audit, count duplicate implementations (e.g. 9 date pickers) × estimated build and maintenance hours each.
+1. **Duplication cost:** duplicate implementations from the audit (e.g. 9 date pickers) × estimated build and maintenance hours each.
 2. **Speed:** time to build a typical screen with and without the system, measured on a pilot.
-3. **Quality and risk:** accessibility defects found per release, the cost of an audit or legal exposure, how long a rebrand would take today.
-4. **Consistency:** user-facing evidence (support tickets, usability findings) caused by inconsistent UI.
-5. **The ask:** headcount, timeline, and what you'll report each quarter.
+3. **Quality and risk:** accessibility defects per release, the cost of an audit or legal exposure, how long a rebrand would take today.
+4. **Consistency:** support tickets and usability findings caused by inconsistent UI.
+5. **The ask:** headcount, timeline, and what gets reported each quarter.
 
-Present it as leverage: one fix, or one brand change, ships to every product.
+Together they make a case for leverage: one fix, or one brand change, ships to every product.
 
 ## 5. Stakeholders and influence
 
-The system team rarely has authority over the teams it serves, so it leads through influence: being useful, being visible, and making allies.
+System teams rarely have authority over the teams they serve. They lead by being useful and visible, and by having allies.
 
 | Stakeholder | What they care about | What to bring them |
 | --- | --- | --- |
@@ -6451,15 +6375,11 @@ The system team rarely has authority over the teams it serves, so it leads throu
 
 ### Habits that build influence
 
-- Build a champions network: one person per product team, with early access and a monthly call.
-- Run demo days with before/after screens built in hours instead of weeks.
-- When you say no, offer an alternative and give the reason.
-- Make other people look good: credit contributors and the teams that adopted first in every update.
-- Meet teams in their rituals. Join their planning and design reviews instead of asking them to come to yours.
+A champions network gives each product team one person with early access and a monthly call. Demo days show before and after screens built in hours instead of weeks. Every update credits contributors and early adopters. The system team shows up to other teams' planning and design reviews, and when the answer is no, it comes with a reason and an alternative.
 
 ## 6. Maturity assessment
 
-Use this to find where you are and what to work on next. The stages follow the shape of Sparkbox's [Design System Maturity Model](https://sparkbox.com/foundry/design_system_maturity_model); the checks are this guide's.
+The stages follow the shape of Sparkbox's [Design System Maturity Model](https://sparkbox.com/foundry/design_system_maturity_model), and the checks are this guide's.
 
 | Area | Stage 1: Building v1 | Stage 2: Growing adoption | Stage 3: Scaling | Stage 4: Healthy product |
 | --- | --- | --- | --- | --- |
@@ -6470,11 +6390,11 @@ Use this to find where you are and what to work on next. The stages follow the s
 | Team and funding | Side project | Dedicated people | Funded team with a lead and roadmap | Platform budget, career paths, PM |
 | Agents and tooling | None | Lint for raw values | Code Connect, MCP, agent docs | Agents in maintenance workflows with review gates; evals |
 
-Score each area, pick the one or two weakest that block the most, and make them next quarter's focus. Don't try to move every row at once.
+The one or two weakest areas that block the most make a good focus for the next quarter. Moving every row at once rarely works.
 
 ## 7. Reporting value
 
-Report quarterly in one page. Lead with outcomes in the business's language, then the evidence.
+A quarterly report fits on one page, with outcomes in the business's language first and the evidence after.
 
 ```markdown
 # <System> — Q<n> report
@@ -6504,11 +6424,11 @@ Top 3 outcomes we're committing to.
 Decisions or support needed from leadership.
 ```
 
-Keep the metrics stable from quarter to quarter so trends are visible, and pair every number with a real example.
+Metrics that stay the same each quarter show the trend, and a real example makes each number easier to believe.
 
 ## 8. Adoption and measuring success
 
-A system that isn't used doesn't exist. Measure adoption, quality and speed, and report them in terms leadership already cares about: time to ship, defects and consistency.
+Leadership already cares about time to ship, defects and consistency, so adoption is easiest to report in those terms.
 
 ### Metrics that matter
 
@@ -6523,38 +6443,29 @@ A system that isn't used doesn't exist. Measure adoption, quality and speed, and
 | Satisfaction | Designer and engineer satisfaction score; would-recommend | Quarterly survey (keep it to 5 questions) |
 | Freshness | Versions behind latest, per product | Dependency scans |
 
-A high detach rate shows where the system doesn't fit real needs. Interview the teams before blaming them.
+A high detach rate shows where the system doesn't fit real needs, and the teams detaching can usually explain why.
 
 ### Driving adoption
 
-- Make the right thing the easy thing: templates, starter kits, a CLI or copy-paste snippets, good defaults.
-- Embed early. Join kickoff and design review for new projects instead of auditing after launch.
-- Name champions in each product team who get early access and a voice in the roadmap.
-- Offer migration help for legacy screens: codemods, office hours, pairing.
-- Share wins where product teams used the system to ship faster.
+People adopt the system when it's the easy option: templates, starter kits, a CLI or copy-paste snippets, good defaults. Joining kickoff and design review on new projects does more than auditing after launch. Champions in each product team bring early feedback and a voice in the roadmap. Legacy screens move faster with codemods, office hours and pairing, and stories of teams that shipped faster help persuade the next one.
 
 ### Making the case to leadership
 
-- Frame it as leverage: one fix ships to every product.
-- Show the cost of the status quo: count duplicated buttons, modals or date pickers across products, and the hours each one took.
-- Show the risk: accessibility lawsuits and audits, rebrand cost, inconsistent experience across a suite.
-- Tie the roadmap to company goals (e.g. a dark mode for a key customer, a rebrand date, an accessibility commitment).
+Leadership tends to respond to the cost of the status quo: duplicated buttons, modals and date pickers across products, and the hours each took. Risk matters too, in accessibility lawsuits and audits, rebrand cost, and an inconsistent suite. The case is strongest when the roadmap ties to a company goal, like dark mode for a key customer, a rebrand date or an accessibility commitment.
 
 ---
 
 # Agentic Design Systems
 
-A design system now has two kinds of users: people, and AI agents that read the system and generate UI with it. This tab is written for two roles. Builders make the system legible and enforceable for agents, and use agents to maintain it. Consumers use agents to design and build product UI that stays inside the system.
+A design system now has two kinds of users: people, and the AI agents that read it and generate UI with it. This tab follows two roles. Builders make the system legible and enforceable for agents, and use agents to maintain it. Consumers use agents to design and build product UI that stays inside the system.
 
 ## 1. How agents use a design system
 
-*[Diagram: agent loop · 4 context sources, 1 check gate]*
-
-Builders own the left column and the checks: context the agent can retrieve, and gates it can run on itself. Consumers write the prompt, review the output, and log every mistake so the next round of rules and lint catches it.
+Builders own the context an agent can retrieve and the checks it can run on itself. Consumers write the prompt, review the output, and log mistakes so the next round of rules and lint catches them.
 
 ## 2. Current tools (October 2026)
 
-The plumbing has settled. Most mature public systems now ship an MCP server that agents query for components, tokens and guidance, often alongside skills (on-demand instruction packs) and a short rules file. Documentation lags behind: in zeroheight's 2026 survey, 48% of teams run an MCP server but only 17% rate their docs "very AI-ready" ([zeroheight](https://zeroheight.com/resources/state-of-ai-in-design-systems/)).
+The plumbing has settled. Most mature public systems ship an MCP server that agents query for components, tokens and guidance, often with skills (on-demand instruction packs) and a short rules file. Documentation lags behind: in zeroheight's 2026 survey, 48% of teams run an MCP server but only 17% rate their docs "very AI-ready" ([zeroheight](https://zeroheight.com/resources/state-of-ai-in-design-systems/)).
 
 | Tool | For builders | For consumers | Status |
 | --- | --- | --- | --- |
@@ -6582,11 +6493,11 @@ The plumbing has settled. Most mature public systems now ship an MCP server that
 - Documentation is where teams are most satisfied with AI (63%); design generation has a net satisfaction of −53.
 - 59% see AI-built UI bypassing the system, and 50% say it's causing real problems.
 
-zeroheight's own webinar pages quote different headline numbers, so treat these figures as directional.
+zeroheight's own webinar pages quote different headline numbers, so these figures are directional.
 
 ## 3. Builder: making a system agent-ready
 
-An agent-ready system lets an agent find the right component, use it with valid props and tokens, and check its own work, without a human pasting docs into the chat. Build each layer below on top of what you already have.
+In an agent-ready system, an agent can find the right component, use it with valid props and tokens, and check its own work, without someone pasting docs into the chat.
 
 | Layer | What to provide | Why it matters to agents |
 | --- | --- | --- |
@@ -6600,11 +6511,11 @@ An agent-ready system lets an agent find the right component, use it with valid 
 | Docs index | `llms.txt` plus a Markdown version of each docs page | Agents can find and read docs without scraping HTML |
 | Guardrails | Lint rules for raw values and banned imports; a11y tests runnable by the agent | Enforced at no token cost; agents fix their own errors |
 
-Retrieval works better than dumping everything into context. Atlassian built the same login screen with four kinds of context and found that a single DESIGN.md file used about 92% more tokens than its MCP server (7.21M vs 3.75M average), varied far more between runs, and led the agent to re-create components instead of importing them. Atlassian recommends MCP or skills for production work, paired with lint rules, and DESIGN.md for art direction and quick prototypes. They note the results aren't conclusive ([Atlassian](https://www.atlassian.com/blog/how-we-build/atlassians-design-md-is-here-what-we-learned-testing-portable-design-context-in-practice)).
+Retrieval works better than putting everything in context. Atlassian built the same login screen with four kinds of context. A single DESIGN.md file used about 92% more tokens than its MCP server (7.21M vs 3.75M average), varied far more between runs, and led the agent to re-create components instead of importing them. Atlassian recommends MCP or skills with lint rules for production work, and DESIGN.md for art direction and quick prototypes. They note the results aren't conclusive ([Atlassian](https://www.atlassian.com/blog/how-we-build/atlassians-design-md-is-here-what-we-learned-testing-portable-design-context-in-practice)).
 
 ## 4. Builder: writing guidance agents follow
 
-Agents follow written rules literally, so write fewer, sharper rules about the things they can't infer. For library and Make-kit guidelines, Figma recommends many small files linked from an overview, starting with color, spacing and radius because those affect output most ([Figma](https://help.figma.com/hc/en-us/articles/43602393097239-Write-design-system-guidelines-for-Make-kits)).
+Agents take written rules literally, so a few sharp rules about what they can't infer do more than a long list. For library and Make-kit guidelines, Figma recommends many small files linked from an overview, starting with color, spacing and radius because those affect output most ([Figma](https://help.figma.com/hc/en-us/articles/43602393097239-Write-design-system-guidelines-for-Make-kits)).
 
 ### Structure
 
@@ -6626,14 +6537,11 @@ guidelines/
 
 ### Writing rules
 
-- Be imperative and specific: "Use `Button variant=\"primary\"` at most once per view" beats "Use primary buttons sparingly".
-- Give a do, an avoid and a why for every rule that matters, with a code example of each.
-- Use decision trees for look-alikes: "Navigates? Link. Acts? Button. Sets a value from a list? Select."
-- Name exact tokens and props, never descriptions of them.
-- Cut generic design advice. Agents already know "use whitespace"; tell them what's unique to your system.
-- Keep entry files short. Claude Code's docs suggest keeping each rules file under about 200 lines and using path-scoped rules for specifics ([Claude Code](https://code.claude.com/docs/en/memory)).
-- Don't let files contradict or duplicate each other; agents can't resolve the conflict.
-- Grow anti-patterns.md from real output: every time an agent gets something wrong, add the case and the fix.
+The rules that work are specific. "Use `Button variant=\"primary\"` at most once per view" gets followed more often than "Use primary buttons sparingly". The important ones have a do, an avoid and a why, with code for each, and name exact tokens and props. Look-alikes suit a decision tree: "Navigates? Link. Acts? Button. Sets a value from a list? Select."
+
+Generic advice like "use whitespace" adds nothing, because agents already know it. Files that contradict or repeat each other cause trouble, because agents can't resolve the conflict. Entry files stay short. Claude Code's docs suggest under about 200 lines per rules file, with path-scoped rules for specifics ([Claude Code](https://code.claude.com/docs/en/memory)).
+
+anti-patterns.md grows from real output, one case and one fix each time an agent gets something wrong.
 
 ### Example entry file for a consuming repo
 
@@ -6652,7 +6560,7 @@ This app uses the Acme design system (@acme/react, @acme/tokens).
 
 ## 5. Builder: agents that maintain the system
 
-Agents are best at the high-volume, low-judgment work that eats a system team's week. Keep humans in charge of what belongs in the system, naming, visual quality and anything breaking.
+Agents are best at the high-volume, low-judgment work that eats a system team's week. What belongs in the system, naming, visual quality and anything breaking stay with people.
 
 | Task | What the agent does | Review gate |
 | --- | --- | --- |
@@ -6666,27 +6574,22 @@ Agents are best at the high-volume, low-judgment work that eats a system team's 
 | Specs for other platforms | Generates platform specs from one source (Uber uses skills to spec seven platforms) | Platform leads review |
 | Triage | Labels and de-duplicates incoming requests, drafts answers from docs | System team sends or edits |
 
-Prefer deterministic tools where they exist. Figma's AI-workflows guidance splits work between skills (judgment) and plugins or scripts (deterministic). For anything you can specify exactly, a lint rule or codemod is cheaper and more reliable than an agent.
+Where a rule can be specified exactly, a lint rule or codemod is cheaper and more reliable than an agent. Figma's AI-workflows guidance draws the same line, with skills for judgment and plugins or scripts for deterministic work.
 
 ## 6. Consumer: building product UI with agents
-
-The goal is product UI that an agent builds faster and that a reviewer can't tell apart from careful, hand-built system work.
 
 ### Setup (once per repo)
 
 1. Install the system packages and its lint plugin.
-2. Connect the system's MCP server (or skill) and the Figma MCP server to your agent.
-3. Add the entry rules file (see section 4) naming the system, its MCP, and the checks to run.
+2. Connect the system's MCP server (or skill) and the Figma MCP server to the agent.
+3. Add the entry rules file (section 4) naming the system, its MCP and the checks to run.
 4. Make the checks runnable by the agent: `lint`, `typecheck`, `test:a11y`, Storybook tests.
 
 ### Prompting
 
-- Start from the system, not a blank page: "Build the billing settings page using Acme components. Look up Field, Select and Switch first."
-- Give the design source: a Figma frame link, or a description that names components and states.
-- Name the states: loading, empty, error, disabled, long content, mobile.
-- Work in small steps: one component or section at a time, reviewed before the next.
-- Tell it what not to do: "Don't add new components; if something is missing, list it."
-- Ask for a self-check: "Run lint and a11y tests and fix every issue before you finish."
+Prompts that start from the system get better results than a blank page: "Build the billing settings page using Acme components. Look up Field, Select and Switch first." A Figma frame link, or a description that names components, gives the agent a design to follow. States have to be named too: loading, empty, error, disabled, long content, mobile.
+
+Small steps are easier to review, one component or section at a time. Limits help ("Don't add new components; if something is missing, list it."), and so does a self-check at the end ("Run lint and a11y tests and fix every issue before you finish.").
 
 ### Review what agents get wrong most
 
@@ -6704,17 +6607,15 @@ The goal is product UI that an agent builds faster and that a reviewer can't tel
 
 ### Figma → code
 
-1. Design with library components only, with variables bound and layers named.
-2. Paste the frame link into an agent connected to the Figma MCP server. It calls the design-context tool, which returns structure, variables and any Code Connect snippets.
-3. Pair it with the system's own MCP so the agent can check props and guidance.
-4. Start narrow (one card or section) and expand once the output is right.
-5. Without Code Connect, the agent gets generic React + Tailwind and has to guess which components to use; with it, it imports yours. Figma's guidance puts it bluntly: without the mapping, "the model is guessing" ([Figma](https://www.figma.com/blog/design-systems-ai-mcp/)).
+The best input is a frame made only of library components, with variables bound and layers named. An agent connected to the Figma MCP server takes the frame link and calls the design-context tool, which returns structure, variables and any Code Connect snippets. With the system's own MCP alongside, it can check props and guidance too. One card or section is a good first test.
+
+Code Connect makes the biggest difference. With it, the agent imports the system's components. Without it, the agent gets generic React + Tailwind, and as Figma puts it, "the model is guessing" ([Figma](https://www.figma.com/blog/design-systems-ai-mcp/)).
 
 ### Agent-generated designs in Figma
 
-- Write-to-canvas (beta) lets an agent build frames, components and variables in Figma using your libraries, via Figma's `figma-use` and `figma-generate-design` skills ([Figma](https://developers.figma.com/docs/figma-mcp-server/write-to-canvas)).
-- Name the libraries, components and modes in the prompt; build in steps in the same session so the agent keeps context.
-- Treat output as a draft: before handoff, check that every element is a library instance and every value is bound.
+Write-to-canvas (beta) lets an agent build frames, components and variables in Figma from existing libraries, through Figma's `figma-use` and `figma-generate-design` skills ([Figma](https://developers.figma.com/docs/figma-mcp-server/write-to-canvas)). It does better when the prompt names the libraries, components and modes, and when the steps stay in one session so context carries over.
+
+The output is a draft. Before handoff, every element should be a library instance and every value bound.
 
 ### Prototyping with the real system
 
@@ -6728,9 +6629,7 @@ Brad Frost calls this "DS+AI": coded prototypes built only from system component
 
 ## 8. Consumer: a prototyping environment for product designers
 
-If product designers are going to prototype with the Figma MCP server, the design system team should hand them a paved road: one preconfigured starter repo. With it, a designer goes from a Figma frame to a shareable coded prototype without any engineering setup, and every prototype is built from real system components.
-
-*[Diagram: designer prototyping environment]*
+A preconfigured starter repo from the system team takes a product designer from a Figma frame to a shareable coded prototype with very little setup, built from real system components.
 
 ### Three ways designers can prototype
 
@@ -6740,7 +6639,7 @@ If product designers are going to prototype with the Figma MCP server, the desig
 | Figma Make with your kit | Prompts inside Figma Make, using the kit the system team published | Prototype in Figma's environment | Quick explorations without a local setup |
 | Write-to-canvas | An agent builds frames in Figma from your libraries (beta) | Figma designs, not code | Generating variations and screens to refine by hand |
 
-The rest of this section covers the first route, which needs the most setup and gives the most realistic result.
+The rest of this section covers the first route. It needs the most setup and gives the most realistic result.
 
 ### What the system team provides
 
@@ -6759,12 +6658,12 @@ The rest of this section covers the first route, which needs the most setup and 
 1. Accounts: a Figma seat that can use the MCP server (Figma's remote server works on all plans; the desktop server needs a Dev or Full seat on a paid plan), access to the agent (Claude Code or Cursor), GitHub access to the starter repo, and the preview-deploy account.
 2. Install: Node (LTS), Git, and the agent's app or CLI. The system team's walkthrough covers this on Mac and Windows.
 3. Get the starter: clone the prototype repo (or use it as a template), then run `npm run setup`.
-4. Connect Figma: start the agent in the repo; approve the Figma MCP server and sign in to Figma when prompted.
+4. Connect Figma: start the agent in the repo, approve the Figma MCP server and sign in to Figma when prompted.
 5. Smoke test: ask the agent to "build the example card from \<frame link> using system components", then run `npm run dev` and open the local URL.
 
 ### Config files in the starter repo
 
-`.mcp.json` (Claude Code project config; the system and Storybook URLs are placeholders for your own):
+`.mcp.json` (Claude Code project config; the system and Storybook URLs are placeholders):
 
 ```json
 {
@@ -6794,27 +6693,21 @@ This is a prototype repo for designers. Speed matters, but everything must be bu
 
 ### Daily workflow
 
-1. Design the flow in Figma with library components; name layers and bind variables.
-2. In the starter repo, ask the agent to build one screen from a frame link. Review it in the browser.
-3. Iterate in small prompts: states, interactions, navigation, responsive behavior.
-4. Push to get a preview URL; share it in crit or a usability session.
-5. Log anything the agent couldn't build from the system in `MISSING.md`; the system team reviews these weekly as intake.
+The flow starts in Figma with library components, named layers and bound variables. In the starter repo, the agent builds one screen at a time from a frame link. Small prompts add states, interactions, navigation and responsive behavior. A push creates a preview URL for crit or a usability session.
+
+Anything the agent couldn't build from the system goes in `MISSING.md`, which the system team reviews weekly as intake.
 
 ### Guardrails for prototypes
 
-- Prototypes aren't production. Keep them in a separate repo or folder; production code goes through engineering.
-- Keep real data and credentials out of prototype repos.
-- Keep lint on. It's what keeps prototypes on the system without anyone policing them.
-- Label previews as prototypes, and expire old preview links.
-- Promotion path: when a prototype graduates, engineers rebuild or harden it using the same components; the prototype is the spec, not the code that ships.
+Prototypes aren't production. They live in a separate repo or folder, without real data or credentials, and their previews are labeled and expire. Lint stays on, which keeps them on the system without anyone policing it. When a prototype graduates, engineers rebuild or harden it with the same components, and the prototype serves as the spec.
 
 ### Rolling it out
 
-Pilot with 3–5 designers for a month. Measure time from frame to first shareable prototype, how much of the prototype code uses system components, and what lands in `MISSING.md`. Fix the kit, then open it to everyone with office hours for the first few weeks.
+A pilot with 3–5 designers for a month shows most of what needs fixing. The useful measures are time from frame to first shareable prototype, how much of the code uses system components, and what lands in `MISSING.md`. After those fixes it can open to everyone, with office hours for the first few weeks.
 
 ## 9. Guardrails, evaluation and governance
 
-Agents multiply output, including mistakes. Put the checks where they run automatically, and hold agent-generated work to the same bar as human work.
+Agents multiply output, including mistakes, so automatic checks matter more. The bar is the same as for human work.
 
 | Risk | Guardrail |
 | --- | --- |
@@ -6827,19 +6720,17 @@ Agents multiply output, including mistakes. Put the checks where they run automa
 
 ### Evaluating your agent context
 
-No independent benchmarks for this exist yet, so test your own setup:
+There are no independent benchmarks for this yet, so teams test their own setup:
 
 1. Pick 5–10 representative tasks (a settings page, a table with filters, a dialog flow).
-2. Run each with your current agent context, several times.
-3. Score each run: correct imports, valid props, zero raw values, a11y tests pass, states covered, human edits needed.
-4. Change one thing (a rules file, an MCP, a component doc) and re-run.
-5. Track the scores and the token cost over time, the way Atlassian compared context types.
+2. Run each one several times with the current agent context.
+3. Score each run on correct imports, valid props, zero raw values, passing a11y tests, states covered and human edits needed.
+4. Change one thing (a rules file, an MCP, a component doc) and run it again.
+5. Track scores and token cost over time, the way Atlassian compared context types.
 
 ### Governance additions
 
-- Agent context files (rules, guidelines, skills) are part of the system: versioned, reviewed and released with it.
-- Agent-authored contributions to the system go through the same contribution levels and gates as human ones.
-- Log what agents get wrong; it's the best input for the next round of docs and lint rules.
+Rules, guidelines and skills for agents are part of the system, so they're versioned, reviewed and released with it. Agent-authored contributions go through the same levels and gates as any other. A log of what agents get wrong is the best input for the next round of docs and lint rules.
 
 ## 10. Checklists
 
@@ -6871,11 +6762,11 @@ No independent benchmarks for this exist yet, so test your own setup:
 
 # Reference
 
-The look-up material: the people who shaped the field, what to read and study next, and the checklists and glossary to keep open while you work.
+This is the look-up material: the people who shaped the field, what to read and study, and the checklists and glossary.
 
 ## 1. Who's who in design systems
 
-A small group shaped the field: writers and consultants who named the ideas, leads of a few public systems who proved them at scale, and engineers whose tools made them practical. Roles are as published on the linked page; current jobs may be out of date.
+The field was shaped by writers and consultants who named the ideas, leads of public systems who proved them at scale, and engineers whose tools made them practical. Roles are as published on the linked page, and current jobs may have changed.
 
 ### Thinkers and writers
 
@@ -6921,7 +6812,7 @@ A small group shaped the field: writers and consultants who named the ideas, lea
 
 ## 2. Books, methods and further reading
 
-If you read three things, read *Atomic Design* for the model, Kholmatova's *Design Systems* for the language, and Dan Mall's *Design That Scales* for the operating side; then follow Nathan Curtis for everything about teams and releases.
+Three books cover most of it: *Atomic Design* for the model, Kholmatova's *Design Systems* for the language, and Dan Mall's *Design That Scales* for the operating side. Nathan Curtis is the one to follow on teams and releases.
 
 ### Books
 
@@ -6942,7 +6833,7 @@ If you read three things, read *Atomic Design* for the model, Kholmatova's *Desi
 | [Microcopy: The Complete Guide](https://www.microcopybook.com/) | Kinneret Yifrah | Nemala, 2nd ed. 2019 | Error messages, calls to action, voice and tone standards |
 | [Content Design](https://contentdesign.london/store/the-content-design-book) (2nd ed.) | Sarah Winters, Rachel Edwards | Content Design London | Evidence-led content design for the content layer of a system |
 
-Not books, but close: [Subatomic](https://designtokenscourse.com/), Brad and Ian Frost's video course on design tokens, and [The Design System Guide](https://thedesignsystem.guide), Romina Kavcic's free step-by-step guide.
+Two more aren't books but come close: [Subatomic](https://designtokenscourse.com/), Brad and Ian Frost's video course on design tokens, and [The Design System Guide](https://thedesignsystem.guide), Romina Kavcic's free step-by-step guide.
 
 ### Methods and frameworks
 
