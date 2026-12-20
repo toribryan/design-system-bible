@@ -238,14 +238,17 @@ pre { position: relative; }
 pre:hover .copy-code, .copy-code:focus-visible { opacity: 1; }
 article h2.letter { font-weight: 600; font-size: 56px; letter-spacing: 0; margin: 96px 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
 article h2.letter + h3 { margin-top: 20px; }
-.az-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; margin: 0; }
-.az-tile { display: block; text-decoration: none; scroll-margin-top: calc(var(--head) + 24px); }
-.az-art { display: block; aspect-ratio: 236 / 182; transition: transform 0.15s ease-out; }
-.az-name { display: block; margin-top: 2px; font-weight: 500; font-size: 16px; }
-@media (hover: hover) and (pointer: fine) { .az-tile:hover .az-art { transform: translateY(-3px); } .az-tile:hover .az-name { text-decoration: underline; } }
-.az-tile:active .az-art { transform: translateY(1px); }
-@media (max-width: 600px) { .az-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; } }
-@media (prefers-reduced-motion: reduce) { .az-art { transition: none; } }
+.az-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.az-tile { display: flex; flex-direction: column; padding: 6px; border: 1px solid var(--rule); border-radius: var(--r-lg); text-decoration: none; scroll-margin-top: calc(var(--head) + 24px); transition: border-color 0.15s ease-out; }
+.az-art { display: block; aspect-ratio: 236 / 182; padding: 8px 12px; background: var(--paper-2); border-radius: var(--r-md); transition: transform 0.15s ease-out; }
+.az-art .iso { transition: transform 0.15s ease-out; }
+.az-meta { display: block; padding: 10px 6px 6px; min-width: 0; }
+.az-name { display: block; font-weight: 500; font-size: 16px; }
+.az-what { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) and (pointer: fine) { .az-tile:hover { border-color: color-mix(in srgb, var(--ink) 28%, transparent); } .az-tile:hover .az-art .iso { transform: translateY(-3px); } }
+.az-tile:active .az-art .iso { transform: translateY(1px); }
+@media (max-width: 600px) { .az-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .az-what { display: none; } }
+@media (prefers-reduced-motion: reduce) { .az-tile, .az-art .iso { transition: none; } }
 body.az-one .opener { padding-bottom: 28px; margin-bottom: 32px; }
 .opener .part a { color: inherit; }
 article p, article ul, article ol { margin: 0 0 18px; }
@@ -1130,7 +1133,12 @@ function buildAz(ch) {
       tile.className = 'az-tile';
       tile.href = '#' + el.id;
       tile.dataset.name = comp.name;
-      tile.innerHTML = `<span class="az-art"></span><span class="az-name">${esc(comp.name)}</span>`;
+      let next = el.nextElementSibling;
+      while (next && next.tagName === 'FIGURE') next = next.nextElementSibling;
+      const intro = next && next.tagName === 'P' ? next.cloneNode(true) : null;
+      if (intro && intro.firstElementChild && intro.firstElementChild.tagName === 'EM' && /^Also/.test(intro.firstElementChild.textContent)) intro.firstElementChild.remove();
+      const what = intro ? intro.textContent.trim() : '';
+      tile.innerHTML = `<span class="az-art"></span><span class="az-meta"><span class="az-name">${esc(comp.name)}</span>${what ? `<span class="az-what">${esc(what)}</span>` : ''}</span>`;
       grid.appendChild(tile);
       if (!AZ.firstTile[letter.id]) { AZ.firstTile[letter.id] = tile; AZ.starts.push({ el: tile, letter }); }
     }
