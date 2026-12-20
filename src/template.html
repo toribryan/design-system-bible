@@ -522,6 +522,15 @@ kbd.key { display: inline-block; min-width: 1.9em; padding: 1px 6px; border: 1px
   .hx, .hint { display: none; }
   .copy-code { opacity: 1; }
 }
+/* Phones: tables with three or more columns keep readable columns and scroll sideways, running to the screen edge. */
+@media (max-width: 720px) {
+  .table-wrap { hyphens: manual; }
+  .table-wrap.wide { margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); overscroll-behavior-x: contain; }
+  .table-wrap.wide:focus-visible { outline-offset: -2px; }
+  .table-wrap.more { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
+  .wide th { min-width: calc(var(--col) * var(--t-ui)); }
+  .wide td, .wide th { padding-right: 16px; }
+}
 @media (pointer: coarse) {
   .results a { height: 44px; font-size: 15.5px; }
   .toc li a { padding: 10px 0; }
@@ -877,6 +886,23 @@ function build() {
     art.querySelectorAll('table').forEach(t => {
       const w = document.createElement('div'); w.className = 'table-wrap';
       t.replaceWith(w); w.appendChild(t);
+      const heads = [...t.querySelectorAll('th')];
+      if (heads.length < 3) return;
+      // Phones scroll these sideways, so each column gets a width that suits its longest cell.
+      w.classList.add('wide');
+      heads.forEach((th, i) => {
+        const longest = Math.max(...[...t.rows].map(r => r.cells[i] ? r.cells[i].textContent.trim().length : 0));
+        th.style.setProperty('--col', Math.min(longest * 0.56 + 1.5, longest > 110 ? 18 : 14).toFixed(1));
+      });
+      // Fades the right edge while there is more to scroll to.
+      const edge = () => w.classList.toggle('more', w.scrollLeft + w.clientWidth < w.scrollWidth - 4);
+      w.addEventListener('scroll', edge, { passive: true });
+      new ResizeObserver(edge).observe(w);
+      if (matchMedia('(max-width: 720px)').matches) {
+        w.tabIndex = 0;
+        w.setAttribute('role', 'region');
+        w.setAttribute('aria-label', `Table: ${heads.map(th => th.textContent.trim()).filter(Boolean).join(', ')}`);
+      }
     });
     art.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
   });
