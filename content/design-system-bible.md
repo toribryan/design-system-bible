@@ -60,6 +60,7 @@ If you're catching up, New in 2026 is a one-page briefing on what changed from 2
 | Who decides what? | Governance 3 |
 | How do we add a new component, end to end? | Workflows and Playbooks 2 |
 | How do designers prototype with the Figma MCP server? | Agentic Design Systems 8 |
+| What changes when a model builds the UI live for users? | Agentic Design Systems 9 |
 | How do we prove the system's value? | Strategy and Leadership 7 and 8 |
 | How does it all fit together? | Worked Example |
 | How do we support RTL and other languages? | Foundations 6 |
@@ -96,6 +97,7 @@ Tool versions, Figma plan limits and AI workflows go out of date first, so revie
 
 | Date | Change |
 | --- | --- |
+| Dec 20, 2026 | Agentic Design Systems: added When the model composes the UI at runtime (section 9). Components: added the no-props test to API design. New in 2026: added ChatGPT's Intelligent UI |
 | Dec 20, 2026 | Edited the prose in every part except Start here and Component A–Z to be shorter and less instructional |
 | Nov 22, 2026 | Added the Component Slots tab: slot vocabulary, ownership, constraints, accessibility, code, Figma and a slot catalog |
 | Nov 22, 2026 | Added the Component Testing tab: design and engineering testing, accessibility, visual regression, lint rules and lint testing |
@@ -127,7 +129,7 @@ Seven shifts stand out, ordered roughly by how much they change day-to-day work.
 
 ## 2. Timeline
 
-The changes came in clusters. Mid-2025 brought new platform design languages and the EU accessibility law. October 2025 brought the stable tokens spec, React Compiler and Figma's biggest design-systems release. Agents and their context formats followed in 2026.
+The changes came in clusters. Mid-2025 brought new platform design languages and the EU accessibility law. October 2025 brought the stable tokens spec, React Compiler and Figma's biggest design-systems release. Agents and their context formats followed in 2026, and in October ChatGPT's Intelligent UI put model-composed interfaces in front of a mass audience.
 
 ## 3. Standards and regulation: the floor got higher and more legal
 
@@ -240,6 +242,7 @@ AI agents now read design systems as much as people do, and mature systems ship 
 | [Atlassian's DESIGN.md vs MCP test](https://www.atlassian.com/blog/how-we-build/atlassians-design-md-is-here-what-we-learned-testing-portable-design-context-in-practice) | June 2026 | Retrieval through MCP used far fewer tokens than one big context file; the best evidence so far on how to feed agents |
 | [v0 Design Systems 2.0](https://v0.app/docs/design-systems-2) | 2026 | Prototyping tools that build only from your verified components and props |
 | [Figma Make kits](https://help.figma.com/hc/en-us/articles/43602393097239-Write-design-system-guidelines-for-Make-kits) | 2026 | Figma's prototyping tool can use your real npm package and guidelines |
+| [ChatGPT's Intelligent UI](https://openai.com/index/how-we-built-intelligent-ui/) | Oct 2026 | The model lays out its own answers from a component library, so defaults and accessibility have to hold without a reviewer (Agentic Design Systems 9) |
 
 What practitioners report ([zeroheight, State of AI in Design Systems 2026](https://zeroheight.com/resources/state-of-ai-in-design-systems/)): 82% of teams use AI in some form; 48% run an MCP server, but only 17% rate their docs "very AI-ready"; 59% see AI-built UI bypassing the system. Documentation is where teams are happiest with AI; design generation scores worst.
 
@@ -667,6 +670,8 @@ Booleans multiply. Separate `primary`, `secondary` and `ghost` props can all be 
 Past roughly 10 props, or a run of `showX` and `hideY` flags, a component usually works better as parts (`<Card><Card.Header/><Card.Body/></Card>`) or slots. One leading slot covers `iconName`, `badgeText` and `avatarUrl`.
 
 Engineers expect native attributes to pass through: `type`, `aria-*`, `data-*` and the ref on a Button. They expect inputs to work with `value` and `onChange`, or with `defaultValue` alone. A lot of `className` and `style` overrides on one component means its API is missing something.
+
+Defaults are part of the API too. A useful test is to render the component with no optional props, alone and then next to its usual neighbors. If it needs a `size`, a `variant` and a spacing fix before it looks right, every team pays for that on every use. OpenAI held the components behind ChatGPT's Intelligent UI to this bar, because the model composing them does better with fewer decisions to make ([OpenAI](https://openai.com/index/how-we-built-intelligent-ui/)). Props that carry meaning or accessibility, like a label, stay required.
 
 ### The states matrix
 
@@ -6705,7 +6710,44 @@ Prototypes aren't production. They live in a separate repo or folder, without re
 
 A pilot with 3–5 designers for a month shows most of what needs fixing. The useful measures are time from frame to first shareable prototype, how much of the code uses system components, and what lands in `MISSING.md`. After those fixes it can open to everyone, with office hours for the first few weeks.
 
-## 9. Guardrails, evaluation and governance
+## 9. Builder: when the model composes the UI at runtime
+
+Sections 3 to 8 are about agents helping a team build UI that someone reviews before it ships. In generative UI, the model builds the interface while the user waits, and each answer can look different. Nobody on the team sees a given screen first, so what review used to catch has to live in the components.
+
+ChatGPT's weather card shows why a team would want this. It was built for one city. Asked to compare two, ChatGPT could only show the card twice, and a prebuilt card for every possible question wasn't realistic. OpenAI's answer, Intelligent UI, lets the model lay out its own response from a component library ([OpenAI](https://openai.com/index/how-we-built-intelligent-ui/)).
+
+### How much freedom the model gets
+
+| Approach | What the model does | What the system supplies | Where it falls short |
+| --- | --- | --- | --- |
+| Fixed cards | Picks a tool, and the result always renders in the same component | Finished components | Can't adapt when the question changes slightly |
+| Catalog ([json-render](https://json-render.dev/docs), [A2UI](https://developers.googleblog.com/en/a2ui-v0-9-generative-ui/)) | Returns structured data that names approved components and how they fit together | Components, allowed props and allowed actions | Limited to what's in the catalog, and needs a fallback when the output is invalid |
+| Primitives (Intelligent UI) | Writes layouts from low-level parts like `box` and `text`, plus components and state | Primitives, strong defaults and a sandbox to run the code in | Much more to build and secure |
+| Raw HTML | Writes anything | Shared styles at most | Slow to generate, and easily looks like a different product |
+
+These can be combined. Intelligent UI keeps raw HTML as an escape hatch for things like 3D, and passes ChatGPT's shared styles into it. For most product teams a catalog is the likelier starting point, because it reuses components they already have and doesn't run code the model wrote.
+
+A fixed layout is still better when people need the same controls in the same place every time, and a single fact only needs a sentence ([Vercel](https://vercel.com/docs/agent-resources/generative-ui)).
+
+### What it asks of the components
+
+| Requirement | Why it matters here |
+| --- | --- |
+| Looks right with no props set | Every prop the model skips saves tokens and removes a chance to get the layout wrong (Components 1) |
+| Looks right beside any other component | Nobody checks the combination before a user sees it |
+| Accessible without extra work | Labels, focus order and heading levels can't wait for review. A missing label should fail validation instead of rendering |
+| Holds up half-loaded | The interface arrives in pieces. A slider someone has already moved should stay where they put it |
+| Restricts actions as well as looks | The catalog says what a button may do, and the server still checks permission |
+
+OpenAI's post doesn't mention accessibility, so the third row is this book's position and not a reported practice.
+
+### Testing it
+
+Single screens can't be approved one by one, so the tests cover the range. A fixed set of prompts, run several times each, shows how often the output is valid, accessible and readable at 320px. Random pairs of components with no props set catch spacing and hierarchy problems early. Valid structure doesn't mean correct content, so values still get checked against the source data.
+
+This is one company's account of its own product, and the catalog tools are young (A2UI was at v0.9 in April 2026). The component requirements are the safer investment, since they also help the people using the system.
+
+## 10. Guardrails, evaluation and governance
 
 Agents multiply output, including mistakes, so automatic checks matter more. The bar is the same as for human work.
 
@@ -6732,7 +6774,7 @@ There are no independent benchmarks for this yet, so teams test their own setup:
 
 Rules, guidelines and skills for agents are part of the system, so they're versioned, reviewed and released with it. Agent-authored contributions go through the same levels and gates as any other. A log of what agents get wrong is the best input for the next round of docs and lint rules.
 
-## 10. Checklists
+## 11. Checklists
 
 ### Agent-ready system
 
