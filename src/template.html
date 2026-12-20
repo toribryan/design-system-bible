@@ -242,8 +242,8 @@ article h2.letter + h3 { margin-top: 20px; }
 .az-tile { display: flex; flex-direction: column; padding: 6px; border: 1px solid var(--rule); border-radius: var(--r-lg); text-decoration: none; scroll-margin-top: calc(var(--head) + 24px); transition: border-color 0.15s ease-out; }
 .az-art { display: block; aspect-ratio: 236 / 182; padding: 8px 12px; background: var(--paper-2); border-radius: var(--r-md); transition: transform 0.15s ease-out; }
 .az-art .iso { transition: transform 0.15s ease-out; }
-.az-meta { display: block; padding: 10px 6px 6px; min-width: 0; }
-.az-name { display: block; font-weight: 500; font-size: 16px; }
+.az-meta { display: block; padding: 10px 6px 4px; min-width: 0; }
+.az-name { display: block; font-weight: 500; font-size: 16px; line-height: 1.25; }
 @media (hover: hover) and (pointer: fine) { .az-tile:hover { border-color: color-mix(in srgb, var(--ink) 28%, transparent); } .az-tile:hover .az-art .iso { transform: translateY(-3px); } }
 .az-tile:active .az-art .iso { transform: translateY(1px); }
 @media (max-width: 600px) { .az-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
